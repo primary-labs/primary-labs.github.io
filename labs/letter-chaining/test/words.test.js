@@ -98,17 +98,27 @@ test('blocking works by spelling and by sound', () => {
   assert.ok(!PL.isBlocked('pea'));
 });
 
-test('teacher chains: tiles, old letter-by-letter chains, and errors', () => {
+test('teacher chains: tiles and errors', () => {
   assert.deepEqual(plain(PL.validateChain('chip, ship, shop').words), ['chip', 'ship', 'shop']);
   assert.equal(PL.validateChain('cap, cape, tape').ok, true);
   assert.equal(PL.validateChain('rain, ran').ok, true);            // ai → a is one tile
   assert.equal(PL.validateChain('rain, rat').ok, false);           // two tiles change
-  const old = PL.validateChain('cat, cot, zot');
-  assert.equal(old.ok, true);
-  assert.equal(old.split, 'tiles');
+  const zot = PL.validateChain('cat, cot, zot');
+  assert.equal(zot.ok, true);
+  assert.equal(zot.split, 'tiles');
   assert.equal(PL.validateChain('ship, shop, shot').ok, true);
   assert.equal(PL.validateChain('cat, fuk').ok, false);
   assert.equal(PL.validateChain('cat').ok, false);
+});
+
+test('new chains must fit the tiles; saved chains may still read letter by letter', () => {
+  const typed = PL.validateChain('ash, ask');                      // a · sh, then a · s · k
+  assert.equal(typed.ok, false);
+  assert.equal(typed.error, 'Keep every word in a chain the same number of sounds. "ash" and "ask" are not.');
+  const saved = PL.validateChain('ash, ask', true);
+  assert.equal(saved.ok, true);
+  assert.equal(saved.split, 'letters');
+  assert.equal(PL.validateChain('ship, shop', true).split, 'tiles');
 });
 
 test('a tile is asked about only if no other tile in the word shares its sound', () => {

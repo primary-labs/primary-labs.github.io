@@ -167,7 +167,7 @@
     var out = [];
     list.forEach(function (c) {
       if (!c || typeof c.id !== 'string') return;
-      var v = PL.validateChain((c.words || []).join(' '));
+      var v = PL.validateChain((c.words || []).join(' '), true);
       if (v.ok) out.push({ id: c.id, name: String(c.name || 'My chain').slice(0, 30), words: v.words, split: v.split, custom: true });
     });
     return out;
@@ -1373,12 +1373,13 @@
         var row = h('div', { class: 'pick-row', role: 'group', 'aria-label': g.name });
         list.forEach(function (t) {
           var pressed = set.tiles.indexOf(t.id) !== -1;
+          var only = t.where ? (t.where === 'end' ? 'end' : 'beginning') + ' of words only' : '';
           var b = h('button', {
             type: 'button',
             class: 'pick-tile tile tile--' + t.kind + sizeCls(t.id) + (pressed ? ' is-on' : ''),
             'aria-pressed': pressed ? 'true' : 'false',
-            'aria-label': PL.tileText(t.id).replace('_', ' ') + ', ' + recTitle(t) + (t.where ? ', ' + t.where + ' of words only' : ''),
-            title: recTitle(t) + (t.where ? ' (' + (t.where === 'end' ? 'end' : 'beginning') + ' of words only)' : ''),
+            'aria-label': PL.tileText(t.id).replace('_', ' ') + ', ' + recTitle(t) + (only ? ', ' + only : ''),
+            title: recTitle(t) + (only ? ' (' + only + ')' : ''),
             'data-tile': t.id
           }, PL.tileText(t.id));
           b.addEventListener('click', function () {
@@ -1520,10 +1521,9 @@
           msg.className = 'form-msg form-msg--error';
           return;
         }
-        var split = result.split === 'letters' ? PL.splitLetters : PL.split;
         var steps = result.words.slice(1).map(function (w, i) {
-          var tiles = split(w);
-          return positionName(PL.changedIndex(split(result.words[i]), tiles), tiles.length);
+          var tiles = PL.split(w);
+          return positionName(PL.changedIndex(PL.split(result.words[i]), tiles), tiles.length);
         });
         msg.textContent = 'Saved "' + name + '". Changes: ' + steps.join(', ') + '.';
         msg.className = 'form-msg form-msg--ok';

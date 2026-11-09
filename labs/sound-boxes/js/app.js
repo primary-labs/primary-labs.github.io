@@ -156,7 +156,7 @@
   SB.Levels.init(function (id) { setLevel(id, true); });
   $('game').dataset.mode = S.mode;
   setLevel(fromHash() || SB.LEVELS[0].id, false);
-  // Then every clip, quietly in the background, so a dropped connection later (school Wi-Fi) never
-  // switches the lab to the computer voice.
+  // Then every clip, one at a time in the background, so once they have downloaded a dropped
+  // connection (school Wi-Fi) doesn't switch the lab to the device voice.
   setTimeout(function () { Sound.preloadAll(); }, 1500);
 })();

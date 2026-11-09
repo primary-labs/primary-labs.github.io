@@ -2,8 +2,8 @@
  *
  * Safety model:
  *  - Recordings live only in this browser's IndexedDB on this device.
- *  - Nothing is ever uploaded: the page has no server, and its Content-Security-Policy
- *    sets connect-src 'none', so scripts cannot send data anywhere.
+ *  - Nothing is uploaded: no code sends recordings anywhere, the site has no server to take
+ *    them, and its Content-Security-Policy sets connect-src 'none', which blocks network requests.
  *  - Every recording expires (this tab session, 1 day, or 7 days) and is purged on load,
  *    every minute while open, and whenever the tab becomes visible again.
  *  - We never ask the browser for persistent storage, so it may also clear recordings early.

@@ -267,8 +267,8 @@
     },
     /* Starts loading clips before they're needed, so the first play has no delay. */
     preload: function (list) { list.forEach(function (id) { if (have[id]) loadClip(id); }); },
-    /* Downloads every clip, one at a time, so the lab keeps its voice even if the connection drops
-       after the page opens (school Wi-Fi). Resolves once each has been tried. */
+    /* Downloads every clip, one at a time, so the lab keeps its voice if the connection drops after
+       the clips have downloaded (school Wi-Fi). Resolves once each has been tried. */
     preloadAll: function () {
       return Object.keys(have).reduce(function (p, id) {
         return p.then(function () { return loadClip(id); });

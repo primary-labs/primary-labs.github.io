@@ -1,7 +1,8 @@
 /* Primary Labs · Letter Chains — tiles, built-in chains, and the rules for words.
 
-   A word is made of tiles, not letters. A tile is one sound: "b", "sh", "ai", "igh", or a silent-e
-   tile like "a_e" (cake is c · a_e · k). Every word has 2 or 3 tiles: beginning, (middle,) end. */
+   A word is made of tiles, not letters. A tile is said as one unit: "b", "sh", "ai", "igh", or a
+   silent-e tile like "a_e" (cake is c · a_e · k). A few tiles are two sounds, such as qu, x and nk.
+   Every word has 2 or 3 tiles: beginning, (middle,) end. */
 (function () {
   'use strict';
   var PL = (window.PL = window.PL || {});
@@ -360,8 +361,9 @@
 
   /* Validates a teacher-made chain. Returns { ok, words, error }.
      Words are 2 or 3 tiles (ship is sh · i · p), using any letters. Each step changes exactly one tile.
-     Chains saved before tiles could hold more than one letter are read letter by letter, as before. */
-  PL.validateChain = function (raw) {
+     Pass saved for a chain read back from storage: chains saved before tiles could hold more than one
+     letter may fit only letter by letter, and a teacher shouldn't lose them. New chains must fit the tiles. */
+  PL.validateChain = function (raw, saved) {
     var words = String(raw || '')
       .toLowerCase()
       .split(/[\s,>→\-–—]+/)
@@ -369,7 +371,7 @@
     if (words.length < 2) return { ok: false, error: 'Type at least two words, like: cat, cot, dot' };
     if (words.length > 12) return { ok: false, error: 'Keep chains to 12 words or fewer.' };
     var first = check(words, PL.split);
-    if (first.ok) return first;
+    if (first.ok || !saved) return first;
     var letters = check(words, PL.splitLetters);
     return letters.ok ? letters : first;
   };

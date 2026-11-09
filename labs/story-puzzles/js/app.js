@@ -195,7 +195,7 @@
     });
   }
 
-  /* Reads the whole story like a storyteller: the title in a sentence, a pause, then each line. */
+  /* Reads the whole story: "Let's read" and the title, a pause, then each line, lit as it plays. */
   var AFTER_TITLE = 800; // ms
   function readStory() {
     quiet();
@@ -599,7 +599,7 @@
     else if (n < 0 && window.history && history.replaceState) history.replaceState(null, '', '#' + story().id);
   });
   load(Math.max(0, fromHash()), false);
-  // Then every story's clips, quietly in the background, so a dropped connection later (school
-  // Wi-Fi) never switches a story to the computer voice.
+  // Then every story's clips, one at a time in the background, so once they have downloaded a dropped
+  // connection (school Wi-Fi) doesn't switch a story to the device voice.
   setTimeout(function () { Sound.preloadAll(); }, 1500);
 })();

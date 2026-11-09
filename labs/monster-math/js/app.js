@@ -46,18 +46,21 @@
     var prob = $('#problem');
     prob.className = 'problem ' + M.kind;
     prob.textContent = '';
-    prob.appendChild(el('span', 'nA', String(M.p.a)));
-    prob.appendChild(el('span', 'op', M.op === '+' ? '+' : '−'));
-    prob.appendChild(el('span', M.op === '+' ? 'nB' : 'nA', String(M.p.b)));
-    prob.appendChild(el('span', 'op', '='));
-    prob.appendChild(el('span', 'q' + (M.solved ? ' done' : ''), M.solved ? String(M.p.ans) : '?'));
+    // Screen readers get the problem as one sentence instead of "3, plus, 2, equals, question mark".
+    prob.appendChild(el('span', 'sr-only', MM.Phrases.get(problemId()).show + (M.solved ? ' equals ' + M.p.ans : ' equals what?')));
+    [
+      el('span', 'nA', String(M.p.a)),
+      el('span', 'op', M.op === '+' ? '+' : '−'),
+      el('span', M.op === '+' ? 'nB' : 'nA', String(M.p.b)),
+      el('span', 'op', '='),
+      el('span', 'q' + (M.solved ? ' done' : ''), M.solved ? String(M.p.ans) : '?')
+    ].forEach(function (s) { s.setAttribute('aria-hidden', 'true'); prob.appendChild(s); });
     var hear = el('button', 'icon-btn say');
     hear.type = 'button';
     hear.innerHTML = MM.Art.icons.speaker;
     hear.setAttribute('aria-label', 'Hear the problem');
     hear.onclick = function () { Sound.sfx.click(); Sound.sayAll([problemId(), instructionId()]); };
     prob.appendChild(hear);
-    prob.setAttribute('aria-label', MM.Phrases.get(problemId()).show + (M.solved ? ' equals ' + M.p.ans : ' equals what?'));
     $('#instr').textContent = show(instructionId());
   }
 
@@ -69,12 +72,12 @@
       var b = el('button', 'char');
       b.type = 'button';
       b.dataset.i = String(start + i);
-      b.setAttribute('aria-label', M.kind + ' ' + (i + 1));
       b.innerHTML = MM.Art.friend(M.kind, start + i);
       chars.appendChild(b);
     }
     g.appendChild(chars);
     var count = el('div', 'gcount', String(n));
+    count.setAttribute('role', 'img');
     count.setAttribute('aria-label', label);
     g.appendChild(count);
     return g;

@@ -8,7 +8,7 @@
         so kids can meet "the zog" again.
 
    Emoji come from the device's emoji font, so they look a little different on each system.
-   The list sticks to emoji from 2019 or earlier (Unicode 12), which older school computers have. */
+   The list sticks to emoji from 2019 or earlier (Emoji 12), which older school computers have. */
 (function () {
   'use strict';
   var PL = (window.PL = window.PL || {});
@@ -59,7 +59,7 @@
     game: '🎮', wave: '🌊', bone: '🦴', cone: '🍦', home: '🏠', note: '🎵', cube: '🧊', moon: '🌙',
     boot: '👢', tool: '🔧', pool: '🏊', food: '🍲', town: '🏘️', down: '⬇️', mouth: '👄', couch: '🛋️',
     farm: '🚜', yarn: '🧶', shark: '🦈', park: '🏞️', corn: '🌽', fork: '🍴', horn: '📯', torch: '🔦',
-    bird: '🐦', girl: '👧', shirt: '👕', surf: '🏄', tooth: '🦷', thumb: '👍', skunk: '🦨', cloud: '☁️',
+    bird: '🐦', girl: '👧', shirt: '👕', surf: '🏄', tooth: '🦷', thumb: '👍', cloud: '☁️',
     umbrella: '☂️', zebra: '🦓', tiger: '🐯', turtle: '🐢'
   };
 

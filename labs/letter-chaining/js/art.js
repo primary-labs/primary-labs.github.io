@@ -341,6 +341,28 @@
     '<path d="M22 78 Q60 92 98 78 M30 89 Q60 98 90 89" fill="none" stroke="#7A4A26" stroke-width="3"/>'
   );
 
+  A.skunk = (function () {
+    var BODY = '#2D3748';
+    var tail = 'M82 92 C108 92 118 66 114 42 C110 18 92 6 74 10 C58 14 52 28 60 36 C66 42 74 38 80 46 C84 52 82 62 72 70 Z';
+    var body = 'M26 80 C26 64 42 60 58 60 C76 60 88 68 88 82 C88 96 74 100 58 100 C40 100 26 96 26 80 Z';
+    return svg(
+      '<rect x="36" y="88" width="11" height="20" rx="5.5" fill="' + BODY + '"/>' +
+      '<rect x="70" y="88" width="11" height="20" rx="5.5" fill="' + BODY + '"/>' +
+      '<path d="' + tail + '" fill="' + BODY + '"/>' +
+      '<path d="M82 82 C100 76 106 56 101 38 C97 26 86 20 70 22" fill="none" stroke="#FFFFFF" stroke-width="10"/>' +
+      '<path d="' + tail + '" fill="none"/>' +
+      '<path d="' + body + '" fill="' + BODY + '"/>' +
+      '<path d="M34 66 Q58 54 86 70 L86 76 Q58 64 36 76 Z" fill="#FFFFFF" stroke="none"/>' +
+      '<path d="' + body + '" fill="none"/>' +
+      '<path d="M29 59 A7 7 0 0 1 42 55 Z" fill="' + BODY + '"/>' +
+      '<path d="M46 70 C46 54 26 50 18 60 C14 66 8 72 6 78 C10 86 32 88 42 82 C46 79 46 74 46 70 Z" fill="' + BODY + '"/>' +
+      '<path d="M34 56 Q24 64 14 74" fill="none" stroke="#FFFFFF" stroke-width="4"/>' +
+      '<circle cx="7" cy="78" r="3.5" fill="' + INK + '" stroke="none"/>' +
+      '<circle cx="30" cy="70" r="5" fill="#FFFFFF" stroke="none"/>' +
+      '<circle cx="29" cy="70" r="3" fill="' + INK + '" stroke="none"/>'
+    );
+  })();
+
   A.magnifier = svg(
     '<path d="M74 74 L104 104" fill="none" stroke-width="16"/>' +
     '<path d="M74 74 L104 104" fill="none" stroke="#A0673A" stroke-width="10"/>' +
