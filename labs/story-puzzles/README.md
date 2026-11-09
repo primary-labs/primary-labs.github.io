@@ -24,35 +24,46 @@ Common Core correlation.
 
 | Part | What kids do |
 | --- | --- |
-| **Story** | Ten short stories, six lines each, one sentence per row. Grouped by short vowel (a, i, o, u, e) plus *At the Pond*, which mixes them. Words are short-vowel words kids can sound out, plus a few high-frequency words. |
+| **Story** | Ten stories of six lines, one sentence per row, grouped by short vowel (a, i, o, u, e) plus *At the Pond*, which mixes them. The words are short-vowel words and a few high-frequency words. |
 | **Pieces** | Six picture pieces in a tray: four show details from the story, two don't. Each one that doesn't is one sound away from a story word (map for mat, pot for pit), so kids have to read every letter. |
-| **Find** | Tap a piece, or drag it onto the story. If it's in the story, it clicks into its spot under the story (the spots go in story order), its word gets a green underline, and its sentence lights up yellow and is read aloud. If it isn't, it fades out with "That one is not in the story. Read it again." Tapping a faded piece says that again. |
+| **Find** | Tap a piece, or drag it onto the story. A piece in the story clicks into its spot under the story (the spots go in story order) and its sentence is read aloud; any other piece fades, and the voice says "That one is not in the story. Read it again." |
 | **Finish** | When all four are in, the row of pictures tells the story in order. Kids retell it, then go to the next story or do it again. |
-| **Hear the story** | Says "Let's read …" with the title, pauses like a storyteller, then reads every line, lighting each one up. Tapping a sentence reads just that sentence, and tapping a placed piece reads its sentence again. Tapping an empty spot says the directions. When a child opens a story (Next story, Do it again, or the story picker), it says "Let's read …" with the title lit. The title is never said on its own, so the voice doesn't start with a bare title out of nowhere. |
+| **Hear the story** | Says "Let's read" and the title, pauses, then reads each line and lights it up. |
 
-On tablets and boards the whole activity fits on one screen: the story text, the spots and the pieces
-are sized from the screen's height, so a child sees the story, every piece and what happened all at
-once. Upright tablets show the six pieces in one row under the spots. Phones scroll; when a piece is
+The line being read lights up yellow, and a placed piece's word gets a green underline. Tapping a
+sentence reads it; every sentence is a button, so it can be heard from the keyboard too. Tapping a
+placed piece reads its sentence again, a faded piece repeats "That one is not in the story. Read it
+again.", and an empty spot says the directions. When a child opens a story (Next story, Do it again,
+or the story list), the voice says "Let's read" and the title, with the title lit. The title is never
+said on its own, so the voice doesn't start with a bare title out of nowhere.
+
+Nothing in the tray moves around: a placed piece leaves an empty outline, and a faded one stays where
+it was. On tablets and boards the whole activity fits on one screen: the story text, the spots and the
+pieces are sized from the screen's height, so a child sees the story, every piece and what happened all
+at once. Upright tablets show the six pieces in one row under the spots. Phones scroll; when a piece is
 tapped there, its spot comes into view before the piece flies to it.
-
-The story list opens from a "Stories" button at the top right, next to the bell. It opens over the page,
-so it never pushes the activity down, and picking a story, tapping outside, Escape or the button again
-closes it. On small phones the button shows only its book icon. Below the activity, the teacher notes
-(how to use it, standards, tips) stay closed behind one small grey "For teachers" line until a teacher
-opens it, so children don't land in a page of text. A story left before it's finished keeps its pieces and their places for the rest
-of the visit. A finished story starts fresh, with the pieces shuffled.
 
 Dragging works on tablets and wider: a piece follows the finger, and letting go outside the tray (or
 back on its own place) counts as a tap. Letting go elsewhere in the tray puts it back. On phones the
 pieces are tapped, so a swipe still scrolls the page.
 
-Nothing in the tray moves around: a placed piece leaves an empty outline, and a wrong one stays where it
-was, faded. The bell button turns the sound effects off (speech stays on). A story's id in the address
-(`#fat-cat`) opens that story, so teachers can link to one. Every sentence is a button, so it can be
-heard from the keyboard too. A held-down Enter key counts once. Taps wait about a second after the
-puzzle is finished or a new story opens, and "Next story" and "Do it again" appear only then, so a
-child still tapping where the last piece was can't skip ahead or start over. Tapping the story that
-is already open does nothing, and tapping a sentence again while it plays lets it finish.
+The story list opens from a "Stories" button at the top right, next to the bell, which turns the sound
+effects off (speech stays on). The list opens over the page, so it never pushes the activity down, and
+picking a story, tapping outside, Escape or the button again closes it. A story's id in the address
+(`#fat-cat`) opens that story, so teachers can link to one. Below the activity, the teacher notes stay
+closed behind one small grey "For teachers" line until a teacher opens them, so children don't land in
+a page of text.
+
+Stray and repeated taps don't skip, restart or lose anything:
+
+- Taps wait about a second after the puzzle is finished or a new story opens, and "Next story" and "Do
+  it again" appear only then, so a child still tapping where the last piece was can't skip ahead or
+  start over.
+- Tapping a sentence again while it plays lets it finish, and picking the story that's already open
+  only closes the list.
+- A held-down Enter or Space key counts once.
+- A story left before it's finished keeps its pieces and their places for the rest of the visit. A
+  finished story starts fresh, with the pieces shuffled.
 
 ## Running it
 
@@ -67,7 +78,8 @@ The tests check that:
 
 - every piece's word is in its line, and the pieces go in story order;
 - the `others` words don't appear anywhere in the story, and each is one sound from the story word in its `near`;
-- every word is a short-vowel word a child can sound out, or one of the high-frequency words in `SP.SIGHT`;
+- every word in the title and lines is spelled like a short-vowel word (consonants, one vowel,
+  consonants), or is listed in `SP.SIGHT`, the high-frequency words;
 - every picture is drawn in `js/art.js`, and every line has a clip made from its current text.
 
 After changing a line or title, remake its clip (see Voice).
@@ -86,15 +98,16 @@ Every spoken line has an id in `js/phrases.js` (`fat-cat-3` → "The cat naps on
 plays from a clip in `assets/audio/phrases/`. The device's built-in voice is used only if a clip can't
 be downloaded.
 
-The current story's clips load first. A moment later every other clip downloads in the background, one
-at a time, so a connection that drops after the page opens (school Wi-Fi) never switches a story to the
-computer voice. A clip that fails to download is tried again the next time it's needed.
+The current story's clips load first. Then, 1.5 seconds after the page opens, every other clip
+downloads in the background, one at a time, so a connection that drops after the clips have
+downloaded (school Wi-Fi) doesn't switch to the device voice. A clip that can't be downloaded before
+then plays in the device voice that time, and is tried again the next time it's needed.
 
 **The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, the same open-source voice
 model (Apache-2.0) as the other labs, made ahead of time by `../../tools/voice/story_puzzles.py`. It runs
 Monster Math's checks on every line: one recognizer had to hear exactly the words of its line, a second
 one its sounds, and further checks look for glitches. Short o is forced to the "ah" of dot everywhere
-(dog, log, frog, on, off), so dog and dot share a vowel. No AI runs in the browser.
+(dog, log, frog, on, off), so dog and dot share a vowel.
 
 - After changing a line, make its clip with `../../tools/voice/story_puzzles.py --only <id>` (see its
   README, or the `voice` skill), copy the MP3 into `assets/audio/phrases/`, and run
@@ -104,8 +117,7 @@ one its sounds, and further checks look for glitches. Short o is forced to the "
 - `node tools/list-phrases.js` prints every id and its text as JSON. The voice tool reads this.
 - `node tools/list-phrases.js --readme` rewrites `assets/audio/README.md`, the clip list.
 - `node tools/build-audio.js` wraps each clip in a `.js` file (the security policy, `connect-src 'none'`,
-  stops scripts from downloading files) and updates `assets/audio/index.js`. Only the `.js` files need
-  to be deployed.
+  stops scripts from downloading files) and updates `assets/audio/index.js`.
 
 ## Tests
 
@@ -113,10 +125,12 @@ one its sounds, and further checks look for glitches. Short o is forced to the "
 node --test labs/story-puzzles/test/
 ```
 
-They check the stories (structure, story order, decodable words, pieces that don't belong), the clip player (a clip, never the computer voice, even after the connection drops), that every
-line has a phrase and a clip made from its current text, the audio tools, and that every picture and
-control icon is drawn. The
-site's security and design rules are checked for every page by `node --test test/` at the repo root.
+They check the stories (structure, story order, short-vowel spellings, pieces that don't belong), the
+clip player (a line plays its clip, a failed download is tried again, and once every clip has
+downloaded a dropped connection doesn't switch to the device voice), that every line has a phrase and
+a clip made from its current text, the audio tools, and that every picture and control icon is drawn.
+The site's security and design rules are checked for every page by `node --test test/` at the repo
+root.
 
 ## Files
 

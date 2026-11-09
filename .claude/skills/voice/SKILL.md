@@ -1,6 +1,6 @@
 ---
 name: voice
-description: Make, remake, check and ship the Primary Labs voice clips (Kokoro "Heart" voice, tools/voice/). Use when spoken content changes (Letter Chains words, tiles, keywords or sentences; a line in Monster Math's or Story Puzzles' js/phrases.js; a new story), when someone says a clip or letter sound sounds wrong, when a lab with audio is added, or when tools/voice/ changes. Not for playback or recording code (sound.js, recorder.js).
+description: Make, remake, check and ship the Primary Labs voice clips (Kokoro "Heart" voice, tools/voice/). Use when spoken content changes (Letter Chains words, tiles, keywords or sentences; a line in Monster Math's, Story Puzzles' or Sound Boxes' js/phrases.js; a new story), when someone says a clip or letter sound sounds wrong, when a lab with audio is added, or when tools/voice/ changes. Not for playback or recording code (sound.js, recorder.js).
 ---
 
 # Voice clips
@@ -18,16 +18,17 @@ Every lab plays clips made ahead of time by `tools/voice/` with Kokoro-82M's "He
   the checks rank takes, `spectrogram.py` shows echoes and seams, and the owner's earlier picks show what
   works (held sounds for v, z, r; some of the vowel for g, j, ng). Never ask the owner to dig through takes.
 - **Make only what changed.** Use `--only` and `--names` (Letter Chains) or `--only ID,...` (Monster
-  Math, Story Puzzles). **Ask the owner before a full Letter Chains run**: it takes hours and remakes every
-  letter sound slightly differently. Full Monster Math (about 10 minutes) and Story Puzzles runs are fine.
+  Math, Story Puzzles, Sound Boxes). **Ask the owner before a full Letter Chains run**: it takes hours and
+  remakes every letter sound slightly differently. Full Monster Math (about 10 minutes), Story Puzzles and
+  Sound Boxes runs are fine.
 - **A remade letter sound never ships without the owner's pick** on the listen page, even when every
   check passes.
 - **When a clip sounds wrong, check the live clip first** (`--review`) before remaking anything.
 - Never let the dictionary guess a word, and never use macOS voices (Apple allows them for personal use only).
 - **One voice job at a time, and keep the Mac awake.** Runs use several CPU cores and heat the laptop, so
-  check `pgrep -fl 'letter_chains|monster_math|story_puzzles'` before starting one. Run long jobs in the
-  background with a log, under `caffeinate -i` (a Mac asleep on battery once stopped a run for 8 hours),
-  and tell the owner about how long it will take. Wait for the task notification or the run's last line
+  check `pgrep -fl 'letter_chains|monster_math|story_puzzles|sound_boxes'` before starting one. Run long
+  jobs in the background with a log, under `caffeinate -i` (a Mac asleep on battery once stopped a run for
+  8 hours), and tell the owner about how long it will take. Wait for the task notification or the run's last line
   (`== ...`), not a `pgrep` loop: two loops once matched each other's command line and never ended.
 - Commit or push only when asked.
 
@@ -38,7 +39,8 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
 ```
 
 - Runs go to `~/Documents/Primary Labs audio/runs/<lab>/af_heart/` (`letter-chains`, `monster-math`,
-  `story-puzzles`). The folder is reused, so `--only` finds the last full run. `--out` overrides it.
+  `story-puzzles`, `sound-boxes`). The folder is reused, so `--only` finds the last full run. `--out`
+  overrides it.
 - Runs never go online. If a model is missing, the run stops and prints the `hf download` command.
   Tell the owner before running it (the models total about 2.6 GB).
 - If `pip` is needed, use the bare command inside the venv (a malware scanner wraps it; see AGENTS.md).
@@ -49,18 +51,18 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
   `c.a_e.k`). Their sounds come from the tiles, never from spelling: c and g are hard, short o is the
   "ah" of dot, and made-up words follow the same rules ("cit" is /kɪt/). A new tile needs a sound in
   `phonemes.SOUNDS` (or `WHOLE_VOWELS`) and a keyword in `phonemes.KEYWORDS`.
-- **Story Puzzles: short o.** Check each short-o word's `kokoro` in the manifest. The dictionary gives
-  most of them /ɑ/ (hot, box, pot), but some "aw" (dog, log, frog, on, off), which would make dog and dot
-  sound different. Add those to `FORCE` in `story_puzzles.py` with /ɑ/.
-- **Unknown words stop the build.** Add names to `FORCE` (Story Puzzles) or `SAY_AS` (Monster Math). Never
-  work around the stop.
+- **Story Puzzles and Sound Boxes: short o.** Check each short-o word's `kokoro` in the manifest. The
+  dictionary gives most of them /ɑ/ (hot, box, pot), but some "aw" (dog, log, frog, on, off), which would
+  make dog and dot sound different. Add those to `FORCE` in `story_puzzles.py` with /ɑ/. `sound_boxes.py`
+  has no `FORCE` yet: if a direction needs one, add it the way `story_puzzles.py` does.
+- **Unknown words stop the build.** Add names to `FORCE` (Story Puzzles; Sound Boxes needs one first) or
+  `SAY_AS` (Monster Math). Never work around the stop.
 - **Kokoro strings:** `ɡ` is U+0261 and the stress mark `ˈ` is U+02C8. A keyboard `g` is silently dropped,
   so the scripts refuse it.
 - **A k before long a can come out as t** ("cake" was heard as "take"). Add spellings with an aspirated
   `kʰ` to `phonemes.WORD_MORE` (cake has `kʰˈeɪk` and `kʰˈAːk`), so the recognizers hear /k/, and let the
   owner pick.
-- **Watch for:** "and" is said stressed, so it isn't heard as "in". One-word lines are cut from a carrier
-  sentence automatically. "read" in "Let's read ..." must come out as `ɹˈid` in the manifest.
+- **Story Puzzles: "read".** In each "Let's read ..." line, check that the manifest's `kokoro` has `ɹˈid`.
 - The recognizers often hear Heart's short i as short e even on good clips, and hear a lone f, th or h as
   nothing. Treat those flags as noise; listen instead.
 
@@ -93,40 +95,48 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
    `--listen` (or the next run) offers the next four. Do that once at most. If the owner turns down a
    second round, or the page says no takes are left, the way the sound is made is wrong. Look at it with
    `python spectrogram.py out.png <clips>` (repeating blotches = an echo; a buzz that turns into hiss = a
-   v heard as f), then add another way in `phonemes.py`: new source words, a held sound (`'vˈæn+v10'`:
-   Kokoro holds the v for 10 frames of 25 ms), or another spelling (`WHOLE_MORE`, `WORD_MORE`). Or add cut
-   options, which reuse each source word: `trace_options` (`~N`, keep N ms more vowel or glide),
-   `length_options` (`=N`, N ms long: less stretching; `=0` as long as Kokoro said it, not stretched),
-   `boost_options` (`^N`, N dB more hiss for v, z), or `option_sets` for several at once (`~70=0`).
-   Before adding ways, check that the ones you have actually make takes: a source that gives no take is
+   v heard as f), then add another way in `phonemes.py`, chosen from what is wrong (Which way to try,
+   below). Before adding ways, check that the ones you have make takes: a source that gives no take is
    skipped without a message (ng's normal-speed words all were); the manifest marks it `no usable cut`.
    Remake and go back to step 3.
 6. Ship it (below): only the picked clips. "Keep the live clip" means copy nothing. A word picked
    written another way also needs its sentence remade: `--only sentences --names <word>`.
 
-Monster Math and Story Puzzles: `python monster_math.py --review --only ID` (or `story_puzzles.py`) checks
-a clip in the run folder again; remake with `--only ID` and listen on that run's `listen.html`.
+Monster Math, Story Puzzles and Sound Boxes: `python monster_math.py --review --only ID` (or
+`story_puzzles.py`, `sound_boxes.py`) checks a clip in the run folder again; remake with `--only ID` and
+listen on that run's `listen.html`.
 
-## What Kokoro can and can't do
+## Which way to try
 
-- It can't say a lone sound: every voice adds "uh". Sounds are cut from words.
-- Held with `+cN`, v, z and r stay voiced to about 200 ms; vowels start to fade past about 150 ms; ng
-  doesn't hold at all.
-- It devoices a final v or z (heard as f, s): take voiced sounds from the start of a word.
-- A lone nasal hum barely says where the tongue is: ng alone was heard as "el" or nothing. With 40-100 ms
-  of the vowel before it ("(i)ng"), it is heard as ng, as /g/ and /j/ needed some of the vowel after.
-- Very slow speeds (below about 0.5) and big stretches can sound robotic. A hiss is lengthened with new
-  noise of the same spectrum (`hiss_extend`); joining copies of it was heard as an echo.
+Pick the next way to make a letter sound from what is wrong with it. What each way does, and why, is in
+`tools/voice/README.md`, Letter Chains: "Why phonemes, not spelling" and the table under "Letter sounds
+for the full tile set".
+
+- **An echo, or it sounds robotic or stretched:** a source word at normal speed or held by Kokoro
+  instead of one slowed below about 0.5x, or the vowel said on its own; and a shorter sound
+  (`length_options`, `=N`) or, for a vowel or nasal, an unstretched one (`=0`).
+- **A voiced sound heard as voiceless** (v as f, z as s): hold it at the start of a word (`'vˈæn+v10'`),
+  never take it from the end. v, z and r hold; ng doesn't.
+- **v or z with too little hiss:** `boost_options` (`^N`).
+- **A stop or j heard as another sound** (/t/ for /d/, /b/ or /d/ for /g/, /ch/ for /j/), **or ng heard
+  as another sound or nothing:** keep some of the vowel next to it (`trace_options`, `~N`): after a stop
+  that starts the word, before ng.
+- **A w or y that sounds wrong:** `~N` cuts it later, with more of the move into the vowel.
+- **A word or whole vowel heard as another** (cake as "take", oo starting with a "y"): another spelling
+  in `WORD_MORE` or `WHOLE_MORE`.
+
+Several cut options at once go in `option_sets` (`~70=0`).
 
 ## Content changed
 
 - **Letter Chains:** new or changed words: `--only words --names a,b`. A new tile: `--only sounds,keywords
   --names <sound>,<keyword>` and its words. Changed sentences: `--only sentences --names <word>`.
   `--new-only` makes just the clips the lab doesn't ship yet. Letter sounds then need the owner's pick.
-- **Monster Math / Story Puzzles:** `python monster_math.py --only ID,ID` or `python story_puzzles.py --only
-  ID,ID`. The new clips are compared with the other lines in the same run folder. In Story Puzzles, inserting
-  a line in the middle renumbers every later id (`fat-cat-4` becomes `fat-cat-5`): remake each of them too
-  (`node tools/list-phrases.js` in the lab lists ids and text).
+- **Monster Math / Story Puzzles / Sound Boxes:** `python monster_math.py --only ID,ID` (or
+  `story_puzzles.py`, `sound_boxes.py`). The new clips are compared with the other lines in the same run
+  folder. In Story Puzzles, inserting a line in the middle renumbers every later id (`fat-cat-4` becomes
+  `fat-cat-5`): remake each of them too (`cd labs/story-puzzles && node tools/list-phrases.js` lists ids
+  and text). Sound Boxes' words and letter sounds are never made for it (Shipping, step 3).
 - Read the run's last lines: anything marked `check` needs a listen or a fix (a rewritten line, a `FORCE`
   entry) before it ships.
 - Check each new clip's phonemes in the run's `manifest.json` (`kokoro`): short-o words show `ɑ` (`dˈɑɡ`,
@@ -166,7 +176,7 @@ Every lab ships MP3 only: letter sounds at 128 kbps, everything else at 96. The 
 2. `cd labs/sound-boxes && node tools/build-audio.js --from "$HOME/Documents/Primary Labs audio/runs/sound-boxes/af_heart/manifest.json"`;
    if directions changed, also `node tools/list-phrases.js --readme`.
 3. Its letter sounds and words are Letter Chains' clips. After shipping new ones in Letter Chains, run
-   `node tools/copy-clips.js` and `node tools/build-audio.js` in `labs/sound-boxes/` too (its tests fail
+   `cd labs/sound-boxes && node tools/copy-clips.js && node tools/build-audio.js` too (its tests fail
    until the copies match). Never make letter sounds for Sound Boxes.
 
 **Then, for every lab**
@@ -185,5 +195,6 @@ Every lab ships MP3 only: letter sounds at 128 kbps, everything else at 96. The 
   Math's pipeline and checks on the lab's own `tools/list-phrases.js`, with a `FORCE` table and its own
   `RUN_NAME`. Add the lab to `LABS` in `save_masters.py`.
 - **Letter sounds or made-up words:** these need exact phonemes, as Letter Chains does (`phonemes.py`).
-  The dictionary would guess wrong. Talk to the owner first.
+  The dictionary would guess wrong. Talk to the owner first. If Letter Chains already has the clips, copy
+  them as Sound Boxes does (`labs/sound-boxes/tools/copy-clips.js`) and make only the lab's own lines.
 - Add a section to `tools/voice/README.md`, and give the lab a `tools/build-audio.js` and an MP3 bitrate test.

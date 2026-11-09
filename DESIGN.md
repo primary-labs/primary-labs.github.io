@@ -1,28 +1,35 @@
 # Primary Labs design language
 
-Every page looks and behaves like Letter Chains, the lab people praised. This file holds the rules.
-The shared parts live in `assets/primary-labs.css`. `node --test test/` checks the tokens, the shared button
-height, and that page CSS doesn't redefine tokens or restyle shared classes. Check the rest by hand.
-
-Design for students with disabilities and neurodivergent (ASD) learners: clear, predictable screens
-and calm surroundings matter more than visual flair.
+Every page looks and behaves like Letter Chains. The shared tokens and classes below are in
+`assets/primary-labs.css`. `test/site.test.js` checks some of these rules (`AGENTS.md` says which);
+check the rest by hand.
 
 ## Principles
 
-1. **Color carries information.** There are few colors, and each has one job (see the table below).
-   Labs may add colors for content, like Monster Math's monster and robot groups and the red X, but
-   never reuse yellow or green for anything else.
+1. **Color carries information.** There are few colors, and each has one meaning (see the table
+   below). No lab uses yellow or green to mean anything else, with one exception named under Colors.
 2. **Warm, calm surroundings.** A cream page, white cards with a soft shadow, and beige lines. The
    space around the activity stays quiet so the activity stands out.
-3. **Big and tappable.** Tap targets are at least 44px and buttons at least 48px. Buttons are
-   pill-shaped with a "key" look: a darker bottom edge that presses down on tap. There are three
-   corner sizes only.
+3. **Big and tappable.** Tap targets are at least 44px and buttons at least 48px. The one exception
+   is `.btn--sm` (40px), used only in teacher areas. Buttons are pill-shaped with a "key" look: a
+   darker bottom edge that presses down on tap.
 4. **One typeface.** Andika, which has single-story a and g for early readers. Bold (700) for
    anything a child taps or reads. 18px body text, and very large letters and numbers in the activity.
 5. **An obvious focus ring.** A white-and-ink double ring on everything focusable. It always wins
    over a button's own shadow.
 6. **Motion only as feedback.** Things move because a child just did something, or to point at the
-   next step. At most 0.6 seconds, no decorative loops, and off when the device asks for reduced motion.
+   next step. A movement lasts 0.6 seconds or less and plays once, and all motion is off when the
+   device asks for reduced motion. A moving hint then stays on screen as a still ring, so the child
+   still sees where to tap. Only these run longer or repeat:
+   - Letter Chains' hints: the yellow ring around the right spot (1.4 s), and the glowing letter,
+     which pulses until the child's next tap
+   - celebrations: Letter Chains' confetti at the end of a chain or Sound Spy (up to 3 s), and
+     Monster Math's dance after a right answer (about 2 s)
+   - the arrow that sweeps under a word in Letter Chains while kids say it fast (0.7 s)
+   - Letter Chains' Teacher Corner: the "Hold to open" fill (1.2 s) and the pulse on the record
+     button while recording
+
+   Letter Chains' start page also plays its cat-to-dog demo once, without a tap.
 7. **Drawn icons for controls.** Buttons use simple SVG icons drawn in `currentColor` (speaker,
    bell, play). Emoji are fine as pictures inside content (Letter Chains' word pictures), not as
    control icons. Emoji keep their own colors and can vanish on a selected button.
@@ -31,28 +38,33 @@ Light theme only. Every page sets `<meta name="theme-color" content="#FFF8EC">`.
 
 ## Colors
 
-| Token | Value | Job |
+| Token | Value | Used for |
 | --- | --- | --- |
 | `--bg` | `#FFF8EC` | page background |
 | `--bg-deep` | `#FBEFD9` | hover, wells, page bands |
 | `--surface` | `#FFFFFF` | cards and panels |
 | `--line` | `#EADFC9` | borders and dividers |
-| `--ink` | `#1F2A44` | text, main button, selected state |
+| `--ink` | `#1F2A44` | text, main button, the chosen option in a control |
 | `--ink-soft` | `#4A5672` | secondary text |
-| `--yellow` / `-dark` / `-soft` | `#FFC93C` / `#C99208` / `#FFF1C7` | look here, selected, what changed |
+| `--yellow` / `-dark` / `-soft` | `#FFC93C` / `#C99208` / `#FFF1C7` | look here: what's playing, what to change, what changed |
 | `--green` / `-soft` | `#1F8A3B` / `#DDF3E3` | correct, done, saved |
 | `--danger` | `#B42318` | destructive teacher actions only (delete) |
 | `--vowel` / `-dark` / `-soft` | `#C93C20` / `#8F2914` / `#FDE4DD` | vowel (reading labs only) |
 | `--consonant` / `-dark` / `-soft` | `#2160B0` / `#153F76` / `#DDEBFB` | consonant (reading labs only) |
 
-Lab-only colors stay in the lab's CSS, for example Letter Chains' traffic-light lamps
-(`--go`, `--slow`, `--stop`) and Monster Math's group colors and `--cross`.
+A lab may add colors for its content and keeps them in its own CSS: Monster Math's monster and
+robot groups and its red X (`--cross`), and Letter Chains' traffic-light lamps (`--go`, `--slow`,
+`--stop`). The lamps are the one exception to the yellow and green rule: green, yellow and red mark
+the beginning, middle and end sound.
 
 ## Type, shape, depth
 
-- `--font`: Andika, then Trebuchet MS and the system font. Body 18px, line height 1.5.
+- `--font`: Andika, then Trebuchet MS and the system font. Body 18px (17px under 420px wide), line
+  height 1.5.
 - Corners: `--radius-sm` 14px (wells, inputs), `--radius` 22px (cards), `--radius-lg` 32px (the
-  activity panel). Pills and round buttons use 999px.
+  activity panel). Buttons, pills and nav links use 999px, and icon buttons and pill numbers 50%. Small parts
+  of shared controls use their own sizes: 10px for the skip link, 12px for segmented options and the
+  focus ring, 16px for the toast, 18px for the segmented frame. Lab parts such as tiles set their own.
 - `--shadow` for cards and panels. Pressable buttons get a key edge: `0 4px 0` of a darker shade,
   `0 2px 0` while pressed.
 - `--focus`: the double ring. `--page`: content width, 1120px, with 16px side padding.
@@ -68,8 +80,6 @@ Lab-only colors stay in the lab's CSS, for example Letter Chains' traffic-light 
 
 ## Shared components
 
-All of these are in `assets/primary-labs.css`.
-
 | Class | Use it for |
 | --- | --- |
 | `.site-header`, `.header-inner`, `.brand`, `.brand-mark`, `.brand-name`, `.lab-title`, `.site-nav` | the page header |
@@ -79,6 +89,7 @@ All of these are in `assets/primary-labs.css`.
 | `.btn--danger` | delete, in teacher areas only |
 | `.btn--big`, `.btn--sm` | size modifiers; `.btn-icon` holds an SVG inside a button |
 | `.icon-btn` | round icon button (sound, mute); `.is-muted` for its off state |
+| `.icon-btn--danger` | a red `.icon-btn` for delete, in teacher areas only (Letter Chains' trash buttons) |
 | `.panel` | the main activity surface (radius 32) |
 | `.card` | teacher and info blocks (radius 22) |
 | `.segmented` | one choice out of a few: radio labels (`.seg`) or buttons with `aria-pressed` |
@@ -89,7 +100,7 @@ All of these are in `assets/primary-labs.css`.
 | `.toast` | a short status message at the bottom |
 | `.sr-only`, `.skip-link` | accessibility helpers |
 
-Shared animations: `pop`, `shake`, `bounce`, `rise`.
+Shared animations: `pop`, `shake`, `bounce`, `rise`. `toast-in` belongs to `.toast`.
 
 ```html
 <button type="button" class="btn btn--primary btn--big">Next one</button>

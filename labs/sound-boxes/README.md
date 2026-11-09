@@ -17,8 +17,7 @@ RF.1.3b), so check codes against that document, not a Common Core correlation.
 
 Not claimed: **1RF2a** ("Count, blend and segment single syllable words that include consonant blends.")
 covers the same skill, but these words have no consonant blends. KRF2e and 1RF2b/c (changing sounds to
-make new words) are Letter Chains' job; the research behind this lab found that one or two skills
-(blending and segmenting) work better than adding more.
+make new words) are Letter Chains' job, so this lab sticks to blending and segmenting.
 
 The page's "For teachers" notes say where each standard is practiced.
 
@@ -51,8 +50,10 @@ Taps wait a moment after a word opens (0.6 s) and after it is done (1.2 s), so a
 can't skip ahead; "Next word" appears only after that. Dragging works on tablets and wider (721 px up),
 where the whole activity fits on one screen; on phones the counters and tiles are tapped, so a swipe
 still scrolls the page. Every box, picture, counter and tile is a button, so the whole activity works
-from the keyboard. A held-down Enter or Space key counts once. The picture card does the same as the yellow
-button, so the keyboard skips it. The bell turns sound effects off; speech stays on.
+from the keyboard. A held-down Enter or Space key counts once. Tapping the picture card plays what the
+yellow button plays, except after a Blend word is found: then the card says only the word, and the
+button plays the sounds, then the word. The keyboard skips the card; the button plays everything the
+card does. The bell turns sound effects off; speech stays on.
 
 ## Running it
 
@@ -102,19 +103,17 @@ Three kinds of clip, all MP3, in `assets/audio/` (see its README for the list):
   That records the text each clip was made from in `assets/audio/made-from.json`; the tests fail until
   every direction has a clip made from its current text.
 
-Every clip is a computer voice made ahead of time; no AI runs in the browser. Playback goes bundled
-clip, then the device's built-in voice as a last resort if a clip can't be downloaded. The device voice
-says words and directions but not a letter sound on its own, so a missing letter-sound clip is a short
-pause. There is no teacher recording in this lab.
+Playback goes bundled clip, then the device's built-in voice as a last resort if a clip can't be
+downloaded. The device voice says words and directions but not a letter sound on its own, so a missing
+letter-sound clip is a short pause. There is no teacher recording in this lab. 1.5 seconds after the
+page opens, every clip downloads in the background, one at a time, so a connection that drops after
+the clips have downloaded doesn't switch to the device voice. A clip that can't be downloaded before
+then is tried again the next time it's needed.
 
 - `node tools/build-audio.js` wraps each clip in a `.js` file (the security policy, `connect-src 'none'`,
-  stops scripts from downloading files) and updates `assets/audio/index.js`. Only the `.js` files need
-  to be deployed.
+  stops scripts from downloading files) and updates `assets/audio/index.js`.
 - `node tools/list-phrases.js` prints the directions as JSON (the voice tool reads this);
   `--readme` rewrites `assets/audio/README.md`.
-- A moment after the page opens, every clip downloads in the background, one at a time, so a dropped
-  connection later never switches to the computer voice. A clip that fails to download is tried again
-  the next time it's needed.
 
 ## Tests
 
@@ -125,10 +124,11 @@ node --test labs/sound-boxes/test/
 They check the words and levels (above), the round layout (pictures and tray stay the same, the right
 picture never in the same place twice in a row), that every sound and word clip is byte-identical to
 Letter Chains', that only the clips the levels need are copied, bitrates, that every direction has a
-clip made from its current text, the audio tools, the clip player (a clip, never the computer voice,
-even after the connection drops), and that every picture and control icon is drawn. The site's security
-and design rules are checked for every page by `node --test test/` at the repo root. Play both
-activities by hand in the browser.
+clip made from its current text, the audio tools, the clip player (clips play instead of the device
+voice, a failed download is tried again, and once every clip has downloaded a dropped connection
+changes nothing), and that every picture and control icon is drawn. The site's security and design
+rules are checked for every page by `node --test test/` at the repo root. Play both activities by hand
+in the browser.
 
 ## Files
 

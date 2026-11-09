@@ -18,22 +18,30 @@ It is aligned to NYS Next Generation Mathematics standards:
 
 A wrong answer is greyed out and the count resets, with a prompt to count again. A right answer earns a star and the friends dance. The speaker button repeats the problem and the instruction. The bell button turns the sound effects on and off (speech stays on).
 
-This lab started as a Claude artifact called "Monster Math & Words". Its reading tab was left out: Letter Chains covers that skill, and its letter sounds ("buh", "kuh") didn't meet Primary Labs' phoneme rules.
+Reading is left to Letter Chains.
 
 ## Running it
 
 No build step and no dependencies. Serve the site root (`python3 -m http.server 8000`) and visit http://localhost:8000/labs/monster-math/, or open `index.html` directly.
 
+## Editing content
+
+- **Spoken lines**: `js/phrases.js` builds every line from a few patterns, most of them in loops. Each line has an id (its clip's file name), `say` (what is spoken, in number words, never digits) and `show` (the same line for the screen, with digits where the pattern gives them). One pattern can make many lines: "Yes! Five minus two is three!" is one line per problem, 90 in all. Every line a change touches needs a new clip (see Voice).
+- **Problems**: `MM.Problems.all` in `js/problems.js` lists the problems for each setting. Add: both numbers at least 1, and a sum up to the Numbers setting (5 or 10, from the buttons in `index.html`). Minus: start at 2 or more, up to the Numbers setting, and take away at least 1, so at least 1 is left. `MM.Problems.choices` picks the answer and two close numbers from 0 to 10, smallest first. If you change which problems can come up, change the loops in `js/phrases.js` to match; the tests check that every problem up to 10 has its `problem-`, `yes-` and `solved-` lines.
+- **Cheers**: `CHEERS` in `js/app.js` lists the words shown after a right answer, one at random. They are on screen only, so they need no clips.
+- **Pictures**: `js/art.js` draws each monster and robot with three faces, and the X. Their colors are `--monA`, `--monB`, `--robA`, `--robB` and `--cross` in `css/styles.css`.
+- **Sound effects** are tones the page makes as it plays (`sfx` in `js/sound.js`), so there are no files to replace.
+
 ## Voice
 
 Every spoken line has an id in `js/phrases.js` (for example `problem-add-3-2` → "three plus two"), and every line plays from a clip in `assets/audio/phrases/`. The page doesn't rely on the device's built-in voice, so it sounds the same on every computer. That voice is used only if a clip fails to load, or for a new line that has no clip yet.
 
-**The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, the same open-source voice model (Apache-2.0) as Letter Chains. They were made ahead of time, and each one was checked automatically: one recognizer had to hear exactly the words of its line, a second one exactly its sounds (so "six" can't sound like "sex"), and further checks look for glitches such as a stray pause or the sound cutting out. No AI runs in the browser. `../../tools/voice/README.md` explains how. Don't use macOS voices: Apple allows them for personal use only.
+**The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, the same open-source voice model (Apache-2.0) as Letter Chains. They were made ahead of time, and each one was checked automatically: one recognizer had to hear exactly the words of its line, a second one exactly its sounds (so "six" can't sound like "sex"), and further checks look for glitches such as a stray pause or the sound cutting out. `../../tools/voice/README.md` explains how. Don't use macOS voices: Apple allows them for personal use only.
 
 - After adding or changing a line in `js/phrases.js`, make its clip with `../../tools/voice/monster_math.py --only <id>` (see its README, or the `voice` skill), copy the MP3 into `assets/audio/phrases/`, and run `node tools/build-audio.js`. The tests fail until every line has a clip, and every clip is a 96 kbps MP3.
 - `node tools/list-phrases.js` prints every id and its text as JSON. The voice tool reads this.
 - `node tools/list-phrases.js --readme` rewrites `assets/audio/README.md`, the clip list.
-- `node tools/build-audio.js` wraps each clip in a `.js` file (the security policy, `connect-src 'none'`, stops scripts from downloading files) and updates `assets/audio/index.js`, the list of clips that exist. Only the `.js` files need to be deployed.
+- `node tools/build-audio.js` wraps each clip in a `.js` file (the security policy, `connect-src 'none'`, stops scripts from downloading files) and updates `assets/audio/index.js`, the list of clips that exist.
 
 ## Tests
 

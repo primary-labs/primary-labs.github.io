@@ -32,11 +32,12 @@ It is aligned to NYS Next Generation ELA standards:
 
 ### Tiles
 
-A tile is one sound, so a word is 2 or 3 tiles: ship is sh · i · p, rain is r · ai · n. A silent-e tile like a_e
-puts its vowel in the middle and its quiet e after the last tile: cake is c · a_e · k, shown as c a k e with a
-and e underlined together. Each tile always says one sound (short o is the "ah" of dot, c and g are hard, th is
-the th of thumb, oo is the oo of moon), so the word list leaves out words where it doesn't ("was", "book",
-"head", "page", "this").
+A word is 2 or 3 tiles, and each tile is said as one unit: ship is sh · i · p, rain is r · ai · n. A few
+tiles are two sounds, such as qu (/kw/), x (/ks/) and nk (/ngk/). A silent-e tile like a_e puts its vowel in
+the middle and its quiet e after the last tile: cake is c · a_e · k, shown as c a k e with a and e underlined
+together. Each tile always sounds the same (short o is the "ah" of dot, c and g are hard, th is the th of
+thumb, oo is the oo of moon), so the word list leaves out words where it doesn't ("was", "book", "head",
+"page", "this").
 
 ### Chains from the teacher's tiles
 
@@ -64,7 +65,7 @@ root `assets/`, so deploy the whole site, not just this folder.
 ## Teacher voice recordings: privacy
 
 - Recordings are stored only in the browser's IndexedDB on that device. Nothing is uploaded.
-- The page's Content-Security-Policy sets `connect-src 'none'`, so no script can send data anywhere. Fonts are hosted with the site, so the page makes no third-party requests.
+- The page's Content-Security-Policy sets `connect-src 'none'`, which blocks scripts from sending data with fetch, XHR, WebSockets or beacons. Fonts are hosted with the site, so the page makes no third-party requests.
 - Recordings expire automatically: **until the tab closes**, **1 day**, or **7 days** (default). Expired clips are deleted on load, every minute, and when the tab comes back into view.
 - The microphone is requested only when Record is pressed, and it is released as soon as recording stops. Each recording stops on its own after 4 seconds.
 - Clips are trimmed of silence and leveled, so blended sounds line up.
@@ -99,7 +100,7 @@ The clips are made by the site's voice tool in `../../tools/voice/` (see its REA
 - **Word list**: edit `js/words.js`. Write each word as its tiles (`sh.i.p`, `c.a_e.k`). Real words are picked by hand; made-up words come from `node tools/made-up-words.js --prons <misaki us_gold.json>`, read by a person first. Then remake the clips and run `node --test test/`.
 - **Tiles**: edit `PL.TILES` in `js/data.js` (sounds as IPA, clip name, keyword, tip). A new sound needs a clip and a keyword clip (see the voice tool).
 - **Sentences**: edit `PL.WORDS` in `js/data.js`. The `art` field is optional. After changing a sentence, update its clip in `assets/audio/sentences/`.
-- **Custom words** can have 2 or 3 sounds, using any letters (ship, cake). Each step changes one sound, and every word in a chain has the same number of sounds. Chains saved before tiles could hold more than one letter still read letter by letter. Words outside the word list have no clip, so they use the teacher's recording, or the device's built-in voice if there isn't one. Letters that aren't a tile (like a lone q) have no sound clip; without a recording, Blend pauses for them.
+- **Custom words** can have 2 or 3 sounds, using any letters (ship, cake). Each step changes one sound, and every word in a chain has the same number of sounds, counted by tiles: "ash, ask" is turned down because ash is a · sh. Chains saved before tiles could hold more than one letter still load and read letter by letter. Words outside the word list have no clip, so they use the teacher's recording, or the device's built-in voice if there isn't one. Letters that aren't a tile (like a lone q) have no sound clip; without a recording, Blend pauses for them.
 - **Pictures**: every word gets one from `js/pictures.js`. Words listed in `HAND` use their drawing from `js/art.js`, common words use an emoji (edit `EMOJI`), real words with no clear picture show a word card (edit `REAL`), and made-up words get a creature built from their letters. The same word always gets the same creature.
 - `PL.BLOCKED` lists spellings and `PL.BLOCKED_SOUNDS` lists sounds the page never shows to kids, from teachers or from tiles kids tap. Sounds count because Blend plays each tile, so "f · u · k" is stopped like "f · u · ck".
 
@@ -107,9 +108,26 @@ The clips are made by the site's voice tool in `../../tools/voice/` (see its REA
 
 Every tile's sound, word, keyword picture (apple, igloo…), and sentence plays from a clip in `assets/audio/`. Tiles that say the same sound share a clip (c, k and ck; ai, ay and a_e). The page doesn't rely on the computer's built-in voice, so it sounds the same in Chrome, Edge, Firefox, and Safari on any system. Built-in voices also differ by computer, can't say a letter sound on its own, and on some Macs they pop loudly each time they start. The built-in voice is used only if a clip fails to load, and for teacher-made words that have no clip.
 
-**The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, an open-source voice model (Apache-2.0, no limits on the audio it makes). Letter sounds, words and keywords were made ahead of time from exact phonemes, so "cit" is always /kĭt/ and every short o is the "ah" in dot. Sentences use Kokoro's dictionary, with the lesson word forced to match its word clip. No AI runs in the browser. When a teacher records a letter sound or word, their recording plays instead. `../../tools/voice/README.md` explains how the clips were made and checked, and `assets/audio/README.md` lists every clip.
+**The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, an open-source voice model (Apache-2.0, no limits on the audio it makes). Letter sounds, words and keywords were made ahead of time from exact phonemes, so "cit" is always /kĭt/ and every short o is the "ah" in dot. Sentences use Kokoro's dictionary, with the lesson word forced to match its word clip. When a teacher records a letter sound or word, their recording plays instead. `../../tools/voice/README.md` explains how the clips were made and checked, and `assets/audio/README.md` lists every clip.
 
 - Clips are MP3: letter sounds at 128 kbps, everything else at 96. Letter sounds get more bits because their bursts and hisses smear at lower bitrates.
 - Remake the clips with the `voice` skill (`.claude/skills/voice/SKILL.md` at the repo root): the owner picks every letter sound by ear on the run's listen page, then the MP3s are copied in and `node tools/build-audio.js` is run.
 - Replace one clip: save an `.mp3` at the same bitrate with the same name, then run `node tools/build-audio.js`.
-- Each clip ships as a small `.js` file next to the audio, because the security policy (`connect-src 'none'`) stops scripts from downloading files. Only the `.js` files need to be deployed.
+- Each clip ships as a small `.js` file next to the audio, because the security policy (`connect-src 'none'`) stops scripts from downloading files.
+
+## Tests
+
+```sh
+node --test labs/letter-chaining/test/
+```
+
+They check the tiles (each has a group, sounds, a clip name and a keyword, and tiles that share a clip say
+the same sound), the word list (every word is built from tiles in the right shape, none is blocked, and
+made-up words use short vowels and don't sound like a real word), the built-in chains, splitting typed words
+into tiles, blocking by spelling and by sound, checking a teacher's chain, which tiles Sound Spy can ask
+about, and the chain builder (each step changes one tile and its sound, only the chosen tiles are used, the
+same tiles give the same chains until "Make new chains", and no chain comes up twice). They also check
+that every clip the page uses is there as an MP3 at its bitrate with its `.js` wrapper, and nothing else,
+and the clip player (a word plays its clip, not the device voice, and a clip that fails to download is
+tried again). The site's security and design rules are checked for every page by `node --test test/`
+at the repo root.

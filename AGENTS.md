@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Primary Labs is a free set of K–2 reading and math activities ("labs") that run in a web browser.
-It is a static site served by GitHub Pages at primary-labs.org (`CNAME`, `.nojekyll`). There is no build
-step, no package manager, and no framework.
+It is a static site served by GitHub Pages at primary-labs.org (`CNAME`, `.nojekyll`). There is no
+build step, no package manager, and no framework.
 
 Consider students with disabilities and neurodivergent (ASD) learners. Clear, predictable
 screens and clean, consistent sounds matter more here than visual flair.
@@ -23,9 +23,10 @@ test/                      site-wide checks for every page, and the home page's 
 DESIGN.md                  the design language
 ```
 
-Each lab has its own `index.html`, `css/`, `js/`, `assets/`, `tools/`, `test/`, and a `README.md`, and loads
-the shared stylesheet, fonts, and favicon from the root `assets/`. Read the lab's README before changing it, and keep it up to
-date when behavior, files, or commands change.
+Each lab has its own `index.html`, `css/`, `js/`, `assets/`, `tools/`, `test/`, and a `README.md`,
+and loads the shared stylesheet, fonts, and favicon from the root `assets/`. Read the lab's README
+before changing it, and keep it up to date when behavior, files, or commands change. The `repo-docs`
+skill (`.claude/skills/repo-docs/SKILL.md`) finds the docs a change touches and checks them.
 
 ## Hard rules
 
@@ -36,8 +37,7 @@ These protect student and teacher privacy. Don't loosen them.
 - **No inline code.** No `<script>` bodies, `<style>` tags, `style=` attributes, or `on*=` handlers in
   HTML, and no JS that writes them into markup. No `eval` or `new Function`.
 - **Nothing loads from another site.** Fonts, images, and audio are hosted in the repo (fonts only
-  in `assets/fonts/`). No `fetch`,
-  analytics, CDNs, or Google Fonts.
+  in `assets/fonts/`). No `fetch`, analytics, CDNs, or Google Fonts.
 - **Audio ships as `.js` files.** Because `connect-src 'none'` blocks downloads, each clip is wrapped
   in a script by the lab's `tools/build-audio.js`. After adding or replacing a `.wav`/`.mp3`, run
   `node tools/build-audio.js` from that lab's folder.
@@ -48,8 +48,8 @@ These protect student and teacher privacy. Don't loosen them.
 ## Code style
 
 - Plain browser JavaScript: one IIFE per file with `'use strict'`, attached to the lab's global
-  namespace (`window.PL`, `window.MM`, `window.SP`, `window.SB`). Scripts load in order through `<script src>` tags. No ES
-  modules, bundlers, or dependencies.
+  namespace (`window.PL`, `window.MM`, `window.SP`, `window.SB`). Scripts load in order through
+  `<script src>` tags. No ES modules, bundlers, or dependencies.
 - Node is used only for tools and tests (`node:test`, no npm packages).
 - Match the existing file's style. Keep comments short and plain.
 
@@ -59,9 +59,9 @@ These protect student and teacher privacy. Don't loosen them.
 - Copy is short and plain, written for teachers and young kids. It never names tools or tech
   (Kokoro, AI, open-source, file formats): the default voice is "a computer voice". Those details
   belong in the READMEs.
-- Each lab names the NYS Next Generation standards it covers (README, page metadata, home page entry).
-- Follow `DESIGN.md`: Andika font, cream light theme, shared header and buttons, yellow = look here,
-  green = correct, drawn icons on controls.
+- Each lab names the NYS Next Generation standards it covers in four places: its README, the page's
+  `<meta name="description">`, its home page entry, and the teacher notes' Standards section if the
+  page has one.
 
 ## Voice and phonemes
 
@@ -71,14 +71,13 @@ The labs teach phonics, so audio must carry exactly the right sounds:
   dot, so dog and dot share a vowel. Nonsense words follow the same rules ("cit" is /kɪt/).
 - Playback order: teacher recording (Letter Chains only), then bundled clip, then the device voice as
   a last resort.
-- Default clips for every lab are made with Kokoro-82M ("Heart" voice, `af_heart`) and checked
-  automatically: Letter Chains from exact phoneme strings, Monster Math and Story Puzzles from the
-  dictionary with word, sound and glitch checks (Story Puzzles forces short o to "ah"). Sound Boxes
-  makes only its directions that way and copies its letter sounds and words from Letter Chains. A person listens only to the clips the checks can't clear,
-  and the owner hears every letter sound: a sound they haven't flagged is assumed right, and a remade one
-  ships only with their pick. See `tools/voice/README.md`.
-- To make, remake, check or ship clips, use the `voice` skill (`.claude/skills/voice/SKILL.md`). Every lab ships
-  MP3: letter sounds at 128 kbps, everything else at 96.
+- Default clips for every lab are made with Kokoro-82M ("Heart" voice, `af_heart`);
+  `tools/voice/README.md` says how they are made and checked. Sound Boxes makes only its directions
+  and copies its letter sounds and words from Letter Chains.
+- A person listens only to the clips the checks can't clear, and the owner hears every letter sound.
+  A sound they haven't flagged is assumed right, and a remade one ships only with their pick.
+- To make, remake, check or ship clips, use the `voice` skill (`.claude/skills/voice/SKILL.md`).
+  Every lab ships MP3: letter sounds at 128 kbps, everything else at 96.
 - Don't use macOS voices (Samantha etc.) for shipped audio: Apple allows them for personal use only.
 
 Python tooling lives in `tools/voice/` (Python 3.12 venv in `.venv/`, ignored by git). On this
@@ -91,6 +90,7 @@ names (`pip install ...`, `uv pip install ...`), not `.venv/bin/pip`.
 python3 -m http.server 8000        # from the repo root, then open http://localhost:8000
 node --test test/ labs/monster-math/test/ labs/story-puzzles/test/ labs/letter-chaining/test/ labs/sound-boxes/test/
 cd tools/voice && .venv/bin/python -m unittest   # voice tool tests (needs its venv)
+node .claude/skills/repo-docs/scripts/check_all.js   # doc checks (repo-docs skill)
 ```
 
 - Microphone recording needs https or localhost.
@@ -98,22 +98,29 @@ cd tools/voice && .venv/bin/python -m unittest   # voice tool tests (needs its v
   (`touchend`/`click`), and recordings are stored as ArrayBuffers, not Blobs, because iOS Safari
   can't reliably read Blobs back from IndexedDB. Swapping clips for new MP3s at the same bitrate
   doesn't need this check.
-- `test/site.test.js` checks every page's security policy, inline code, outside URLs and linked files,
-  that page CSS leaves the shared tokens and classes alone, and that page text names no tools (Kokoro,
-  AI, open-source, MP3...). It doesn't check motion, tap targets,
-  colors or layout. Each lab's README says what its own tests cover; test the activities by hand in
-  the browser.
+- `test/site.test.js` checks every page's security policy, inline code, outside URLs and linked
+  files, that page CSS leaves the shared tokens and classes alone, and that page text names no tools
+  (Kokoro, AI, open-source, MP3...). It doesn't check motion, tap targets, colors or layout. Each
+  lab's README says what its own tests cover; test the activities by hand in the browser.
 - After a visual change, look at each page at 390px and desktop widths and Tab through it.
 
 ## Adding a lab
 
-1. Create `labs/<slug>/` with its own `index.html` (copy an existing lab's CSP), `css/`, `js/`, and
-   a `README.md` covering standards, how it plays, running, and files.
+1. Create `labs/<slug>/` with its own `index.html` (copy an existing lab's CSP), `css/`, `js/`,
+   `test/` and `README.md`. The `repo-docs` skill says what the README covers and how to write it.
 2. Style it with the "Styling a new lab" checklist in `DESIGN.md`.
-3. Add it to the `lab-list` in the root `index.html` (grade · subject · standards, one-line description),
-   with `data-grade` (`k`, `1`, `2`) and `data-subject` (`reading`, `math`) for the home page filter.
-   A new subject also needs a button in the filter.
-4. Run `node --test test/`; the site-wide checks pick up the new page automatically.
+3. Add it to the `lab-list` in the root `index.html` (grade · subject · standards, one-line
+   description), with `data-grade` (`k`, `1`, `2`) and `data-subject` (`reading`, `math`) for the
+   home page filter. A new subject also needs a button in the filter.
+4. Name its standards in the four places under "Content and copy", written the way the `repo-docs`
+   skill shows.
+5. In this file, add the lab's line to the Layout list, its `window.<NS>` under Code style, and its
+   `labs/<slug>/test/` folder to the `node --test` command.
+6. If it has audio, follow "A new lab with audio" in the `voice` skill.
+7. Add it to every other list of the labs, mostly in the voice docs. Search the docs and skills for
+   an existing lab's name, folder and voice script (Story Puzzles, `story-puzzles`, `story_puzzles`).
+8. Run `node --test test/ labs/<slug>/test/` (the site-wide checks find the new page on their own)
+   and `node .claude/skills/repo-docs/scripts/check_all.js`, and fix what they find.
 
 ## Git
 

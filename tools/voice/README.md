@@ -24,19 +24,22 @@ requirements.txt       pinned versions
 ```
 
 The steps for making, checking and shipping clips are in the `voice` skill
-(`.claude/skills/voice/SKILL.md`). This README has the reasons behind them.
+(`.claude/skills/voice/SKILL.md`). This README has the reasons behind them, and how to set the tool up.
 
 ## Where things go
 
 - **Runs** go to `~/Documents/Primary Labs audio/runs/<lab>/` (`letter-chains`, `monster-math`,
-  `story-puzzles`, `sound-boxes`), the same folder every time, so `--only` finds the last full run. They live outside the
-  repo, so `git clean` and worktrees can't lose them. `--out` overrides the folder.
+  `story-puzzles`, `sound-boxes`), the same folder every time, so `--only` finds the last full run and a
+  run of a few clips adds them to its manifest. They live outside the repo, so `git clean` and worktrees
+  can't lose them. `--out` overrides the folder.
 - **Masters**: after clips ship, `python save_masters.py <lab>` zips the WAV master of every shipped clip
   and the run's manifest into `~/Documents/Primary Labs audio/masters/<lab>-<date>.zip`. Letter sounds
   never come out the same twice, so these are the only way back to the exact audio.
 - **Models** come only from the local Hugging Face cache, and runs never go online. A missing model stops
   the run with the `hf download` command that fetches it.
-- **Bitrate**: every lab ships MP3, letter sounds at 128 kbps and everything else at 96 (`engine.KBPS_SOUNDS`, `engine.KBPS`).
+- **Bitrate**: every lab ships MP3, letter sounds at 128 kbps and everything else at 96 (`engine.KBPS_SOUNDS`,
+  `engine.KBPS`). At 64 kbps, which Monster Math and Story Puzzles used at first, stops picked up a smear
+  just before their burst: the c, t and ch sounds, and the first sound of about 1 in 10 words like "keep".
 
 ## Set up
 
@@ -49,14 +52,14 @@ pip install -r requirements.txt
 python -m unittest     # tests
 ```
 
-Runs don't download anything. Fetch the models once (about 2.6 GB in all):
+Fetch the models once (about 2.6 GB in all):
 
 ```sh
 hf download hexgrad/Kokoro-82M --include config.json --include kokoro-v1_0.pth --include voices/af_heart.pt
 hf download anyspeech/zipa-small-crctc-500k --include model.onnx --include tokens.txt      # CC BY 4.0
 hf download facebook/wav2vec2-lv-60-espeak-cv-ft --include '*.json' --include pytorch_model.bin
 hf download openai/whisper-small.en --include '*.json' --include '*.txt' --include model.safetensors
-# (Whisper: Monster Math, Story Puzzles, letter_chains.py --review)
+# (Whisper: Monster Math, Story Puzzles, Sound Boxes, letter_chains.py --review)
 ```
 
 ## Letter Chains
@@ -168,10 +171,11 @@ words get a third round with other random seeds, long vowels are also said other
 and letter sounds have more source words, each with three seeds (`phonemes.MORE_SOURCES`). /d/ and /b/
 may also keep the start of the vowel, as /g/ does, if that is what the recognizers hear as /d/ or /b/.
 
-Recognizers have known biases on this audio, so their scores also rank takes; the other phoneme
-problems above are only raised when both agree. Vowels are only compared where both are reliable: /ɪ/, /ɑ/, and the long
-vowels, vowel pairs and r-vowels (/æ/, /ɛ/, /ʌ/, /i/ and /u/ are checked by their formants instead). Words with
-the full tile set are said alone three ways first; the slower, faster and carrier takes are tried
+Recognizers have known biases on this audio, so their scores also rank takes. Of the phoneme problems
+above, only a different sound comes from the recognizers, and it is raised only when both agree; the
+rest are measured from the audio. Vowels are only compared where both are reliable: /ɪ/, /ɑ/, and the long
+vowels, vowel pairs and r-vowels (/æ/, /ɛ/, /ʌ/, /i/ and /u/ are checked by their formants instead). Every
+word and keyword is said alone three ways first; the slower, faster and carrier takes are tried
 only when none of those three is clean. Sentences are checked only at their edges. Clips with any problem are
 marked `check` in `manifest.json`, with the reasons. Each voice's manifest also lists which vowel
 comparisons its references could not support. A person still listens to every letter sound before it
@@ -201,20 +205,11 @@ sound is in `PICKED` or `KEPT` (or is /g/), so a new sound needs the owner's ear
 both recognizers hear and every problem, printed and saved as `review.json`. For real words and
 keywords, Whisper (as in Monster Math) also writes down the word it hears: it heard the old "cake" as
 "Take.", which the phoneme checks only half caught. Words that sound the same ("son" for sun) are flagged
-too, so read those flags with that in mind. It is the first step when
-someone says a clip sounds wrong. A letter sound cut from a word is checked as the run that made it would
+too, so read those flags with that in mind. A letter sound cut from a word is checked as the run that made it would
 when that run's record is in the folder and its MP3 is the shipped one; otherwise where the burst is, is
 measured from the clip.
 
-### Run it
-
-```sh
-python letter_chains.py --only sounds --names d --all-takes     # remake one sound, every take
-python letter_chains.py --review --only sounds --names d        # check the shipped clip
-python letter_chains.py --pick "<box from listen.html>"         # ship the takes picked by ear
-python letter_chains.py --listen                                # rebuild listen.html
-python letter_chains.py                                         # everything (hours: ask the owner first)
-```
+### Runs and output
 
 Both recognizers (ZIPA-CR small, CC BY 4.0, and wav2vec2-espeak, Apache-2.0) are required and come from
 the local cache; `--zipa` and `--w2v2` take other model folders. `--voices af_heart,af_nicole` makes other
@@ -224,28 +219,10 @@ Content comes straight from the lab (`labs/letter-chaining/tools/content.js` rea
 `js/words.js`), so new words and sentences are picked up automatically; how each letter sound is
 made, and each keyword's phonemes, are in `phonemes.py`.
 
-- `--new-only` skips every clip the lab already ships, so a new word list only makes the new clips.
-- `--names ship,fish` makes just those clips. Runs into the same folder add to its manifest.
-- `--all-takes` makes every take even after one passes, and every other spelling, to pick by ear.
-
 Output for each voice: `words/`, `keywords/`, `sentences/` (same names as the lab's `assets/audio/`),
-`sounds/<letter>.wav` and `sounds/<letter>-long.wav`, and `manifest.json`. Every take that was
-tried is kept under `takes/` for comparison.
-
-Each clip is saved twice: a WAV master and the MP3 the lab ships, letter sounds at 128 kbps and
-everything else at 96 (`engine.KBPS_SOUNDS`, `engine.KBPS`). At 64 kbps, which Monster Math and Story Puzzles used at first,
-stops picked up a smear just before their burst: the c, t and ch sounds, and the first sound of about
-1 in 10 words like "keep". To ship a take from `takes/`, use `--pick`.
-
-### Shipping a voice
-
-The lab ships `af_heart` ("Heart") as MP3. To update the lab, copy the voice's `words/`, `keywords/`
-and `sentences/` MP3s over the files in `labs/letter-chaining/assets/audio/`, and its `sounds/<name>.mp3`
-files into `assets/audio/sounds/`. Delete clips for words no longer in the list. Then run
-`node tools/build-audio.js` from the lab's folder and `python save_masters.py letter-chains` here.
-`labs/letter-chaining/test/audio.test.js` checks that every clip is there, as MP3, at the right
-bitrate. Listen to every clip marked `check` in `manifest.json` first, and have the owner pick every
-letter sound.
+`sounds/<letter>.wav` and `sounds/<letter>-long.wav`, and `manifest.json`. Every clip but the `-long`
+ones is saved as a WAV master and the MP3 the lab ships. Every take that was tried is kept under
+`takes/` for comparison.
 
 ## Monster Math
 
@@ -320,8 +297,9 @@ Every clip is reviewed automatically, so a person only listens to the few it can
   may be creaky (vocal fry) for at most 40% of the word; the counts run 0 to 34%, and "five" is the
   creakiest however it's made, least at 5% faster, which is how it ships.
 
-A clip that fails is made again, up to seven takes (a new seed, the carrier, a 3% or 5% change in
-speed; a new seed alone barely changes Kokoro's output). The best take is kept. A clip that still fails
+A clip that fails is made again, up to seven takes for a one-word line and six for a longer one (a new
+seed, with or without the carrier, a 3% or 5.5% change in speed; a new seed alone barely changes
+Kokoro's output). The best take is kept. A clip that still fails
 is marked `check` in `manifest.json`, shown first on `listen.html`, and listed when the run ends. The
 comparisons across lines (counts, vowels) run after every clip is made; remake a clip they flag with
 `--only`, and it is checked against the others.
@@ -350,28 +328,14 @@ What they can't judge: whether the voice sounds warm and natural. A model that p
 would rate naturalness (torchaudio's SQUIM) was tried and couldn't tell the bad clips from the good
 ones, so it isn't used.
 
-### Run it
+### Runs and output
 
-```sh
-python monster_math.py                      # every line
-python monster_math.py --only n-3,skip      # some lines; the rest are kept
-python monster_math.py --review             # check existing clips again
-```
-
-The run folder is always the same, so `--only` compares the new clips with the other lines of the last
-full run, and keeps its speed. A full run takes about 10 minutes, and the same settings make the same
+`--only` compares the new clips with the other lines of the last full run, and keeps its speed. A full run takes about 10 minutes, and the same settings make the same
 clips: rerun at 96 kbps on 2026-11-04, all 328 came out as the same takes.
 
 Output for the voice: `phrases/<id>.mp3` (what ships: 96 kbps mono), `wav/<id>.wav` (24 kHz masters),
 `manifest.json` (what was heard, check results, every take tried) and `listen.html`, a plain local
 page that plays every clip with the ones to check first.
-
-### Shipping
-
-Make sure the run ends with no clips to check, or listen to the ones it lists. Copy `phrases/*.mp3`
-into `labs/monster-math/assets/audio/phrases/`, then run `node tools/build-audio.js` from the lab's
-folder and `python save_masters.py monster-math` here. The lab's tests fail if any line has no clip,
-or a clip isn't 96 kbps.
 
 ## Story Puzzles
 
@@ -387,11 +351,6 @@ are forced to exact phonemes in every line (`FORCE`):
 
 "and" is stressed, as in Monster Math, so "Sid digs and digs" is never heard as "digs in digs".
 
-```sh
-python story_puzzles.py                      # every line
-python story_puzzles.py --only fat-cat-3     # some lines; the rest are kept
-```
-
 The shipped run made 73 clips with none left to check. Later the ten bare titles were replaced by
 "Let's read …" lines, made with `--only` in that run's folder: a title said on its own sounded abrupt,
 and "This story is called …" sounded like an announcement rather than the start of a story. Check
@@ -401,19 +360,13 @@ shipped flagged: the title "Sid Digs" (both recognizers heard "said", on every t
 Chains, the recognizers often hear this voice's short i as short e ("mitt" as "met") even on clips
 that pass, so the short-i stories (*The Big Pig*, *Sid Can Dig*) are the ones to listen to first.
 
-Copy `phrases/*.mp3` into `labs/story-puzzles/assets/audio/phrases/`, then run
-`node tools/build-audio.js --from "$HOME/Documents/Primary Labs audio/runs/story-puzzles/af_heart/manifest.json"`
-from the lab's folder, and `python save_masters.py story-puzzles` here. `--from` records the text each
-clip was made from, and the lab's tests fail if a line changes after its clip was made.
-
 ## Sound Boxes
 
 Sound Boxes plays letter sounds, words and a few spoken directions. Only the directions are made here.
 The letter sounds and words are Letter Chains' clips, copied unchanged by
 `labs/sound-boxes/tools/copy-clips.js`: the owner picked every letter sound by ear, and a remade one
 can't ship without that pick, so Sound Boxes never makes its own. The lab's tests check that each copy
-is byte-identical to its Letter Chains source, so after Letter Chains remakes a clip, run `copy-clips.js`
-and `build-audio.js` in the lab again.
+is byte-identical to its Letter Chains source.
 
 `sound_boxes.py` runs Monster Math's pipeline and review (above) on the lines from
 `labs/sound-boxes/tools/list-phrases.js`: "Which picture?", "Listen again.", "Tap a box for each
@@ -421,15 +374,7 @@ sound." and "Put the letters in the boxes." They are ordinary words, so the dict
 Its only short o word, "box"/"boxes", already comes out with the "ah" of dot (`bˈɑks`), so nothing is
 forced; a new direction with a short o word needs the same check in `manifest.json`.
 
-```sh
-python sound_boxes.py                    # every direction
-python sound_boxes.py --only which       # some; the rest are kept
-```
-
-The first run (2026-11-05) made all four with none left to check, each on its first take. Copy
-`phrases/*.mp3` into `labs/sound-boxes/assets/audio/phrases/`, then run
-`node tools/build-audio.js --from "$HOME/Documents/Primary Labs audio/runs/sound-boxes/af_heart/manifest.json"`
-from the lab's folder, and `python save_masters.py sound-boxes` here.
+The first run (2026-11-05) made all four with none left to check, each on its first take.
 
 ## Telling schools
 
