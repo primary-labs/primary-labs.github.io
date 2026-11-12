@@ -355,11 +355,6 @@ def voiced_ms(x, sr):
     return int(v.sum() * 5)
 
 
-def voiced_ms_after(x, sr, t_s):
-    ts, v = voiced_mask(x, sr)
-    return int(round(np.sum(v[ts > t_s]) * 5))
-
-
 def hnr_db(x, sr, t0, t1, f0=None):
     """Harmonics-to-noise ratio over [t0, t1]: low values mean whispered or breathy."""
     snd = parselmouth.Sound(x.astype('float64'), sampling_frequency=sr)
@@ -540,32 +535,6 @@ def steadiest(x, sr, t0, t1, win_s, gender):
     if best is None:
         return None
     return {'start': best[1], 'F1': best[2], 'F2': best[3], 'F2_sd': best[4], 'f0': best[5], 'cost': round(best[0], 1)}
-
-
-def lengthen(x, sr, factor, f0=None):
-    """Pitch-synchronous overlap-add (Praat PSOLA through a Manipulation): longer, same vowel quality.
-    With f0, the pitch is set to a gentle fall of about 1 semitone around f0, so a held sound doesn't
-    sag like a sigh (a perfectly flat pitch sounds robotic). Praat's overlap-add stretches at most 3x
-    per pass, so bigger factors run in equal passes."""
-    steps = max(1, int(math.ceil(math.log(factor) / math.log(2.8)))) if factor > 1 else 1
-    per = factor ** (1.0 / steps)
-    y = x.astype('float64')
-    for k in range(steps):
-        snd = parselmouth.Sound(y, sampling_frequency=sr)
-        manip = call(snd, 'To Manipulation', 0.01, 75, 600)
-        if f0 and k == 0:
-            pt = call(manip, 'Extract pitch tier')
-            call(pt, 'Remove points between', 0, snd.duration)
-            call(pt, 'Add point', 0.0, float(f0) * 1.03)
-            call(pt, 'Add point', snd.duration, float(f0) * 0.97)
-            call([manip, pt], 'Replace pitch tier')
-        tier = call(manip, 'Extract duration tier')
-        call(tier, 'Add point', 0.0, float(per))
-        call([manip, tier], 'Replace duration tier')
-        y = call(manip, 'Get resynthesis (overlap-add)').values[0]
-    want = int(round(len(x) * factor))
-    y = y[:want] if len(y) >= want else np.concatenate([y, np.zeros(want - len(y))])
-    return y.astype('float32')
 
 
 def psola(x, sr, factor, keep=0.5, fall_st=1.0, wobble_pct=0.0, seed=0, centre_hz=None):

@@ -1,7 +1,3 @@
-/* Primary Labs · Sound Boxes: the page.
-   Holds the level, the word and the activity (Blend or Segment), and gives both activities the same
-   round: the picture card, the hear button, the boxes, the tray and the Next button stay in the same
-   places every round. */
 (function () {
   'use strict';
   var SB = window.SB;
@@ -25,7 +21,6 @@
   function lock(ms) { S.lockUntil = Date.now() + ms; }
   function locked() { return Date.now() < S.lockUntil; }
 
-  /* Everything both activities share. */
   var round = {
     tray: $('tray'),
     locked: locked,
@@ -39,7 +34,6 @@
       f.textContent = text;
     },
     setHear: function (label) { $('hearLabel').textContent = label; },
-    /* The picture card: the word's picture, or an empty outline until Blend is solved. */
     showPicture: function (w) {
       var card = $('card');
       card.classList.toggle('is-empty', !w);
@@ -48,6 +42,14 @@
     },
     finish: finish
   };
+
+  var missingSounds = {};
+  Sound.setAvailabilityHandler(function (id, available) {
+    if (available) delete missingSounds[id]; else missingSounds[id] = true;
+    var notice = $('soundNotice');
+    notice.hidden = Object.keys(missingSounds).length === 0;
+    notice.textContent = notice.hidden ? '' : 'A letter sound could not play. Tap its box to try again, or say the sounds together.';
+  });
 
   var modes = { blend: SB.Blend(round), segment: SB.Segment(round) };
   function mode() { return modes[S.mode]; }
@@ -89,19 +91,17 @@
   function setMode(m) {
     if (m === S.mode) return;
     S.mode = m;
-    document.querySelectorAll('[data-mode]').forEach(function (b) {
+    document.querySelectorAll('button[data-mode]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.mode === m));
     });
     $('game').dataset.mode = m;
     open(S.n, true, true);
   }
 
-  /* ---------- controls ---------- */
-
   document.querySelectorAll('[data-icon]').forEach(function (e) { e.innerHTML = Art.icons[e.dataset.icon] || ''; });
   $('promptBtn').innerHTML = Art.icons.speaker;
 
-  document.querySelectorAll('[data-mode]').forEach(function (b) {
+  document.querySelectorAll('button[data-mode]').forEach(function (b) {
     b.addEventListener('click', function () { Sound.sfx.click(); setMode(b.dataset.mode); });
   });
   $('hearBtn').addEventListener('click', function () { if (!locked()) mode().hear(); });
@@ -109,7 +109,7 @@
   $('promptBtn').addEventListener('click', function () {
     var id = mode().directions();
     round.quiet();
-    if (id) Sound.say('phrases/' + id); else Sound.say(SB.wordClip(word()));
+    Sound.say('phrases/' + id);
   });
   $('nextBtn').addEventListener('click', function () {
     if (locked() || $('nextRow').classList.contains('is-waiting')) return;

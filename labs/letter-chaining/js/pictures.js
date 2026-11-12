@@ -215,11 +215,11 @@
 
   function handArt(w) { return HAND.indexOf(w) !== -1 && PL.ART && PL.ART[w] ? PL.ART[w] : ''; }
 
-  /* Real words show a picture or a word card. Anything else is a made-up word and gets a creature. */
-  PL.isRealWord = function (w) {
-    if (PL.WORDBANK && PL.WORDBANK[w]) return PL.WORDBANK[w].real;
-    return !!(EMOJI[w] || handArt(w) || REAL.indexOf(w) !== -1 || (PL.WORDS && PL.WORDS[w]));
+  PL.wordKind = function (w) {
+    if (PL.WORDBANK && PL.WORDBANK[w]) return PL.WORDBANK[w].real ? 'real' : 'made-up';
+    return EMOJI[w] || handArt(w) || REAL.indexOf(w) !== -1 || (PL.WORDS && PL.WORDS[w]) ? 'real' : 'unknown';
   };
+  PL.isRealWord = function (w) { return PL.wordKind(w) === 'real'; };
 
   /* Returns { kind: 'art' | 'emoji' | 'word' | 'creature', svg }. */
   PL.pictureInfo = function (w) {
@@ -227,8 +227,8 @@
     var art = handArt(w);
     if (art) return { kind: 'art', svg: art };
     if (EMOJI[w]) return { kind: 'emoji', svg: emojiSvg(EMOJI[w]) };
-    if (PL.isRealWord(w)) return { kind: 'word', svg: wordSvg(w) };
-    return { kind: 'creature', svg: creatureSvg(w) };
+    if (PL.wordKind(w) === 'made-up') return { kind: 'creature', svg: creatureSvg(w) };
+    return { kind: 'word', svg: wordSvg(w) };
   };
 
   PL.picture = function (w) { return PL.pictureInfo(w).svg; };

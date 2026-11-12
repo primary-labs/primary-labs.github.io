@@ -23,7 +23,8 @@ Every lab plays clips made ahead of time by `tools/voice/` with Kokoro-82M's "He
   Sound Boxes runs are fine.
 - **A remade letter sound never ships without the owner's pick** on the listen page, even when every
   check passes.
-- **When a clip sounds wrong, check the live clip first** (`--review`) before remaking anything.
+- **When a clip sounds wrong, check the live clip first** (Letter Chains: `--review`; phrase tools:
+  `--review --live`) before remaking anything.
 - Never let the dictionary guess a word, and never use macOS voices (Apple allows them for personal use only).
 - **One voice job at a time, and keep the Mac awake.** Runs use several CPU cores and heat the laptop, so
   check `pgrep -fl 'letter_chains|monster_math|story_puzzles|sound_boxes'` before starting one. Run long
@@ -64,7 +65,10 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
   owner pick.
 - **Story Puzzles: "read".** In each "Let's read ..." line, check that the manifest's `kokoro` has `ɹˈid`.
 - The recognizers often hear Heart's short i as short e even on good clips, and hear a lone f, th or h as
-  nothing. Treat those flags as noise; listen instead.
+  nothing. Treat uncertain recognizer flags as a reason to listen, not a reason to remake automatically.
+  The phrase tools leave ordinary stressed short i, e and a for listening because number-word formant
+  references do not cover story vocabulary. Missing required measurements also remain unresolved.
+  Passing approximate checks is not proof of every phoneme.
 
 ## A clip sounds wrong (Letter Chains)
 
@@ -76,9 +80,12 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
    to decide what to try (heard /t/ for /d/: keep more of the vowel), not whether to act: if the owner
    hears it wrong, remake it even when the review passes.
 2. Remake it with every take: `python letter_chains.py --only sounds --names d --all-takes` (one sound
-   takes a few minutes; run it in the background). Cut letter sounds always try every source;
-   `--all-takes` matters for words, keywords and whole vowels (ai, oo, oi...), which otherwise stop at the
-   first take that passes, and it adds their other spellings. A remake only writes to the run folder:
+   takes a few minutes; run it in the background). `--all-takes` bypasses earlier picks and explores
+   cut sources, word takes and whole-vowel spellings. Without it, a rebuild honors the owner pick;
+   unpicked words and whole vowels stop after a take passes. The previous pick stays in the phoneme
+   configuration. Its run audio and record are saved before replacement, even if unshipped; the page
+   plays that previous choice beside the live clip when different, plus at most four new takes.
+   A remake writes to the run folder:
    nothing ships until you copy a clip into the lab.
 3. Open `~/Documents/Primary Labs audio/runs/letter-chains/af_heart/listen.html` in Firefox for the owner
    (`open -a Firefox <path>`). For each clip it plays the live clip, then up to four takes: the best take of
@@ -87,8 +94,10 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
    opening it, look at what it shows: if the four takes are near-duplicates or all have the same flaw,
    fix the way they're made first.
 4. The owner copies back the box at the bottom. Pass all of it, as is:
-   `python letter_chains.py --pick "<the box>"`. Picked takes are put in the run folder as the exact
-   file the owner heard (WAV and MP3), and it prints the lines to add to `PICKED` in `phonemes.py` so later
+   `python letter_chains.py --pick "<the box>"`. Each selected take includes its WAV digest; preserve it.
+   Keep-live and none-right answers also identify the exact comparison shown. An old box without
+   digests or with changed audio/comparisons requires `--listen` and a new selection. Picked
+   takes are put in the run folder as the exact file the owner heard (WAV and MP3), and it prints the lines to add to `PICKED` in `phonemes.py` so later
    runs make the same take. Add them, each with a short comment saying why, and take a picked sound
    out of `KEPT` (the sounds the owner heard and didn't flag).
 5. **"None sound right"**: those four takes are recorded as turned down and never shown again, so
@@ -102,9 +111,11 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
 6. Ship it (below): only the picked clips. "Keep the live clip" means copy nothing. A word picked
    written another way also needs its sentence remade: `--only sentences --names <word>`.
 
-Monster Math, Story Puzzles and Sound Boxes: `python monster_math.py --review --only ID` (or
-`story_puzzles.py`, `sound_boxes.py`) checks a clip in the run folder again; remake with `--only ID` and
-listen on that run's `listen.html`.
+Monster Math, Story Puzzles and Sound Boxes: `python monster_math.py --review --live --only ID` (or
+`story_puzzles.py`, `sound_boxes.py`) checks the shipped MP3. Omit `--live` to check the run WAV:
+the output names the source and reports whether manifest hashes link it to the shipped MP3.
+A mismatch does not establish what children hear. Remake with `--only ID` and listen on that run's
+`listen.html`: after synthesis it plays candidate MP3s, and after a review it plays the reviewed source.
 
 ## Which way to try
 
@@ -167,7 +178,9 @@ Every lab ships MP3 only: letter sounds at 128 kbps, everything else at 96. The 
    `labs/story-puzzles/assets/audio/phrases/`, and delete MP3s whose line is gone (`build-audio.js` warns
    about them).
 2. `cd labs/story-puzzles && node tools/build-audio.js --from "$HOME/Documents/Primary Labs audio/runs/story-puzzles/af_heart/manifest.json"`
-   (an absolute path). This records the text each clip was made from; the tests fail without it.
+   (an absolute path). The builder verifies the actual MP3 against its manifest digest before
+   recording the text and hash. Legacy text-only metadata is labeled separately; its baseline hash
+   does not prove original synthesis text. The tests require matching current bytes and text.
    If lines changed, also `node tools/list-phrases.js --readme`.
 
 **Sound Boxes**
@@ -181,7 +194,9 @@ Every lab ships MP3 only: letter sounds at 128 kbps, everything else at 96. The 
 
 **Then, for every lab**
 - `cd tools/voice && python save_masters.py <lab>` zips the shipped WAV masters and the run record into
-  `~/Documents/Primary Labs audio/masters/`.
+  `~/Documents/Primary Labs audio/masters/`. It stops and lists gaps if any owned shipped clip lacks
+  a matching run MP3 or a WAV with its recorded manifest hash. Keep existing archives; do not regenerate or overwrite masters to hide gaps.
+  Sound Boxes archives directions only; Letter Chains holds its copied word and sound masters.
 - Run the tests: `node --test test/ labs/<lab folder>/test/` from the repo root, and play the new clips in the lab
   (`python3 -m http.server 8000` from the repo root, unless the owner's is already running).
 - Swapping clips for new MP3s at the same bitrate doesn't need the iPhone check in AGENTS.md; changing

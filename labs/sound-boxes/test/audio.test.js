@@ -5,6 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
+const { digest } = require('../../../tools/audio-provenance');
 const path = require('path');
 const vm = require('vm');
 const mp3Kbps = require('./mp3');
@@ -52,12 +53,14 @@ test('the shipped clip list matches the clips on disk', () => {
   assert.deepEqual(shipped().sort(), onDisk, 'run node tools/build-audio.js');
 });
 
-test('every direction has a clip made from its current text', () => {
+test('every direction retains its text and audio digest', () => {
   const have = new Set(shipped());
   const made = JSON.parse(fs.readFileSync(path.join(AUDIO, 'made-from.json'), 'utf8'));
   for (const p of phrases()) {
+    assert.equal(made[p.id].sha256, digest(path.join(AUDIO, 'phrases', p.id + '.mp3')), p.id + ': MP3 changed without matching provenance');
+    assert.ok(['manifest', 'legacy-text'].includes(made[p.id].source));
     assert.ok(have.has('phrases/' + p.id), `${p.id}: no clip (make it with tools/voice/sound_boxes.py)`);
-    assert.equal(made[p.id], p.text, `${p.id}: the clip was made from "${made[p.id]}". Remake it (tools/voice/sound_boxes.py --only ${p.id}), then run node tools/build-audio.js --from <manifest.json>`);
+    assert.equal(made[p.id].text, p.text, `${p.id}: the clip was made from "${made[p.id].text}". Remake it (tools/voice/sound_boxes.py --only ${p.id}), then run node tools/build-audio.js --from <manifest.json>`);
   }
 });
 

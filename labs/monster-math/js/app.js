@@ -98,8 +98,8 @@
     stage.querySelectorAll('.char').forEach(function (c) {
       c.onclick = function () { tapChar(+c.dataset.i, c); };
     });
-    $('#cheerRow').hidden = true;
-    $('#nextRow').hidden = true;
+    $('#cheerRow').hidden = !M.solved;
+    $('#nextRow').hidden = !M.solved;
   }
 
   function updateChars() {
@@ -134,7 +134,7 @@
       if (M.wrong.has(n)) b.classList.add('wrong');
       if (M.solved && n === M.p.ans) b.classList.add('right');
       b.disabled = locked || M.solved || M.wrong.has(n);
-      b.onclick = function () { pickAnswer(n); };
+      b.onclick = function (e) { pickAnswer(n, e.detail === 0); };
       box.appendChild(b);
     });
     $('#hint').textContent = locked ? 'Cross out ' + M.p.b + ' first, then pick a number.' : (M.solved ? '' : 'Pick the answer.');
@@ -155,11 +155,16 @@
   function tapChar(i, c) {
     hop(c);
     if (M.solved) { friendSound(); return; }
-    if (M.op === '-' && !crossDone()) {
-      if (M.crossed.has(i)) { M.crossed.delete(i); Sound.sfx.click(); }
+    if (M.op === '-' && (!crossDone() || M.crossed.has(i))) {
+      if (M.crossed.has(i)) {
+        M.crossed.delete(i);
+        M.counts.clear(); M.wrong.clear();
+        Sound.sfx.click();
+      }
       else { M.crossed.add(i); if (M.kind === 'monster') Sound.sfx.chomp(); else Sound.sfx.zap(); }
       updateChars();
-      if (crossDone()) { renderProblem(); Sound.say(ids.gone(M.p.b)); }
+      renderProblem();
+      if (crossDone()) { Sound.say(ids.gone(M.p.b)); }
       else { $('#instr').textContent = show(instructionId()); Sound.say(ids.number(M.crossed.size)); }
       renderAnswers();
       return;
@@ -173,7 +178,7 @@
     updateChars();
   }
 
-  function pickAnswer(n) {
+  function pickAnswer(n, keys) {
     if (M.solved) return;
     if (n === M.p.ans) {
       M.solved = true;
@@ -193,6 +198,7 @@
       M.counts.clear();
       updateChars();
       renderAnswers();
+      if (keys) $('#answers').querySelector('button:not(:disabled)').focus({ preventScroll: true });
       Sound.sayAll([ids.not(n), ids.again(M.kind, M.op === '-')]);
     }
   }
@@ -203,6 +209,7 @@
     var seg = $(sel);
     seg.querySelectorAll('button').forEach(function (b) {
       b.onclick = function () {
+        if (b.getAttribute('aria-pressed') === 'true') return;
         Sound.sfx.click();
         seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         onChange(parse(b.dataset[key]));
@@ -213,9 +220,13 @@
   wireSeg('#kindSeg', 'kind', String, function (v) { M.kind = v; Sound.stop(); render(true); });
   wireSeg('#maxSeg', 'max', Number, function (v) { M.max = v; Sound.stop(); newProblem(); });
 
-  $('#next').onclick = function () {
+  $('#next').onclick = function (e) {
     Sound.sfx.click();
     newProblem();
+    if (e.detail === 0) {
+      var target = $('#answers').querySelector('button:not(:disabled)') || $('#stage').querySelector('.char');
+      target.focus({ preventScroll: true });
+    }
     setTimeout(function () { Sound.say(problemId()); }, 150);
   };
 

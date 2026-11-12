@@ -92,8 +92,12 @@ the reason in a comment, and a test if the check's logic changed:
 - a name a heading may capitalize: `PROPER` in `scripts/lib/prose_rules.js`.
 
 Never loosen a rule to make one doc pass. The checks don't cover links in pages (`test/site.test.js`
-covers those). A flag named on its own, outside a command, passes when any script in `tools/` or a
-lab's `tools/` reads it, or when a stylesheet defines it as a custom property or a class modifier;
-which script it belongs to isn't checked. A dotted name is checked only when it starts with a lab
-namespace or a voice tool module (`SB.Blend`, `engine.KBPS`); one with any other prefix, such as
+covers those). Name checks scan tokens, including comments, strings and tests; a namespaced
+member only has to appear somewhere in that namespace's source files. They do not establish member
+ownership, nesting or runtime availability. A flag named on its own, outside a command, passes
+when any script in `tools/` or a lab's `tools/` contains its quoted name, or when a stylesheet
+defines it as a custom property or a class modifier;
+argument parsing and which script it belongs to aren't established. Command checks use the same
+quoted-name heuristic within the named script and its local imports. A dotted name is checked only
+when it starts with a lab namespace or a voice tool module (`SB.Blend`, `engine.KBPS`); one with any other prefix, such as
 `Art.piece()`, isn't.

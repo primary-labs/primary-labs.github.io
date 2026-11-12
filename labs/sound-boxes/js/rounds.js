@@ -1,6 +1,4 @@
-/* Primary Labs · Sound Boxes: what each round shows, worked out from js/words.js.
-   The same word always gives the same pictures in the same places and the same letter tray, so a
-   round looks the same every time a child meets it. No page code here: the tests read this file. */
+/* Picture positions repeat within a level; the same word may move in another level. */
 (function (root) {
   'use strict';
   var SB = (root.SB = root.SB || {});

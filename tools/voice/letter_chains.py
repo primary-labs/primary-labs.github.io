@@ -3,7 +3,7 @@
 
     python letter_chains.py [--out DIR] [--only words,keywords,sentences,sounds] [--names ship,fish] [--new-only]
     python letter_chains.py --review [--only ...] [--names ...]     check the clips the lab ships now
-    python letter_chains.py --pick 'sounds/d=dˈʌt~50,words/pin=dot2'  ship takes picked by ear
+    python letter_chains.py --pick '<the box from listen.html>'    apply the owner's selections
 
 DIR defaults to ~/Documents/Primary Labs audio/runs/letter-chains, the same folder every time. Both
 recognizers (ZIPA and wav2vec2-espeak) come from the local model cache and are required; a missing one
@@ -35,15 +35,12 @@ Masters are 24 kHz mono 16-bit WAV. Words, keywords, sentences and held sounds a
 voice's vowel letter sounds. Peaks stay below -1 dBFS.
 """
 import argparse
-import html
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
-import urllib.parse
 
 import numpy as np
 import parselmouth
@@ -59,6 +56,13 @@ from engine import (MS, PEAK, POST_PAD_MS, PRE_PAD_MS, SR, TARGET_LUFS, Kokoro, 
 
 # The lab ships MP3 (engine.KBPS_SOUNDS, engine.KBPS): letter sounds get more bits, since short bursts and hisses lose their edge.
 MP3_KBPS = {'sounds': E.KBPS_SOUNDS, 'keywords': E.KBPS, 'words': E.KBPS, 'sentences': E.KBPS}
+
+from letter_takes import (cut_variants, generation_pick, OPTION, alt_label, alt_spellings, hold_of, parse_src, picked_spec,
+                          picked_spelling, picked_spelling_of, src_core, src_options, take_file, take_tag)
+from letter_listen import (LISTEN_TAKES, listen_page, listen_rows, pick_for_owner, ranked_takes, shipped_path,
+                           take_how, take_label)
+from review_files import RunFiles, recover
+from letter_review import (checkpoint, earlier_run, load_manifest, parse_box, parse_picks, preserve_choice, ship_picks, write_listen)
 
 STOP_BELOW_VOWELS_DB = 8.0
 STOP_MAX_GAIN_DB = 15.0
@@ -100,15 +104,6 @@ def load_content():
         # vowels the voice's reference vowels can check by their formants
         w['check_vowel'] = v[0] if len(v) == 1 and v[0] in P.REFERENCE_VOWELS else None
     return c
-
-
-def shipped_path(group, name):
-    """The lab's clip for group/name (MP3, or a WAV from before the lab shipped MP3), or None."""
-    for ext in ('.mp3', '.wav'):
-        path = os.path.join(LAB, 'assets', 'audio', group, name + ext)
-        if os.path.exists(path):
-            return path
-    return None
 
 
 def shipped(group, name):
@@ -339,25 +334,6 @@ def check_word(take, target, gender, refs, usable, recog, best_voiced, cvc):
 # A source is 'ps+cN@speed#k' and may end in options for how the sound is cut from it:
 #   ~N  keep N ms more (of the vowel after a stop, of a glide)     =N  make it N ms long
 #   ^N  N dB more hiss (v, z)
-OPTION = {'~': 'trace_ms', '=': 'target_ms', '^': 'boost_db'}
-
-
-def src_core(src):
-    """The source without its cut options: what Kokoro says ('vˈæn+v10#2=200' -> 'vˈæn+v10#2')."""
-    return re.split(r'[~=^]', src)[0]
-
-
-def src_options(src):
-    """{'trace_ms': 50, ...} from a source's cut options."""
-    return {OPTION[k]: int(v) for k, v in re.findall(r'([~=^])(\d+)', src)}
-
-
-def parse_src(src):
-    """'ps+cN@speed#k' -> (ps, speed). '+cN' holds sound c for N frames (hold_of); '#k' only changes the
-    random seed (the seed hashes the whole string). Cut options (src_options) are not part of the sound."""
-    base = src_core(src).split('#')[0]
-    ps, speed = (base.split('@')[0], float(base.split('@')[1])) if '@' in base else (base, 1.0)
-    return ps.split('+')[0], speed
 
 
 _SYNTH = {}  # one sound's source words, so each cut option doesn't make Kokoro say the word again
@@ -369,15 +345,6 @@ def synth_once(eng, voice, ps, seed, speed, hold):
         _SYNTH[key] = eng.synth(ps, voice, seed, speed, hold=hold)
     audio, pred = _SYNTH[key]
     return audio.copy(), pred
-
-
-def hold_of(src):
-    """{index in ps: frames} for a source with '+cN' ('vˈæn+v10': Kokoro holds the v for 10 frames, 250 ms), else None."""
-    base = src_core(src).split('#')[0].split('@')[0]
-    if '+' not in base:
-        return None
-    ps, h = base.split('+')
-    return {ps.index(h[0]): int(h[1:])}
 
 
 def add_happiness(c, audio, target, recog):
@@ -1123,39 +1090,6 @@ def compact(check):
 
 # ---------------------------------------------------------------- picks by ear, review, listen page
 
-# Take file names spell the source in plain letters. Every symbol gets its own spelling, so two sources
-# never share a file ('ɹˈɪŋ@0.45' and 'θˈɪŋ@0.45' did when unknown symbols were dropped).
-TAG = {'@': '_x', '#': '_s', '~': '_t', '+': '_h', 'ː': '_l', '=': '_len', '^': '_b', 'æ': 'ae', 'ɑ': 'aa', 'ɪ': 'ih', 'ʌ': 'uh', 'ɛ': 'eh', 'ɔ': 'aw', 'ə': 'ax',
-       'ɜ': 'er', 'ɚ': 'er', 'ɡ': 'g', 'ʃ': 'sh', 'θ': 'th', 'ð': 'dh', 'ŋ': 'ng', 'ɹ': 'r', 'ʧ': 'ch', 'ʤ': 'j',
-       'ʔ': 'q', 'A': 'ei', 'I': 'ai', 'O': 'ou', 'W': 'au', 'Y': 'oi'}
-
-
-def take_tag(src):
-    return re.sub(r'[^a-z0-9_]', '', ''.join(TAG.get(ch, ch) for ch in src))
-
-
-def take_file(tdir, group, name, kind):
-    """Where a run keeps one take: letter sounds cut from a word are named by their source, the rest by kind."""
-    cut = group == 'sounds' and name not in P.WHOLE_VOWELS
-    return os.path.join(tdir, group, '%s__%s.wav' % (name, take_tag(kind) if cut else kind))
-
-
-def alt_spellings(group, name):
-    """Other ways to write a clip for Kokoro: phonemes.WHOLE_MORE for whole vowels, WORD_MORE for words."""
-    return P.WHOLE_MORE.get(name, []) if group == 'sounds' else P.WORD_MORE.get(name, [])
-
-
-def alt_label(alt):
-    """The start of a take's kind when it was written another way: 'kʰˈeɪk' -> 'kʰeɪk_'."""
-    return alt.replace('ˈ', '').replace('ː', ':') + '_'
-
-
-def picked_spelling(name):
-    """The other spelling the owner picked for a word (used in its sentence too), or None."""
-    kind = P.PICKED.get('words/' + name, '')
-    return next((alt for alt in P.WORD_MORE.get(name, []) if kind.startswith(alt_label(alt))), None)
-
-
 def picked_takes(eng, voice, group, name, word_ps, picked):
     """The one take PICKED names for a word, keyword or whole vowel. A '_trim' take is made from its base
     take; the run trims it again when the checks find the "uh"."""
@@ -1172,137 +1106,6 @@ def picked_takes(eng, voice, group, name, word_ps, picked):
     if not takes:
         raise ValueError('PICKED names %r for %s, which is not a take (see WORD_TAKES)' % (picked, name))
     return takes
-
-
-def picked_spec(spec, src):
-    """A letter-sound spec that makes only the source PICKED names, with its cut options ('dˈʌt~50': keep
-    50 ms of the vowel; 'vˈæn+v10=200^6': 200 ms long with 6 dB more hiss)."""
-    base = src_core(src)
-    if base not in spec['sources']:
-        raise ValueError('PICKED names %r for /%s/, which is not one of its sources' % (src, spec['id']))
-    return dict(spec, sources=[base], trace_options=[], length_options=[], boost_options=[], **src_options(src))
-
-
-def parse_picks(text):
-    """'sounds/d=dˈʌt~50, words/pin=dot2' -> [('sounds', 'd', 'dˈʌt~50'), ('words', 'pin', 'dot2')]"""
-    out = []
-    for item in filter(None, (x.strip() for x in text.split(','))):
-        cid, _, kind = item.partition('=')
-        group, _, name = cid.strip().partition('/')
-        if group not in MP3_KBPS or not name or not kind.strip():
-            raise ValueError('a pick is group/name=take, e.g. sounds/d=dˈʌt~50, not %r' % item)
-        out.append((group, name, kind.strip()))
-    return out
-
-
-def parse_box(text):
-    """The box at the bottom of listen.html -> (picks, clips to keep as they are, clips where none sound right)."""
-    picks, keep, none = [], [], []
-    for line in text.splitlines():
-        line = line.strip()
-        ids = [x.strip() for x in line.partition(':')[2].split(',') if x.strip()]
-        if line.startswith('Keep the live clip:'):
-            keep += ids
-        elif line.startswith('None sound right:'):
-            none += ids
-        elif line and not line.startswith('No new takes picked'):
-            picks += parse_picks(line)
-    return picks, keep, none
-
-
-def load_manifest(vdir):
-    mpath = os.path.join(vdir, 'manifest.json')
-    if not os.path.exists(mpath):
-        sys.exit('No run in %s. Make the clips first.' % vdir)
-    with open(mpath, encoding='utf-8') as f:
-        return mpath, json.load(f)
-
-
-def earlier_run(mpath):
-    """What a run keeps from the last run into the same folder: its clips (a run with --only or --names
-    replaces just its own), the clips still waiting for the owner's ear, and the takes the owner turned
-    down, so a remake never offers them again."""
-    old = {}
-    if os.path.exists(mpath):
-        with open(mpath, encoding='utf-8') as f:
-            old = json.load(f)
-    earlier = {c['id']: c for c in old.get('clips', [])}
-    hear = old.get('to_hear')
-    if hear is None:  # a run folder from before the listen list: its letter sounds and flagged clips
-        hear = [c['id'] for c in listen_rows(list(earlier.values()))]
-    return earlier, hear, old.get('rejected', {})
-
-
-def write_listen(vdir, voice, manifest):
-    """listen.html: every clip still waiting for the owner's ear (manifest['to_hear']), across runs. Records
-    which takes it shows (manifest['on_page']), so takes the owner rejects never come back."""
-    by_id = {c['id']: c for c in manifest['clips']}
-    waiting = [by_id[i] for i in manifest.get('to_hear', []) if i in by_id]
-    page, manifest['on_page'] = listen_page(waiting, vdir, voice, every=True, rejected=manifest.get('rejected'))
-    path = os.path.join(vdir, 'listen.html')
-    with open(path, 'w', encoding='utf-8') as f:
-        f.write(page)
-    with open(os.path.join(vdir, 'manifest.json'), 'w', encoding='utf-8') as f:
-        json.dump(manifest, f, ensure_ascii=False, indent=1, default=lambda o: o.item() if hasattr(o, 'item') else str(o))
-    return path, len(waiting)
-
-
-def ship_picks(out, voice, text):
-    """--pick: takes the whole box from listen.html. Each picked take replaces the run's choice, as the
-    exact file the owner heard (WAV master and MP3), and the PICKED lines that make later runs choose the
-    same take are printed. Picked and kept clips leave the listen page; clips where none sound right stay."""
-    vdir, tdir = os.path.join(out, voice), os.path.join(out, 'takes', voice)
-    mpath, manifest = load_manifest(vdir)
-    picks, keep, none = parse_box(text)
-    by_id = {c['id']: c for c in manifest['clips']}
-    lines = []
-    for group, name, kind in picks:
-        cid = group + '/' + name
-        src = take_file(tdir, group, name, kind)
-        if not os.path.exists(src):
-            sys.exit('No take %r for %s (%s). Make the clip in this run folder first.' % (kind, cid, src))
-        wav = os.path.join(vdir, group, name + '.wav')
-        os.makedirs(os.path.dirname(wav), exist_ok=True)
-        shutil.copyfile(src, wav)
-        entry = by_id.get(cid)
-        if entry is None:
-            entry = by_id[cid] = {'id': cid, 'group': group, 'name': name, 'takes': []}
-            manifest['clips'].append(entry)
-        info = next((t for t in entry.get('takes', []) if t['kind'] == kind), {})
-        import soundfile as sf
-        entry.update(take=kind, status='picked', picked=time.strftime('%Y-%m-%d'), reasons=info.get('reasons', []),
-                     sha256=sha(wav), duration_s=round(sf.info(wav).duration, 3),
-                     mp3_sha256=to_mp3(wav, wav[:-4] + '.mp3', MP3_KBPS[group]))
-        if group == 'sounds' and name not in P.WHOLE_VOWELS:
-            entry['kokoro'] = kind
-        lines.append('    %r: %r,' % (cid, kind))
-        print('Picked %s: %s' % (cid, kind))
-        if os.path.exists(os.path.join(vdir, 'sounds', name + '-long.wav')) and group == 'sounds':
-            print('  (sounds/%s-long.wav still comes from the run\'s own choice; the lab doesn\'t use it)' % name)
-    done = {g + '/' + n for g, n, _ in picks} | set(keep)
-    manifest['to_hear'] = [i for i in manifest.get('to_hear', []) if i not in done]
-    rejected = manifest.setdefault('rejected', {})
-    for cid in none:  # the takes the owner just heard and turned down never come back
-        rejected[cid] = list(dict.fromkeys(rejected.get(cid, []) + manifest.get('on_page', {}).get(cid, [])))
-    with open(mpath, 'w', encoding='utf-8') as f:
-        json.dump(manifest, f, ensure_ascii=False, indent=1)
-    path, n = write_listen(vdir, voice, manifest)
-    if lines:
-        print('\nAdd these to PICKED in phonemes.py, each with a short comment saying why:\n' + '\n'.join(lines))
-        print('Then copy the MP3s into the lab (see the voice skill or README).')
-        if any(g == 'words' and picked_spelling_of(n, k) for g, n, k in picks):
-            print('A word was picked written another way: remake its sentence (--only sentences --names <word>) '
-                  'after adding the PICKED line.')
-    if keep:
-        print('Kept as they are: %s' % ', '.join(keep))
-    if none:
-        print('None sound right: %s. The next page shows takes they haven\'t heard; if every way was turned '
-              'down, change how the sound is made instead (see the voice skill).' % ', '.join(none))
-    print('%d clips still to hear: %s' % (n, path))
-
-
-def picked_spelling_of(name, kind):
-    return any(kind.startswith(alt_label(a)) for a in P.WORD_MORE.get(name, []))
 
 
 def shipped_clip(group, name):
@@ -1322,6 +1125,7 @@ def review(vdir, content, eng, recog, groups, wanted):
     """--review: check the clips the lab ships now with a run's own checks, without making anything.
     A letter sound cut from a word is checked as the run that made it would, when that run's record is in
     vdir and its MP3 is the shipped one; otherwise where the burst is, is measured from the clip."""
+    recover(vdir)
     gender = 'f'
     refs, usable, _, _ = build_refs(eng, 'af_heart', gender)
     run = {}
@@ -1429,165 +1233,6 @@ def review(vdir, content, eng, recog, groups, wanted):
         len(results), len(flagged), (' (%s)' % ', '.join(flagged)) if flagged else '', path), flush=True)
 
 
-LISTEN_STYLE = """
-body{font:17px/1.45 -apple-system,system-ui,sans-serif;background:#FFF8EC;color:#1F2A44;max-width:900px;margin:28px auto;padding:0 16px}
-h1{font-size:26px;margin:0 0 4px} h2{font-size:20px;margin:26px 0 6px} p{margin:6px 0 12px}
-.clip{background:#fff;border:2px solid #EFE3CC;border-radius:14px;padding:12px 14px;margin:10px 0}
-.clip.chosen{border-color:#2BA84A} .clip h3{margin:0 0 2px;font-size:19px} .note{color:#5A6480;font-size:15px}
-.take{display:flex;gap:10px;align-items:center;padding:4px 0;border-top:1px solid #F3EBDD}
-.take label{flex:1} .why{color:#5A6480;font-size:14px} .ok{color:#2BA84A} .flag{color:#B5432B}
-button{font:inherit;font-size:15px;padding:4px 12px;border-radius:999px;border:2px solid #1F2A44;background:#FFC93C;cursor:pointer}
-textarea{width:100%;height:80px;font:15px ui-monospace,monospace;border-radius:10px;padding:8px}
-"""
-
-LISTEN_SCRIPT = """
-var cur = null;
-document.querySelectorAll('button[data-src]').forEach(function (b) {
-  b.addEventListener('click', function () { if (cur) cur.pause(); cur = new Audio(b.dataset.src); cur.play(); });
-});
-function update() {
-  var picks = [], kept = [], none = [];
-  document.querySelectorAll('.clip').forEach(function (c) {
-    var v = c.querySelector('input:checked');
-    c.classList.toggle('chosen', !!v);
-    if (!v) return;
-    if (v.value === '') kept.push(c.dataset.id);
-    else if (v.value === '!none') none.push(c.dataset.id);
-    else picks.push(c.dataset.id + '=' + v.value);
-  });
-  document.getElementById('out').value = (picks.length ? picks.join(', ') : 'No new takes picked.') +
-    (kept.length ? '\\nKeep the live clip: ' + kept.join(', ') : '') +
-    (none.length ? '\\nNone sound right: ' + none.join(', ') : '');
-}
-document.addEventListener('change', update);
-"""
-
-
-def listen_rows(made, every=False):
-    """The clips worth a listen from one run: every letter sound and every flagged word or keyword, or
-    (every=True, a run with --names) every clip it made."""
-    rows = [c for c in made if c.get('group') == 'sounds' and not c['id'].endswith('-long')]
-    rows += [c for c in made if c.get('group') in ('words', 'keywords') and (every or c.get('status') != 'pass')]
-    return rows
-
-
-def ranked_takes(entry):
-    """A clip's takes with audio, best first: fewest problems, then the best score."""
-    takes = [t for t in entry.get('takes', []) if t.get('score') is not None]
-    return sorted(takes, key=lambda t: (len(t['reasons']), -t['score']))
-
-
-CONSONANTS = set('bdfhjklmnpstvwzðŋɡɹʃʒθʤʧ')
-LISTEN_TAKES = 4  # takes per clip on listen.html: a person listens to a handful, not hundreds
-SOUND_KIND = {s['id']: s['kind'] for s in P.SOUNDS}
-WORD_HOW = {'iso': 'said alone', 'dot': 'with a full stop', 'excl': 'with "!"', 'dot_slow': 'a little slower',
-            'dot_fast': 'a little faster', 'carrier': 'cut from "The word is ..."', 'pause': 'cut from "The word is. ..."'}
-
-
-def take_how(group, name, kind):
-    """How a take was made, in plain words, so the listen page can put the best of each way side by side.
-    For words and whole vowels the way is the spelling; for cut sounds, how the source was said."""
-    if group != 'sounds' or name in P.WHOLE_VOWELS:
-        alt = kind.partition('_')[0]
-        if not alt.isascii() or ':' in alt:  # phonemes.WHOLE_MORE or WORD_MORE: written another way
-            return 'written as %s' % alt
-        return 'written as usual'
-    ps, speed = parse_src(kind)
-    if hold_of(kind):
-        way = 'held by Kokoro'
-    elif not CONSONANTS & set(ps):
-        way = 'said on its own'
-    else:
-        way = 'from a slowed word' if speed < 0.95 else 'from a word at normal speed'
-    o = src_options(kind)
-    if 'trace_ms' in o and SOUND_KIND.get(name) == 'nasal':
-        way += ', with %d ms of the vowel before' % o['trace_ms']
-    elif 'trace_ms' in o:
-        way += ', cut %d ms later' % o['trace_ms']
-    if 'target_ms' in o:
-        way += ', as long as Kokoro said it' if o['target_ms'] == 0 else ', %d ms long' % o['target_ms']
-    if 'boost_db' in o:
-        way += ', more hiss (+%d dB)' % o['boost_db']
-    return way
-
-
-def take_label(group, name, kind):
-    """What the listen page shows for a take: how it was made, then which take."""
-    how = take_how(group, name, kind)
-    if group != 'sounds' or name in P.WHOLE_VOWELS:
-        base = kind.replace('_trim', '').rstrip('0123456789') if how == 'written as usual' else kind.partition('_')[2].replace('_trim', '').rstrip('0123456789')
-        return '%s, %s (%s)' % (how, WORD_HOW.get(base, base), kind)
-    return '%s: %s' % (how, kind)
-
-
-def pick_for_owner(c, vdir, voice, rejected=()):
-    """The few takes of one clip worth the owner's time, best first: the best take of each way it was made,
-    at most LISTEN_TAKES, never one they already rejected. Machines can make hundreds of takes; a person
-    listens to a handful. [(kind, label, path relative to vdir, why)]"""
-    rel_takes = os.path.join(vdir, '..', 'takes', voice)
-    out, ways, spare = [], set(), []
-    for t in ranked_takes(c):
-        if t['kind'] in rejected:
-            continue
-        f = os.path.relpath(take_file(rel_takes, c['group'], c['name'], t['kind']), vdir)
-        if not os.path.exists(os.path.normpath(os.path.join(vdir, f))):
-            continue
-        how = take_how(c['group'], c['name'], t['kind'])
-        why = ('<span class="flag">%s</span>' % html.escape('; '.join(t['reasons']))) if t['reasons'] else '<span class="ok">checks pass</span>'
-        if t.get('heard'):
-            why += ' · heard /%s/' % html.escape(t['heard'])
-        item = (t['kind'], take_label(c['group'], c['name'], t['kind']), f, why)
-        (spare if how in ways else out).append(item)
-        ways.add(how)
-    return (out + spare)[:LISTEN_TAKES]  # fewer ways than slots: the next best of any way
-
-
-def listen_page(made, vdir, voice, every=False, rejected=None):
-    """A plain local page (not part of the site) for picking takes by ear: for each clip, the lab's live
-    clip and a few takes (pick_for_owner); picking builds a line to copy back for --pick. Returns the page
-    and {clip id: [take kinds shown]}, so takes the owner rejects never come back."""
-    rejected = rejected or {}
-    blocks, shown = [], {}
-
-    def row(cid, value, label, src, why):
-        return ('<div class="take"><button data-src="%s">▶ Play</button><label><input type="radio" name="%s" value="%s"> %s'
-                ' <span class="why">%s</span></label></div>' % (html.escape(urllib.parse.quote(src)), html.escape(cid),
-                                                               html.escape(value), html.escape(label), why))
-
-    for c in listen_rows(made, every):
-        group, name, cid = c['group'], c['name'], c['id']
-        live = shipped_path(group, name)
-        takes = pick_for_owner(c, vdir, voice, set(rejected.get(cid, [])))
-        if not takes and not live:
-            continue
-        shown[cid] = [k for k, _, _, _ in takes]
-        rows = ''
-        if live:
-            dst = os.path.join(vdir, 'live', group, os.path.basename(live))
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(live, dst)
-            rows += row(cid, '', 'Live clip (what the lab plays now)', 'live/%s/%s' % (group, os.path.basename(live)), '')
-        for kind, label, f, why in takes:
-            rows += row(cid, kind, label + (' · the run\'s choice' if kind == c.get('take') else ''), f, why)
-        if not takes:
-            rows += '<p class="note">No takes left that you haven\'t heard: the way it is made needs to change.</p>'
-        rows += ('<div class="take"><label><input type="radio" name="%s" value="!none"> None of these sound right</label></div>'
-                 % html.escape(cid))
-        note = ((c.get('text') or '') + ' ' + (c.get('target') or '')).strip()
-        blocks.append('<div class="clip" data-id="%s"><h3>%s</h3><div class="note">%s · the run says: %s</div>%s</div>' % (
-            html.escape(cid), html.escape(cid), html.escape(note),
-            html.escape('; '.join(c.get('reasons', [])) or 'checks pass'), rows))
-    body = '\n'.join(blocks) or '<p>Nothing to hear.</p>'
-    page = ('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Letter Chains: pick by ear</title>'
-            '<style>%s</style>\n<h1>Letter Chains: pick by ear</h1>\n'
-            '<p>For each clip: the live clip, then up to %d takes, each made a different way, best first by the '
-            'checks. Pick the one that sounds right, keep the live clip, or say none are right (you\'ll get '
-            'different ones next time). Then copy the box at the bottom back to Claude. Nothing is saved or sent.</p>\n'
-            '%s\n<h2>Copy this back</h2>\n<textarea id="out" readonly>Nothing picked yet.</textarea>\n'
-            '<script>%s</script></html>\n' % (LISTEN_STYLE, LISTEN_TAKES, body, LISTEN_SCRIPT))
-    return page, shown
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out', help='run folder (default: ~/Documents/Primary Labs audio/runs/letter-chains)')
@@ -1595,12 +1240,12 @@ def main():
     ap.add_argument('--zipa', help='ZIPA-CR ONNX model folder (default: from the local model cache)')
     ap.add_argument('--w2v2', help='wav2vec2-lv-60-espeak-cv-ft folder (default: from the local model cache)')
     ap.add_argument('--review', action='store_true', help='check the clips the lab ships now, without making any')
-    ap.add_argument('--pick', help="ship takes picked by ear: the whole box from listen.html, e.g. 'sounds/d=dˈʌt~50, words/pin=dot2'")
+    ap.add_argument('--pick', help='apply the whole selection box from listen.html, including its audio digests')
     ap.add_argument('--listen', action='store_true', help='rebuild listen.html from the run folder, without making anything')
     ap.add_argument('--only', default='words,keywords,sentences,sounds')
     ap.add_argument('--names', help='comma-separated clip names to make (default: all)')
     ap.add_argument('--all-takes', action='store_true',
-                    help='make every take, even after one passes the checks, to pick by ear')
+                    help='explore every take, bypassing earlier picks; the live clips stay unchanged')
     ap.add_argument('--new-only', action='store_true',
                     help='skip clips the lab already ships (assets/audio/<group>/<name>.mp3)')
     ap.add_argument('--device', default='cpu')
@@ -1615,7 +1260,7 @@ def main():
     groups = set(args.only.split(','))
     names = set(args.names.split(',')) if args.names else None
     all_takes = args.all_takes
-    # Both recognizers or none: without them, picks are weaker and nothing says so.
+    # Both recognizers are required so a missing model cannot weaken the checks silently.
     zipa, w2v2 = args.zipa or E.find_model(*E.ZIPA), args.w2v2 or E.find_model(*E.W2V2)
     content = load_content()
     eng = Kokoro(args.device)
@@ -1635,7 +1280,6 @@ def main():
         t_voice = time.time()
         gender = 'm' if voice.startswith('am_') else 'f'
         vdir = os.path.join(args.out, voice)
-        tdir = os.path.join(args.out, 'takes', voice)
         refs, usable, ref_notes, voice_f0 = build_refs(eng, voice, gender)
         manifest = {'voice': voice, 'engine': 'Kokoro-82M v1.0 (hexgrad/Kokoro-82M, Apache-2.0)',
                     'created': time.strftime('%Y-%m-%d %H:%M'), 'versions': versions, 'sample_rate': SR,
@@ -1646,223 +1290,210 @@ def main():
                     'reference_notes': ref_notes, 'speaking_f0_hz': round(voice_f0) if voice_f0 else None, 'clips': []}
         mpath = os.path.join(vdir, 'manifest.json')
         earlier, hear, manifest['rejected'] = earlier_run(mpath)
+        previous = load_manifest(vdir)[1] if os.path.exists(mpath) else {}
+        manifest['on_page'] = previous.get('on_page', {})
+        manifest['on_page_sha256'] = previous.get('on_page_sha256', {})
+        with RunFiles(vdir) as files:
 
-        def save_manifest():
-            os.makedirs(vdir, exist_ok=True)
-            now = {c['id'] for c in manifest['clips']}
-            out = dict(manifest, clips=[c for i, c in earlier.items() if i not in now] + manifest['clips'])
-            with open(mpath, 'w', encoding='utf-8') as f:
-                json.dump(out, f, ensure_ascii=False, indent=1, default=lambda o: o.item() if hasattr(o, 'item') else str(o))
+            def save_manifest():
+                checkpoint(files, manifest, earlier, hear, names is not None)
 
-        def keep(group, name, text, target, take, check, takes_info, checked):
-            path = os.path.join(vdir, group, name + '.wav')
-            digest = write(path, take['audio'])
-            to_mp3(path, path[:-4] + '.mp3', MP3_KBPS[group])
-            entry = {'id': group + '/' + name, 'group': group, 'name': name, 'text': text,
-                     'target': P.ipa_text(target) if target else None,
-                     'kokoro': take.get('ps') or take.get('src'), 'take': take.get('kind', take.get('src')),
-                     'status': 'check' if check['reasons'] else 'pass', 'checked': checked,
-                     'reasons': check['reasons'], 'notes': check.get('notes', []), 'checks': compact(check),
-                     'duration_s': round(len(padded(take['audio'])) / SR, 3), 'sha256': digest, 'takes': takes_info}
-            if (group, name) in TEACHER_NOTES:
-                entry['teacher_note'] = TEACHER_NOTES[(group, name)]
-            if group == 'words' and name in OWNER_NOTES:
-                entry['owner_note'] = OWNER_NOTES[name]
-            manifest['clips'].append(entry)
-            return entry
+            def keep(group, name, text, target, take, check, takes_info, checked):
+                previous_choice = preserve_choice(files, earlier, group, name, all_takes)
+                path = files.path(os.path.join(group, name + '.wav'))
+                digest = write(path, take['audio'])
+                mp3_digest = to_mp3(path, path[:-4] + '.mp3', MP3_KBPS[group])
+                entry = {'id': group + '/' + name, 'group': group, 'name': name, 'text': text,
+                         'target': P.ipa_text(target) if target else None,
+                         'kokoro': take.get('ps') or take.get('src'), 'take': take.get('kind', take.get('src')),
+                         'status': 'check' if check['reasons'] else 'pass', 'checked': checked,
+                         'reasons': check['reasons'], 'notes': check.get('notes', []), 'checks': compact(check),
+                         'duration_s': round(len(padded(take['audio'])) / SR, 3), 'sha256': digest, 'mp3_sha256': mp3_digest, 'takes': takes_info}
+                if previous_choice:
+                    entry['previous_choice'] = previous_choice
+                if (group, name) in TEACHER_NOTES:
+                    entry['teacher_note'] = TEACHER_NOTES[(group, name)]
+                if group == 'words' and name in OWNER_NOTES:
+                    entry['owner_note'] = OWNER_NOTES[name]
+                manifest['clips'].append(entry)
+                return entry
 
-        def run_words(group, items):
-            """Takes are made in two rounds: said alone (three ways), then the slower, faster and
-            carrier takes only if none of the first three is clean."""
-            rounds = [('iso', 'dot', 'excl'), ('dot_slow', 'dot_fast', 'carrier', 'pause'),
-                      tuple(k for k, _, _ in WORD_TAKES[7:])]
-            for n_done, (name, target, word_ps, cvc) in enumerate(items):
-                takes, checks = [], []
-                best_voiced = None
-                picked = P.PICKED.get(group + '/' + name)
-                for kinds in ([None] if picked else rounds):
-                    new = picked_takes(eng, voice, group, name, word_ps, picked) if picked else word_takes(eng, voice, word_ps, kinds)
-                    base = [qa.voiced_ms(t['audio'], SR) for t in takes + new if t['cut'] is None]
-                    best_voiced = max(base) if base else best_voiced
-                    for t in new:
-                        c = add_happiness(check_word(t, target, gender, refs, usable, recog, best_voiced, cvc), t['audio'], target, recog)
-                        takes.append(t)
-                        checks.append(c)
-                        rel = c.get('release')
-                        if rel and rel.get('uh_start') and any(r.startswith('a voiced "uh"') for r in c['reasons']):
-                            tt = trim_uh(t, rel)
-                            takes.append(tt)
-                            checks.append(add_happiness(check_word(tt, target, gender, refs, usable, recog, best_voiced, cvc), tt['audio'], target, recog))
-                    if any(not c['reasons'] for c in checks) and not all_takes:
-                        break
-                # Other ways to write it (phonemes.WHOLE_MORE, WORD_MORE)
-                if not picked and (all_takes or not any(not c['reasons'] for c in checks)):
-                    for alt in alt_spellings(group, name):
-                        for t in word_takes(eng, voice, alt, ('iso', 'dot', 'excl', 'dot_slow', 'carrier')):
-                            t['kind'] = alt_label(alt) + t['kind']
+            def run_words(group, items):
+                """Takes are made in two rounds: said alone (three ways), then the slower, faster and
+                carrier takes only if none of the first three is clean."""
+                rounds = [('iso', 'dot', 'excl'), ('dot_slow', 'dot_fast', 'carrier', 'pause'),
+                          tuple(k for k, _, _ in WORD_TAKES[7:])]
+                for n_done, (name, target, word_ps, cvc) in enumerate(items):
+                    takes, checks = [], []
+                    best_voiced = None
+                    picked = generation_pick(group, name, all_takes)
+                    for kinds in ([None] if picked else rounds):
+                        new = picked_takes(eng, voice, group, name, word_ps, picked) if picked else word_takes(eng, voice, word_ps, kinds)
+                        base = [qa.voiced_ms(t['audio'], SR) for t in takes + new if t['cut'] is None]
+                        best_voiced = max(base) if base else best_voiced
+                        for t in new:
+                            c = add_happiness(check_word(t, target, gender, refs, usable, recog, best_voiced, cvc), t['audio'], target, recog)
                             takes.append(t)
-                            checks.append(add_happiness(check_word(t, target, gender, refs, usable, recog, best_voiced, cvc), t['audio'], target, recog))
-                for t in takes:
-                    write(os.path.join(tdir, group, '%s__%s.wav' % (name, t['kind'])), t['audio'])
-                b = pick(checks, takes)
-                if picked:
-                    b = next((i for i, t in enumerate(takes) if t['kind'] == picked), b)
-                info = [{'kind': t['kind'], 'score': c['score'], 'reasons': c['reasons'],
-                         'heard': c.get('zipa', {}).get('heard'), 'cut': t['cut']} for t, c in zip(takes, checks)]
-                e = keep(group, name, name, target, takes[b], checks[b], info, 'full' if cvc else 'consonants')
-                print('%-10s %s/%-8s %-8s %-5s %s' % (voice, group, name, takes[b]['kind'], e['status'],
-                                                      '; '.join(e['reasons'])), flush=True)
-                if n_done % 25 == 24:
-                    save_manifest()
+                            checks.append(c)
+                            rel = c.get('release')
+                            if rel and rel.get('uh_start') and any(r.startswith('a voiced "uh"') for r in c['reasons']):
+                                tt = trim_uh(t, rel)
+                                takes.append(tt)
+                                checks.append(add_happiness(check_word(tt, target, gender, refs, usable, recog, best_voiced, cvc), tt['audio'], target, recog))
+                        if any(not c['reasons'] for c in checks) and not all_takes:
+                            break
+                    # Other ways to write it (phonemes.WHOLE_MORE, WORD_MORE)
+                    if not picked and (all_takes or not any(not c['reasons'] for c in checks)):
+                        for alt in alt_spellings(group, name):
+                            for t in word_takes(eng, voice, alt, ('iso', 'dot', 'excl', 'dot_slow', 'carrier')):
+                                t['kind'] = alt_label(alt) + t['kind']
+                                takes.append(t)
+                                checks.append(add_happiness(check_word(t, target, gender, refs, usable, recog, best_voiced, cvc), t['audio'], target, recog))
+                    for t in takes:
+                        write(files.path(os.path.join('takes', group, '%s__%s.wav' % (name, t['kind']))), t['audio'])
+                    b = pick(checks, takes)
+                    if picked:
+                        b = next((i for i, t in enumerate(takes) if t['kind'] == picked), b)
+                    info = [{'kind': t['kind'], 'score': c['score'], 'reasons': c['reasons'],
+                             'heard': c.get('zipa', {}).get('heard'), 'cut': t['cut']} for t, c in zip(takes, checks)]
+                    e = keep(group, name, name, target, takes[b], checks[b], info, 'full' if cvc else 'consonants')
+                    print('%-10s %s/%-8s %-8s %-5s %s' % (voice, group, name, takes[b]['kind'], e['status'],
+                                                          '; '.join(e['reasons'])), flush=True)
+                    if n_done % 25 == 24:
+                        save_manifest()
 
-        if 'words' in groups:
-            run_words('words', [(w['word'], w['target'], w['kokoro'], w['check_vowel'])
-                                for w in content['words'] if wanted('words', w['word'])])
-            save_manifest()
-        if 'keywords' in groups:
-            kws = []
-            for t in content['tiles']:
-                k = t['keyword']
-                if k in [x[0] for x in kws] or not wanted('keywords', k):
-                    continue
-                if k not in P.KEYWORDS:
-                    raise ValueError('No phonemes for keyword %r. Add it to phonemes.KEYWORDS.' % k)
-                kws.append((k, P.KEYWORDS[k]['target'], P.KEYWORDS[k]['kokoro'], False))
-            run_words('keywords', kws)
-            save_manifest()
+            if 'words' in groups:
+                run_words('words', [(w['word'], w['target'], w['kokoro'], w['check_vowel'])
+                                    for w in content['words'] if wanted('words', w['word'])])
+                save_manifest()
+            if 'keywords' in groups:
+                kws = []
+                for t in content['tiles']:
+                    k = t['keyword']
+                    if k in [x[0] for x in kws] or not wanted('keywords', k):
+                        continue
+                    if k not in P.KEYWORDS:
+                        raise ValueError('No phonemes for keyword %r. Add it to phonemes.KEYWORDS.' % k)
+                    kws.append((k, P.KEYWORDS[k]['target'], P.KEYWORDS[k]['kokoro'], False))
+                run_words('keywords', kws)
+                save_manifest()
 
-        if 'sentences' in groups:
-            word_ps = {w['word']: w['kokoro'] for w in content['words']}
-            for item in content['sentences']:
-                w, text = item['word'], item['text']
-                if not wanted('sentences', w):
-                    continue
-                force = dict(P.SENTENCE_FORCE)
-                if w not in P.SENTENCE_KEEP_NATURAL:
-                    force[w] = picked_spelling(w) or word_ps[w]
-                marked = text
-                for word, ps_w in force.items():
-                    marked = re.sub(r'\b(%s)\b' % re.escape(word), lambda m, p=ps_w: '[%s](/%s/)' % (m.group(1), p),
-                                    marked, flags=re.IGNORECASE)
-                ps = eng.g2p(marked)
-                seed = seed_for(voice, ps, 'sentence')
-                audio, _ = eng.synth(ps, voice, seed)
-                clip = normalize(trim(audio))
-                hy, flags = qa.hygiene(clip, SR)
-                check = {'hygiene': hy, 'reasons': flags, 'hard': flags, 'notes': [], 'score': 0}
-                keep('sentences', w, text, None, {'kind': 'sentence', 'ps': ps, 'audio': clip}, check, [], 'edges')
-                print('%-10s sentences/%-6s %s' % (voice, w, ps), flush=True)
-            save_manifest()
+            if 'sentences' in groups:
+                word_ps = {w['word']: w['kokoro'] for w in content['words']}
+                for item in content['sentences']:
+                    w, text = item['word'], item['text']
+                    if not wanted('sentences', w):
+                        continue
+                    force = dict(P.SENTENCE_FORCE)
+                    if w not in P.SENTENCE_KEEP_NATURAL:
+                        force[w] = picked_spelling(w) or word_ps[w]
+                    marked = text
+                    for word, ps_w in force.items():
+                        marked = re.sub(r'\b(%s)\b' % re.escape(word), lambda m, p=ps_w: '[%s](/%s/)' % (m.group(1), p),
+                                        marked, flags=re.IGNORECASE)
+                    ps = eng.g2p(marked)
+                    seed = seed_for(voice, ps, 'sentence')
+                    audio, _ = eng.synth(ps, voice, seed)
+                    clip = normalize(trim(audio))
+                    hy, flags = qa.hygiene(clip, SR)
+                    check = {'hygiene': hy, 'reasons': flags, 'hard': flags, 'notes': [], 'score': 0}
+                    keep('sentences', w, text, None, {'kind': 'sentence', 'ps': ps, 'audio': clip}, check, [], 'edges')
+                    print('%-10s sentences/%-6s %s' % (voice, w, ps), flush=True)
+                save_manifest()
 
-        if 'sounds' in groups:
-            vowel_levels = []
-            shipped_level = shipped_vowel_level()
-            for spec in P.SOUNDS:
-                if not wanted('sounds', spec['id']) or (args.new_only and spec['id'] in P.SOUNDS_V1):
-                    continue
-                pk = P.PICKED.get('sounds/' + spec['id'])
-                if pk:
-                    spec = picked_spec(spec, pk)
-                kind = spec['kind']
-                ref_level = shipped_level if shipped_level is not None else (float(np.median(vowel_levels)) if vowel_levels else -20.0)
-                takes, tried = [], []
-                _SYNTH.clear()
-                aspec = dict(spec, kind='voiced' if spec.get('voiced') else 'voiceless') if kind == 'affricate' else spec
-                make = {'vowel': lambda sp, src: continuous_take(eng, voice, sp, src, gender, voice_f0),
-                        'voiceless': lambda sp, src: stop_take(eng, voice, sp, src),
-                        'affricate': lambda sp, src: stop_take(eng, voice, dict(sp, kind=aspec['kind']), src),
-                        'fric': lambda sp, src: fric_take(eng, voice, sp, src, ref_level),
-                        'breath': lambda sp, src: breath_take(eng, voice, sp, src, ref_level),
-                        'vcont': lambda sp, src: vcont_take(eng, voice, sp, src, voice_f0),
-                        'glide': lambda sp, src: glide_take(eng, voice, sp, src, ref_level, gender),
-                        'cluster': lambda sp, src: cluster_take(eng, voice, sp, src, ref_level, gender)}
-                make['nasal'], make['voiced'] = make['vowel'], make['voiceless']
-                for src in spec['sources']:
-                    t = make[kind](spec, src)
-                    tried.append(src)
-                    if t:
+            if 'sounds' in groups:
+                vowel_levels = []
+                shipped_level = shipped_vowel_level()
+                for spec in P.SOUNDS:
+                    if not wanted('sounds', spec['id']) or (args.new_only and spec['id'] in P.SOUNDS_V1):
+                        continue
+                    pk = generation_pick('sounds', spec['id'], all_takes)
+                    kind = spec['kind']
+                    ref_level = shipped_level if shipped_level is not None else (float(np.median(vowel_levels)) if vowel_levels else -20.0)
+                    takes, tried = [], []
+                    _SYNTH.clear()
+                    aspec = dict(spec, kind='voiced' if spec.get('voiced') else 'voiceless') if kind == 'affricate' else spec
+                    make = {'vowel': lambda sp, src: continuous_take(eng, voice, sp, src, gender, voice_f0),
+                            'voiceless': lambda sp, src: stop_take(eng, voice, sp, src),
+                            'affricate': lambda sp, src: stop_take(eng, voice, dict(sp, kind=aspec['kind']), src),
+                            'fric': lambda sp, src: fric_take(eng, voice, sp, src, ref_level),
+                            'breath': lambda sp, src: breath_take(eng, voice, sp, src, ref_level),
+                            'vcont': lambda sp, src: vcont_take(eng, voice, sp, src, voice_f0),
+                            'glide': lambda sp, src: glide_take(eng, voice, sp, src, ref_level, gender),
+                            'cluster': lambda sp, src: cluster_take(eng, voice, sp, src, ref_level, gender)}
+                    make['nasal'], make['voiced'] = make['vowel'], make['voiceless']
+                    for candidate, src, label in cut_variants(spec, pk, all_takes):
+                        t = make[kind](candidate, src)
+                        tried.append(label)
+                        if not t:
+                            continue
+                        changed_trace = candidate.get('trace_ms') != spec.get('trace_ms')
+                        if changed_trace and kind in ('voiceless', 'voiced', 'affricate') and not t['initial']:
+                            continue
+                        t['src'] = label
+                        t.update({key: candidate[key] for key in OPTION.values() if key in candidate})
                         takes.append(t)
-                    # Cut options (phonemes: trace_options, length_options, boost_options), from the same word
-                    for key, sign, opts in (('trace_ms', '~', spec.get('trace_options', [])),
-                                            ('target_ms', '=', spec.get('length_options', [])),
-                                            ('boost_db', '^', spec.get('boost_options', []))):
-                        for opt in opts:
-                            tt = make[kind](dict(spec, **{key: opt}), src)
-                            if not tt or (key == 'trace_ms' and kind in ('voiceless', 'voiced', 'affricate') and not tt['initial']):
-                                continue  # a stop keeps more vowel only when it starts the word
-                            tt['src'] = src + '%s%d' % (sign, opt)
-                            tt[key] = opt
-                            takes.append(tt)
-                    for combo in spec.get('option_sets', []):  # several cut options at once
-                        tt = make[kind](dict(spec, **combo), src)
-                        if tt:
-                            tt['src'] = src + ''.join('%s%d' % (sign, combo[key]) for sign, key in OPTION.items() if key in combo)
-                            tt.update(combo)
-                            takes.append(tt)
-                if pk:
+                    if kind in ('voiceless', 'voiced'):
+                        for t in takes:
+                            level_stop(t, ref_level)
+                    if kind == 'affricate':
+                        for t in takes:
+                            level_stop(t, ref_level, 5.0)
+                    checks = []
                     for t in takes:
-                        t['src'] = pk
-                if kind in ('voiceless', 'voiced'):
+                        if kind in ('vowel', 'nasal', 'voiceless', 'voiced', 'affricate'):
+                            sspec = dict(spec, kind='voiced' if spec.get('voiced') else 'voiceless') if kind == 'affricate' else spec
+                            c = check_sound(t, sspec, gender, refs, usable, recog)
+                        else:
+                            c = check_new_sound(t, spec, recog)
+                        add_happiness(c, t['audio'], SOUND_TARGET.get(spec['id'], [spec['ipa']]), recog)
+                        if 'long' in t:  # held sounds: the held version has to be good too
+                            lc = check_sound(t, spec, gender, refs, usable, [], 'long')
+                            c['score'] = round(c['score'] + lc['score'], 2)
+                            c['long_reasons'] = lc['reasons']
+                            t['long_check'] = lc
+                        checks.append(c)
                     for t in takes:
-                        level_stop(t, ref_level)
-                if kind == 'affricate':
-                    for t in takes:
-                        level_stop(t, ref_level, 5.0)
-                checks = []
-                for t in takes:
-                    if kind in ('vowel', 'nasal', 'voiceless', 'voiced', 'affricate'):
-                        sspec = dict(spec, kind='voiced' if spec.get('voiced') else 'voiceless') if kind == 'affricate' else spec
-                        c = check_sound(t, sspec, gender, refs, usable, recog)
-                    else:
-                        c = check_new_sound(t, spec, recog)
-                    add_happiness(c, t['audio'], SOUND_TARGET.get(spec['id'], [spec['ipa']]), recog)
-                    if 'long' in t:  # held sounds: the held version has to be good too
-                        lc = check_sound(t, spec, gender, refs, usable, [], 'long')
-                        c['score'] = round(c['score'] + lc['score'], 2)
-                        c['long_reasons'] = lc['reasons']
-                        t['long_check'] = lc
-                    checks.append(c)
-                for t in takes:
-                    write(os.path.join(tdir, 'sounds', '%s__%s.wav' % (spec['id'], take_tag(t['src']))), t['audio'])
-                failed = [s2 for s2 in tried if s2 not in [t['src'] for t in takes]]
-                if not takes:
-                    manifest['clips'].append({'id': 'sounds/' + spec['id'], 'group': 'sounds', 'name': spec['id'],
-                                              'text': '/%s/' % spec['ipa'], 'status': 'missing',
-                                              'reasons': ['no source word gave a usable cut'], 'takes': [], 'tried': tried})
-                    print('%-10s sounds/%-6s MISSING' % (voice, spec['id']), flush=True)
-                    continue
-                b = min(range(len(takes)), key=lambda i: (unhappy(checks[i]), len(checks[i]['reasons']) + len(checks[i].get('long_reasons', [])),
-                                                         -checks[i]['score'] - 2 * min(checks[i].get('happy_margin', 0), 3)))
-                best = takes[b]
-                info = [{'kind': t['src'], 'score': c['score'], 'reasons': c['reasons'] + ['held: ' + r for r in c.get('long_reasons', [])]}
-                        for t, c in zip(takes, checks)] + [{'kind': s2, 'reasons': ['no usable cut']} for s2 in failed]
-                e = keep('sounds', spec['id'], '/%s/' % spec['ipa'], [spec['ipa']], best, checks[b], info, 'acoustic')
-                e['sound'] = spec['ipa']
-                print('%-10s sounds/%-6s from %-9s %-5s %s' % (voice, spec['id'], best['src'], e['status'], '; '.join(e['reasons'])), flush=True)
-                if kind == 'vowel':
-                    vowel_levels.append(qa.max_rms_db(best['audio'], SR, 20))
-                if kind in ('vowel', 'nasal') and 'long' in best:
-                    lc = best['long_check']
-                    digest = write(os.path.join(vdir, 'sounds', spec['id'] + '-long.wav'), best['long'])
-                    manifest['clips'].append({'id': 'sounds/%s-long' % spec['id'], 'group': 'sounds', 'name': spec['id'] + '-long',
-                                              'text': '/%s/ held' % spec['ipa'], 'target': P.ipa_text([spec['ipa']]),
-                                              'kokoro': best['src'], 'take': best['src'], 'sound': spec['ipa'],
-                                              'status': 'check' if lc['reasons'] else 'pass', 'checked': 'acoustic',
-                                              'reasons': lc['reasons'], 'notes': [], 'checks': compact(lc),
-                                              'duration_s': round(len(padded(best['long'])) / SR, 3), 'sha256': digest, 'takes': []})
-            # Long and other vowels are said whole, like a word
-            run_words('sounds', [(n, tgt, ps, (tgt[-1] if tgt[-1] in P.REFERENCE_VOWELS else None))
-                                 for n, (tgt, ps) in P.WHOLE_VOWELS.items() if wanted('sounds', n)])
-            save_manifest()
+                        write(files.path(os.path.join('takes', 'sounds', '%s__%s.wav' % (spec['id'], take_tag(t['src'])))), t['audio'])
+                    failed = [s2 for s2 in tried if s2 not in [t['src'] for t in takes]]
+                    if not takes:
+                        manifest['clips'].append({'id': 'sounds/' + spec['id'], 'group': 'sounds', 'name': spec['id'],
+                                                  'text': '/%s/' % spec['ipa'], 'status': 'missing',
+                                                  'reasons': ['no source word gave a usable cut'], 'takes': [], 'tried': tried})
+                        print('%-10s sounds/%-6s MISSING' % (voice, spec['id']), flush=True)
+                        continue
+                    b = min(range(len(takes)), key=lambda i: (unhappy(checks[i]), len(checks[i]['reasons']) + len(checks[i].get('long_reasons', [])),
+                                                             -checks[i]['score'] - 2 * min(checks[i].get('happy_margin', 0), 3)))
+                    best = takes[b]
+                    info = [{'kind': t['src'], 'score': c['score'], 'reasons': c['reasons'] + ['held: ' + r for r in c.get('long_reasons', [])]}
+                            for t, c in zip(takes, checks)] + [{'kind': s2, 'reasons': ['no usable cut']} for s2 in failed]
+                    e = keep('sounds', spec['id'], '/%s/' % spec['ipa'], [spec['ipa']], best, checks[b], info, 'acoustic')
+                    e['sound'] = spec['ipa']
+                    print('%-10s sounds/%-6s from %-9s %-5s %s' % (voice, spec['id'], best['src'], e['status'], '; '.join(e['reasons'])), flush=True)
+                    if kind == 'vowel':
+                        vowel_levels.append(qa.max_rms_db(best['audio'], SR, 20))
+                    if kind in ('vowel', 'nasal') and 'long' in best:
+                        lc = best['long_check']
+                        digest = write(files.path(os.path.join('sounds', spec['id'] + '-long.wav')), best['long'])
+                        manifest['clips'].append({'id': 'sounds/%s-long' % spec['id'], 'group': 'sounds', 'name': spec['id'] + '-long',
+                                                  'text': '/%s/ held' % spec['ipa'], 'target': P.ipa_text([spec['ipa']]),
+                                                  'kokoro': best['src'], 'take': best['src'], 'sound': spec['ipa'],
+                                                  'status': 'check' if lc['reasons'] else 'pass', 'checked': 'acoustic',
+                                                  'reasons': lc['reasons'], 'notes': [], 'checks': compact(lc),
+                                                  'duration_s': round(len(padded(best['long'])) / SR, 3), 'sha256': digest, 'takes': []})
+                # Long and other vowels are said whole, like a word
+                run_words('sounds', [(n, tgt, ps, (tgt[-1] if tgt[-1] in P.REFERENCE_VOWELS else None))
+                                     for n, (tgt, ps) in P.WHOLE_VOWELS.items() if wanted('sounds', n)])
+                save_manifest()
 
-        manifest['to_hear'] = list(dict.fromkeys(hear + [c['id'] for c in listen_rows(manifest['clips'], names is not None)]))
-        save_manifest()
-        with open(mpath, encoding='utf-8') as f:
-            write_listen(vdir, voice, json.load(f))
-        n = len(manifest['clips'])
-        flagged = sum(1 for c in manifest['clips'] if c['status'] != 'pass')
-        print('== %s: %d clips, %d flagged for a closer listen, %.0f s. Listen: %s' % (
-            voice, n, flagged, time.time() - t_voice, os.path.join(vdir, 'listen.html')), flush=True)
+            manifest['to_hear'] = list(dict.fromkeys(hear + [c['id'] for c in listen_rows(manifest['clips'], names is not None)]))
+            save_manifest()
+            with open(mpath, encoding='utf-8') as f:
+                write_listen(vdir, voice, json.load(f))
+            n = len(manifest['clips'])
+            flagged = sum(1 for c in manifest['clips'] if c['status'] != 'pass')
+            print('== %s: %d clips, %d flagged for a closer listen, %.0f s. Listen: %s' % (
+                voice, n, flagged, time.time() - t_voice, os.path.join(vdir, 'listen.html')), flush=True)
 
 
 if __name__ == '__main__':

@@ -25,10 +25,12 @@ Common Core correlation.
 | Part | What kids do |
 | --- | --- |
 | **Story** | Ten stories of six lines, one sentence per row, grouped by short vowel (a, i, o, u, e) plus *At the Pond*, which mixes them. The words are short-vowel words and a few high-frequency words. |
-| **Pieces** | Six picture pieces in a tray: four show details from the story, two don't. Each one that doesn't is one sound away from a story word (map for mat, pot for pit), so kids have to read every letter. |
+| **Pieces** | Six picture pieces in a tray: four show details from the story, two don't. Each one that doesn't is one sound away from a story word (map for mat, pot for pit), to encourage careful reading. Audio, pictures and feedback support the task; finishing does not establish independent decoding. |
 | **Find** | Tap a piece, or drag it onto the story. A piece in the story clicks into its spot under the story (the spots go in story order) and its sentence is read aloud; any other piece fades, and the voice says "That one is not in the story. Read it again." |
 | **Finish** | When all four are in, the row of pictures tells the story in order. Kids retell it, then go to the next story or do it again. |
 | **Hear the story** | Says "Let's read" and the title, pauses, then reads each line and lights it up. |
+
+To assess decoding, listen to the student read aloud before playing the audio. Ask about the story to check understanding.
 
 The line being read lights up yellow, and a placed piece's word gets a green underline. Tapping a
 sentence reads it; every sentence is a button, so it can be heard from the keyboard too. Tapping a
@@ -80,7 +82,7 @@ The tests check that:
 - the `others` words don't appear anywhere in the story, and each is one sound from the story word in its `near`;
 - every word in the title and lines is spelled like a short-vowel word (consonants, one vowel,
   consonants), or is listed in `SP.SIGHT`, the high-frequency words;
-- every picture is drawn in `js/art.js`, and every line has a clip made from its current text.
+- every picture is drawn in `js/art.js`, and each clip matches its recorded text and byte digest.
 
 After changing a line or title, remake its clip (see Voice).
 
@@ -105,15 +107,17 @@ then plays in the device voice that time, and is tried again the next time it's 
 
 **The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, the same open-source voice
 model (Apache-2.0) as the other labs, made ahead of time by `../../tools/voice/story_puzzles.py`. It runs
-Monster Math's checks on every line: one recognizer had to hear exactly the words of its line, a second
-one its sounds, and further checks look for glitches. Short o is forced to the "ah" of dot everywhere
+Monster Math's word-recognition, approximate phoneme and glitch checks on every line. The phoneme
+comparison tolerates some recognizer variation; passing does not guarantee exact pronunciation.
+Unresolved short i/e/a distinctions need listening rather than an automatic remake. Short o is forced to the "ah" of dot everywhere
 (dog, log, frog, on, off), so dog and dot share a vowel.
 
 - After changing a line, make its clip with `../../tools/voice/story_puzzles.py --only <id>` (see its
   README, or the `voice` skill), copy the MP3 into `assets/audio/phrases/`, and run
-  `node tools/build-audio.js --from "$HOME/Documents/Primary Labs audio/runs/story-puzzles/af_heart/manifest.json"`. That records the text each clip was
-  made from in `assets/audio/made-from.json`. The tests fail until every line has a clip that says
-  the line as it reads now.
+  `node tools/build-audio.js --from "$HOME/Documents/Primary Labs audio/runs/story-puzzles/af_heart/manifest.json"`. That verifies the actual clip against the manifest digest and records its text, digest and source in
+  `assets/audio/made-from.json`. The tests check that the recorded text and bytes still match. Existing
+  `legacy-text` entries preserve an earlier text claim and a byte baseline; they do not prove the original
+  synthesis source or what the clip says.
 - `node tools/list-phrases.js` prints every id and its text as JSON. The voice tool reads this.
 - `node tools/list-phrases.js --readme` rewrites `assets/audio/README.md`, the clip list.
 - `node tools/build-audio.js` wraps each clip in a `.js` file (the security policy, `connect-src 'none'`,
@@ -125,10 +129,10 @@ one its sounds, and further checks look for glitches. Short o is forced to the "
 node --test labs/story-puzzles/test/
 ```
 
-They check the stories (structure, story order, short-vowel spellings, pieces that don't belong), the
+Interaction fixtures check story-list close paths, visible focus and preserving progress when the current story is selected. They also check the stories (structure, story order, short-vowel spellings, pieces that don't belong), the
 clip player (a line plays its clip, a failed download is tried again, and once every clip has
 downloaded a dropped connection doesn't switch to the device voice), that every line has a phrase and
-a clip made from its current text, the audio tools, and that every picture and control icon is drawn.
+a clip matching its recorded text and digest, the audio tools, and that every picture and control icon is drawn.
 The site's security and design rules are checked for every page by `node --test test/` at the repo
 root.
 
@@ -141,6 +145,7 @@ js/stories.js          the stories, their pieces, and the sight words
 js/phrases.js          every spoken line: id and text
 js/sound.js            clip player, device-voice fallback, sound effects
 js/art.js              pictures, the puzzle piece, control icons
+js/picker.js           the story list and its focus handling
 js/app.js              the activity
 assets/audio/          clips (MP3, Heart voice), index.js, made-from.json, and the clip list
 tools/                 build-audio.js, list-phrases.js

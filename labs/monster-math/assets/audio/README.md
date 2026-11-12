@@ -4,9 +4,9 @@ Every line Monster Math says plays from a clip in `phrases/`. A line without a c
 device's built-in voice, which sounds different on every computer, so every line should have one.
 
 **These clips are computer-generated** with the "Heart" voice of Kokoro-82M, an open-source voice
-model, by the site's `tools/voice/monster_math.py`. Each one was checked automatically: one
-recognizer had to hear exactly the words below and a second one exactly their sounds, and further
-checks look for glitches. `tools/voice/README.md` explains the method. Do not use macOS voices
+model, by the site's `tools/voice/monster_math.py`. The automatic checks compare recognized
+words and approximate phonemes, tolerate some recognizer variation and look for glitches.
+Passing does not guarantee exact pronunciation; unresolved short i/e/a distinctions need listening. `tools/voice/README.md` explains the method. Do not use macOS voices
 (Samantha, Daniel and the rest): Apple allows them for personal use only.
 
 ## Replacing a clip

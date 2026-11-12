@@ -1,11 +1,4 @@
-/* Primary Labs · Sound Boxes: the words and levels.
-   Every word has three sounds and three letters: consonant, short vowel, consonant.
-   near: the two wrong pictures in Blend. Each is one sound away from the word (cat: hat, can),
-   so a child has to listen to every sound. They are drawn, but they have no clips of their own.
-   extra: the letters added to the word's letters in Segment's tray, two or three, with a vowel
-   among them so the vowel is a real choice.
-   Every word's clip and every letter's sound clip are copied from Letter Chains
-   (tools/copy-clips.js). No page code here: the tests and tools read this file in Node. */
+/* near names Blend distractors; extra adds letter choices, including another vowel. */
 (function (root) {
   'use strict';
   var SB = (root.SB = root.SB || {});

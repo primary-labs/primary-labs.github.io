@@ -1,6 +1,7 @@
-// Code names in a doc: constants (`FORCE`), snake_case names (`trace_options`), namespaced names
+// Token heuristics for code names in a doc: constants (`FORCE`), snake_case names (`trace_options`), namespaced names
 // (`PL.CHAINS`, `engine.KBPS`, `window.SB`) and CSS classes (`.panel`) must still be in the code.
-// A flag named on its own (`--new-only`) must be one a tool script reads, or a double-dash name a
+// Members are checked against namespace token bags, including comments, strings and tests.
+// A lone flag needs its quoted name in tool source, or a double-dash name a
 // stylesheet defines.
 'use strict';
 const posix = require('path').posix;
@@ -46,7 +47,7 @@ function index(repo) {
   }
   for (const f of files) if (f.startsWith('tools/voice/') && f.endsWith('.py')) add(posix.basename(f, '.py'), f);
   const css = files.filter((f) => f.endsWith('.css')).map((f) => repo.read(f)).join('\n');
-  // A lone flag passes when a tool script (in tools/ or a lab's tools/) reads it, by the rule
+  // A lone flag passes when a tool script (in tools/ or a lab's tools/) contains its quoted name, by the rule
   // commands use, or when it is a stylesheet's double-dash name: a custom property it defines
   // (--bg: ...) or a class modifier (.btn--primary, which docs write as `.btn` + `--primary`).
   const tools = files.filter((f) => TOOL.test(f)).map((f) => repo.read(f));
@@ -74,7 +75,7 @@ function checkName(idx, span, doc = '') {
   const flag = span.match(/^--([a-z][\w-]*)$/);
   if (flag) {
     if (idx.cssDashed.has(flag[1]) || idx.tools.some((src) => readsFlag(src, span))) return [];
-    return [`\`${span}\`: no tool script reads this flag, and no stylesheet defines it`];
+    return [`\`${span}\`: no tool script contains this quoted flag name, and no stylesheet defines it`];
   }
   const dotted = span.match(/^(window\.)?([A-Za-z_]\w*)((?:\.[A-Za-z_]\w*)*)(\(.*\))?$/);
   if (dotted && (dotted[1] || dotted[3]) && !EXTENSION.test(posix.extname(span))) return checkDotted(idx, span, dotted);

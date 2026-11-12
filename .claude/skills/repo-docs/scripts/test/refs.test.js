@@ -132,7 +132,7 @@ test('a lone flag is one a tool script reads, or a double-dash name a stylesheet
   const idx = index(repo);
   const ok = ['--only', '--readme', '--prons', '--bg', '--primary'];
   for (const span of ok) assert.deepEqual(checkName(idx, span), [], span);
-  const no = (span) => [`\`${span}\`: no tool script reads this flag, and no stylesheet defines it`];
+  const no = (span) => [`\`${span}\`: no tool script contains this quoted flag name, and no stylesheet defines it`];
   assert.deepEqual(checkName(idx, '--new-only'), no('--new-only'));
   assert.deepEqual(checkName(idx, '--hidden'), no('--hidden'), 'quoted in a page script, not a tool');
   assert.deepEqual(checkName(idx, '--panel'), no('--panel'), 'a class, not a modifier');

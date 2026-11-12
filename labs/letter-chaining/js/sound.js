@@ -117,64 +117,12 @@
       .catch(function () { return my === token ? playBlobElement(blob, my) : false; });
   }
 
-  /* ---------- bundled clips (assets/audio/) ----------
-     Every letter sound, word, keyword picture, and sentence ships as a clip in the page's own
-     computer-generated voice (see ../../tools/voice/), so the page sounds the same on every computer
-     and never depends on the device voice. Device voices differ by system, can't say a letter
-     sound on its own, and on some Macs they pop loudly each time they start.
-     Each clip is wrapped in a .js file (see tools/build-audio.js), because the page's security
-     policy stops scripts from downloading files directly. */
-
-  var CLIP_ROOT = 'assets/audio/';
-  var clipData = {};  // name → { type, b64 }, filled in by the clip scripts
-  var clipLoads = {}; // name → Promise<boolean>
-  var clipBuffers = {}; // name → Promise<AudioBuffer|null>
-
-  function fetchClip(name) {
-    return new Promise(function (resolve) {
-      if (clipData[name]) return resolve(true);
-      var s = document.createElement('script');
-      s.src = CLIP_ROOT + name + '.js';
-      s.async = true;
-      s.onload = function () { resolve(!!clipData[name]); };
-      s.onerror = function () { resolve(false); };
-      document.head.appendChild(s);
-    });
-  }
-
-  /* School Wi-Fi drops requests now and then. A failed download is tried once more straight away,
-     and if that fails too, again the next time the clip is needed (not cached as missing). */
-  function loadClip(name) {
-    if (!clipLoads[name]) {
-      clipLoads[name] = fetchClip(name)
-        .then(function (ok) { return ok || fetchClip(name); })
-        .then(function (ok) {
-          if (!ok) delete clipLoads[name];
-          return ok;
-        });
-    }
-    return clipLoads[name];
-  }
-
-  function clipBuffer(name) {
-    if (!clipBuffers[name]) {
-      clipBuffers[name] = loadClip(name).then(function (ok) {
-        if (!ok) { delete clipBuffers[name]; return null; }
-        var c = audio();
-        if (!c) return null;
-        var bin = atob(clipData[name].b64);
-        var bytes = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        clipData[name].b64 = null; // the decoded audio is kept instead
-        return decode(c, bytes.buffer);
-      }).catch(function () { return null; });
-    }
-    return clipBuffers[name];
-  }
+  var clips = PL.BundledClips(audio, decode);
+  var loadClip = clips.load;
 
   function playBundled(name, my) {
     if (my !== token) return Promise.resolve(false);
-    return clipBuffer(name).then(function (buf) {
+    return clips.buffer(name).then(function (buf) {
       if (!buf || my !== token) return false;
       return playBuffer(buf, my);
     });
@@ -303,7 +251,6 @@
       if (muted) Sound.stop();
       else audio();
     },
-    canSpeak: function () { return !!synth(); },
 
     stop: function () {
       token++;
@@ -360,11 +307,10 @@
 
     /* A Sounds-page card: the sound (teacher recording, else the bundled clip), then its
        keyword ("/ă/ … apple"). If no sound plays, the keyword plays alone. */
-    letter: function (id, my, opts) {
+    letter: function (id, my) {
       if (muted) return Promise.resolve('muted');
       if (my === undefined) my = Sound.begin();
       return teacherClip('sound:' + id, my).then(function (teacher) {
-        if (!teacher && opts && opts.silentFallback) return 'none';
         var l = PL.tile(id);
         var keyword = l ? l.keyword : id;
         function sayKeyword(after) {
@@ -416,7 +362,7 @@
 
     /* Called by each clip's .js file (assets/audio/). */
     addClip: function (name, type, b64) {
-      if (typeof name === 'string' && typeof b64 === 'string') clipData[name] = { type: type, b64: b64 };
+      clips.add(name, type, b64);
     },
 
     /* Little synthesized cues — no audio files needed.

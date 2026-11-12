@@ -1,9 +1,4 @@
-/* Primary Labs · Sound Boxes: speech and sound effects.
-   Every letter sound, word and direction plays from a bundled clip (assets/audio/). The device voice
-   is a last resort, for a clip that can't be downloaded: it says words and directions, but it
-   can't say a letter sound on its own, so a missing sound clip is a short pause.
-   Sound effects are made on the fly, with no files.
-   The clip player follows Story Puzzles' js/sound.js. */
+/* Letter sounds never fall back to spoken letter names. */
 (function (root) {
   'use strict';
   var SB = (root.SB = root.SB || {});
@@ -15,6 +10,7 @@
   var token = 0;        // bumps on stop() so stale playback ends quietly
   var current = null;   // the clip playing now: { stop() }
   var sfxOn = true;
+  var availability = null;
 
   /* ---------- one shared audio output that stays open ----------
      Browsers shut the speaker output down after a stretch of silence and restart it for the
@@ -196,15 +192,19 @@
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  /* A clip, or the device voice, or (for a letter sound with no clip) a short pause. */
+  /* A missing phoneme stops the sequence instead of substituting a letter name. */
   function sayNow(id, my) {
     var clip = have[id] ? clipBuffer(id) : Promise.resolve(null);
     return clip.then(function (buf) {
       if (my !== token) return false;
-      if (buf) return playBuffer(buf, my);
+      if (buf) {
+        if (availability && id.indexOf('sounds/') === 0) availability(id, true);
+        return playBuffer(buf, my);
+      }
       var text = deviceText(id);
       if (text) return speakDevice(text, my);
-      return wait(GAP).then(function () { return my === token; });
+      if (availability) availability(id, false);
+      return false;
     });
   }
 
@@ -274,6 +274,7 @@
         return p.then(function () { return loadClip(id); });
       }, Promise.resolve()).then(function () {});
     },
+    setAvailabilityHandler: function (fn) { availability = fn; },
     sfx: sfx,
     sfxOn: function () { return sfxOn; },
     setSfx: function (on) { sfxOn = !!on; },

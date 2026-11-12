@@ -72,43 +72,8 @@
     return a;
   }
 
-  /* ---------- picker ---------- */
-
-  function renderPicker() {
-    var box = $('picker');
-    box.textContent = '';
-    SP.GROUPS.forEach(function (g) {
-      var group = el('div', 'picker-group');
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', g.name);
-      group.appendChild(el('span', 'picker-label', g.name));
-      var row = el('div', 'picker-pills'); // its own column, so a story that wraps lines up
-      group.appendChild(row);
-      SP.STORIES.forEach(function (s, n) {
-        if (s.group !== g.id) return;
-        var b = el('button', 'pill');
-        b.type = 'button';
-        b.setAttribute('aria-pressed', String(n === S.i));
-        b.appendChild(document.createTextNode(s.title));
-        if (S.done[s.id]) {
-          var check = el('span', 'pill-check');
-          check.innerHTML = Art.icons.check;
-          b.appendChild(check);
-          b.appendChild(el('span', 'sr-only', ', done'));
-        }
-        // Picking closes the list. The story already open stays as it is, so a stray tap can't wipe
-        // the pieces placed so far.
-        b.addEventListener('click', function () {
-          showStories(false);
-          if (n === S.i) return;
-          Sound.sfx.click();
-          load(n, true);
-        });
-        row.appendChild(b);
-      });
-      if (row.firstChild) box.appendChild(group);
-    });
-  }
+  var picker = SP.Picker(function (n) { Sound.sfx.click(); load(n, true); });
+  function renderPicker() { picker.render(S.i, S.done); }
 
   /* ---------- story ---------- */
 
@@ -530,28 +495,6 @@
     var top = $('slots').getBoundingClientRect().top - covered();
     if (top < 0) window.scrollBy(0, top - 8);
   }
-
-  /* ---------- the story list ----------
-     The "Stories" button at the top opens the list over the page, so it never pushes the activity
-     down. Picking a story, tapping outside it, Escape or the button again closes it. */
-  function showStories(open) {
-    $('storiesPanel').hidden = !open;
-    $('storiesBtn').setAttribute('aria-expanded', String(open));
-  }
-  $('storiesBtn').addEventListener('click', function () {
-    var open = $('storiesPanel').hidden;
-    Sound.sfx.click();
-    showStories(open);
-    if (open) $('picker').querySelector('.pill[aria-pressed="true"]').focus({ preventScroll: true });
-  });
-  document.addEventListener('pointerdown', function (e) {
-    if (!$('storiesPanel').hidden && !e.target.closest('.stories-menu')) showStories(false);
-  }, true);
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || $('storiesPanel').hidden) return;
-    showStories(false);
-    $('storiesBtn').focus();
-  });
 
   /* ---------- controls ---------- */
 

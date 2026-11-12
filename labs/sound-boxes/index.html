@@ -68,6 +68,7 @@
         <button type="button" class="btn btn--primary btn--big" id="nextBtn"><span id="nextLabel">Next word</span> <span class="btn-icon" data-icon="next"></span></button>
       </div>
 
+      <p class="fine" id="soundNotice" role="status" hidden></p>
       <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
     </section>
 
@@ -84,7 +85,7 @@
 
         <h3>How to use it</h3>
         <ol class="steps">
-          <li><strong>Blend.</strong> The student hears the word's sounds one at a time, and each box lights up as its sound plays. They tap a box to hear its sound again, say the word, then tap its picture. The two other pictures are one sound away (for <em>cat</em>: <em>hat</em> and <em>can</em>), so every sound matters. A right picture says the word and shows its letters.</li>
+          <li><strong>Blend.</strong> The student hears the word's sounds one at a time, and each box lights up as its sound plays. They tap a box to hear its sound again, say the word, then tap its picture. The two other pictures are one sound away (for <em>cat</em>: <em>hat</em> and <em>can</em>), to encourage careful listening. The choices may share a sound. A right picture says the word and shows its letters.</li>
           <li><strong>Segment, say it.</strong> The student hears a word and sees its picture. They say each sound out loud as they tap or slide a counter into each box. Each box plays its sound as the counter lands, so they can check themselves.</li>
           <li><strong>Segment, spell it.</strong> They put letters in the boxes. A wrong letter says its own sound and stays where it is, and the box says the sound it needs.</li>
         </ol>
@@ -114,6 +115,10 @@
           </div>
         </div>
         <p class="fine">Grade 1 students also count, blend and segment sounds as in 1RF2a, but these words have no consonant blends (like <em>st</em> or <em>fl</em>), so the lab doesn't cover that standard.</p>
+
+        <h3>Picture words</h3>
+        <p>Before starting, review these names together. A student may call a zip a zipper, a tap a faucet, a peg a clothespin, or a sub a sandwich. The lip picture shows both lips. Name all of these pictures before a round, then have students use the sounds to choose.</p>
+        <div class="picture-words" id="pictureWords"></div>
 
         <h3>Tips</h3>
         <ul class="tips">
@@ -147,8 +152,10 @@
   <script src="js/boxes.js"></script>
   <script src="js/drag.js"></script>
   <script src="js/blend.js"></script>
+  <script src="js/segment-tray.js"></script>
   <script src="js/segment.js"></script>
   <script src="js/levels.js"></script>
+  <script src="js/vocabulary.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 
 function page() {
-  const net = { drop: 0, offline: false, requests: [] };
+  const net = { drop: 0, offline: false, requests: [], decodeDrop: 0 };
   const device = [];
   const listeners = {};
   class FakeContext {
@@ -22,7 +22,7 @@ function page() {
       const src = { connect() {}, start() { setTimeout(() => src.onended && src.onended(), 5); }, stop() {} };
       return src;
     }
-    decodeAudioData(buf, ok) { const b = { duration: 0.01 }; if (ok) ok(b); return Promise.resolve(b); }
+    decodeAudioData(buf, ok, reject) { if (net.decodeDrop-- > 0) { const error = new Error('temporary decode failure'); if (reject) reject(error); return Promise.reject(error); } const b = { duration: 0.01 }; if (ok) ok(b); return Promise.resolve(b); }
     resume() { return Promise.resolve(); }
     suspend() { return Promise.resolve(); }
   }
@@ -51,7 +51,7 @@ function page() {
   };
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
-  for (const f of ['js/data.js', 'js/words.js', 'js/sound.js']) {
+  for (const f of ['js/data.js', 'js/words.js', 'js/bundled-clips.js', 'js/sound.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   (listeners.pointerdown || []).forEach((fn) => fn()); // the first tap opens the audio output
@@ -77,4 +77,13 @@ test('a clip that could not load is tried again the next time it is needed', asy
   assert.equal(await PL.Sound.word('cat'), 'device'); // last resort while the clip can't load
   net.offline = false;
   assert.equal(await PL.Sound.word('cat'), 'clip');
+});
+
+
+test('a one-time decode failure retries the bundled clip on the next play', async () => {
+  const { PL, net, device } = page();
+  net.decodeDrop = 1;
+  assert.equal(await PL.Sound.word('cat'), 'device');
+  assert.equal(await PL.Sound.word('cat'), 'clip');
+  assert.deepEqual(device, ['cat']);
 });

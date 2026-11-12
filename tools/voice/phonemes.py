@@ -10,20 +10,6 @@ Two spellings of each item:
             ɡ is U+0261, diphthongs are capital letters, e.g. O = oʊ)
 """
 
-# Lab 1 letter set. c and g are always hard. o is the open, unrounded "ah" vowel.
-CONSONANTS = {'t': 't', 'd': 'd', 'c': 'k', 'g': 'ɡ', 'n': 'n'}
-VOWELS = {'a': 'æ', 'i': 'ɪ', 'o': 'ɑ'}
-
-
-def cvc_target(word):
-    return [CONSONANTS[word[0]], VOWELS[word[1]], CONSONANTS[word[2]]]
-
-
-def cvc_kokoro(word):
-    c1, v, c2 = cvc_target(word)
-    return c1 + 'ˈ' + v + c2
-
-
 # IPA -> misaki (Kokoro's symbols). Diphthongs are single capital letters.
 TO_MISAKI = {'eɪ': 'A', 'aɪ': 'I', 'oʊ': 'O', 'aʊ': 'W', 'ɔɪ': 'Y', 'dʒ': 'ʤ', 'tʃ': 'ʧ', 'ɝ': 'ɜɹ'}
 # Vowel plus r is one sound to the recognizers (wav2vec2 writes /ɑːɹ/ as one symbol).
@@ -156,10 +142,6 @@ SOUNDS = [
 # Forced phonemes, so "hawed" keeps a distinct /ɔ/ even in a voice that merges cot and caught.
 REFERENCE_VOWELS = ['æ', 'ɪ', 'ɑ', 'ɔ', 'ʌ', 'ɛ', 'i']
 
-# Misaki symbols -> IPA, for showing strings to people and for the recognizers.
-MISAKI_TO_IPA = {'A': 'eɪ', 'I': 'aɪ', 'W': 'aʊ', 'Y': 'ɔɪ', 'O': 'oʊ', 'ᵊ': 'ə', 'ʤ': 'dʒ', 'ʧ': 'tʃ'}
-
-
 def ipa_text(phones):
     return '/' + ''.join(phones) + '/'
 
@@ -212,7 +194,6 @@ WHOLE_VOWELS = {
     'ar': (['ɑɹ'], 'ˈɑɹ'), 'or': (['ɔɹ'], 'ˈɔɹ'), 'er': (['ɝ'], 'ˈɜɹ'),
 }
 REFERENCE_VOWELS = REFERENCE_VOWELS + ['u']
-MISAKI_TO_IPA.update({'ɜɹ': 'ɝ'})
 
 # More takes to choose from, so both recognizers can be satisfied (see letter_chains.add_happiness).
 # Each source is also tried with two other random seeds ('#2', '#3').
@@ -254,13 +235,8 @@ for _s in SOUNDS:
 for _s in SOUNDS:
     if _s['id'] in ('d', 'b'):
         _s['trace_options'] = [35, 50, 65]
-# More ways to make the sounds the owner heard as wrong on 2026-11-04 (an echo in the short vowels and ng;
-# v, z, r, w and oi wrong; h and j too short), so the best take of each way can be compared by ear:
-#   '+cN'   Kokoro holds sound c itself for N frames (25 ms each) in a word said at normal speed
-#   alone   the vowel said on its own ("ah", "eh", "uh") at normal speed
-#   normal  the usual words at normal speed, so less of the sound comes from slowing Kokoro down
-# v, z and r come from the start of a word, where Kokoro voices them (it devoices a final v or z, and
-# the old r came from "er", a vowel).
+# Held and normal-speed sources avoid echoes from slowing and stretching a short segment.
+# v, z and r start a word, where the voice keeps their voicing; final v and z tend to devoice.
 NEW_WAYS = {
     'a': ['hˈæd+æ6', 'hˈæd+æ8', 'pˈæp+æ8', 'hˈæd', 'pˈæp', 'ˈæ', 'ˈæː'],
     'e': ['hˈɛd+ɛ6', 'hˈɛd+ɛ8', 'pˈɛp+ɛ8', 'hˈɛd', 'pˈɛp', 'ˈɛ', 'ˈɛː'],
@@ -280,9 +256,7 @@ for _s in SOUNDS:
         _s['length_ms'] = (40, 260)
     if _s['id'] == 'w':
         _s['trace_options'] = [30, 60]  # more of the move into the vowel
-# Round 2: the owner heard none of the takes of ng, h, v and r as right (z not answered yet). Stretching to
-# 280-320 ms may be the trouble, so these also come shorter (length_options, cut option '=N'); v and z
-# also come with more hiss (boost_options, '^N': Kokoro's v has little); r also from the middle of a word.
+# Shorter cuts reduce stretching; extra hiss strengthens voiced fricatives.
 for _s in SOUNDS:
     if _s['id'] in ('ng', 'v', 'z', 'r'):
         _s['length_options'] = [200, 250]
@@ -292,10 +266,8 @@ for _s in SOUNDS:
         _s['length_options'] = [160, 220]
     if _s['id'] == 'r':
         _s['sources'] += ['ˈɛɹə+ɹ10', 'ˈɑɹə+ɹ10', 'ɹˈɛd+ɹ14', 'ɹˈʌn+ɹ14']
-# Round 3: still no ng the owner hears as right. A lone nasal hum barely says where the tongue is, so ng
-# also keeps 40-100 ms of the vowel before it ('~N', like /g/ and /j/ keep the vowel after), comes shorter
-# or unstretched ('=0'), and is cut from words at normal speed: their hum is only 70-115 ms, which used to
-# be too short to use, so every ng take came from a word slowed to 0.35-0.45x and stretched hard.
+# A nasal hum alone gives little tongue-position information. Keep the preceding vowel for ng;
+# unstretched cuts also allow the short hum from normal-speed source words.
 for _s in SOUNDS:
     if _s['id'] == 'ng':
         _s['trace_options'] = [40, 70, 100]
@@ -332,8 +304,6 @@ WORD_MORE = {
 PICKED = {
     # /ow/: the owner heard the first pick as wrong although both recognizers passed it.
     'sounds/ow': 'dot2',
-    # Picked by the owner on 2026-11-04, after hearing an echo in the first short vowels and f, th, sh
-    # (hisses now continue with matching noise instead of joined copies), and h, j, w, oi as wrong.
     'sounds/a': 'hˈæd',                # "had" at normal speed
     'sounds/i': 'hˈɪd+ɪ8',             # held by Kokoro
     'sounds/o': 'hˈɑd@0.6',
@@ -347,16 +317,14 @@ PICKED = {
     'sounds/oi': 'ɔɪ_iso',             # written as its two sounds, said alone
     'words/cake': 'kʰA:k_iso',         # as kˈAk it was heard as "take"
     'keywords/cake': 'pause',
-    # Round 2 (2026-11-04): the first new takes of h, v and r still sounded wrong to the owner.
     'sounds/h': 'hˈɪt@0.5#2',          # whispered breath, 280 ms
     'sounds/v': 'vˈæn+v8=200',         # held by Kokoro at the start of "van", 200 ms
     'sounds/z': 'zˈɪp+z8',             # held by Kokoro at the start of "zip"
     'sounds/r': 'ɹˈæt+ɹ10',            # held by Kokoro at the start of "rat", not "er"
-    # Round 4: no ng was right until it kept the vowel before it (100 ms of "sing"), 200 ms long.
+    # ng keeps the preceding vowel so its tongue position can be heard.
     'sounds/ng': 'sˈɪŋ@0.45#3~100=200',
 }
-# Letter sounds the owner heard on the live site on 2026-11-04 and didn't flag: they stay as shipped
-# until the owner says otherwise. A sound picked later moves from here to PICKED.
+# Approved live letter sounds stay as shipped. A new pick moves the sound to PICKED.
 KEPT = {
     'b', 'c', 'd', 'l', 'm', 'n', 'p', 'qu', 's', 't', 'x', 'y', 'ch', 'nk',
     'ai', 'ee', 'oa', 'igh', 'u_e', 'oo', 'ar', 'or', 'er',

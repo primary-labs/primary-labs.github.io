@@ -77,7 +77,8 @@
     for (var g = 0; g < groups.length; g++) {
       var name = nameOf(groups[g]);
       var v = params.get(name) || '';
-      chosen[name] = hasButton(groups[g], v) ? v : '';
+      // Older Grade 2 bookmarks still explain the empty catalog.
+      chosen[name] = hasButton(groups[g], v) || (name === 'grade' && v === '2') ? v : '';
     }
   }
 

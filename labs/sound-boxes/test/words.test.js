@@ -48,7 +48,7 @@ test('level order is stable', () => {
   });
 });
 
-test('every wrong picture is one sound from its word, and they differ from each other', () => {
+test('every distractor spelling differs at one letter position and the two are distinct', () => {
   for (const [w, { near }] of Object.entries(SB.WORDS)) {
     assert.equal(near.length, 2, w);
     assert.notEqual(near[0], near[1], w);
@@ -60,7 +60,7 @@ test('every wrong picture is one sound from its word, and they differ from each 
 });
 
 // Pictures that children name the same way would make a round unfair (a cap reads as "hat").
-test('no round shows two pictures with the same everyday name', () => {
+test('no round contains a listed ambiguous picture pair', () => {
   const sameName = [['cap', 'hat'], ['mug', 'cup'], ['pup', 'dog']];
   for (const [w, { near }] of Object.entries(SB.WORDS)) {
     const shown = [w, ...near];

@@ -11,7 +11,9 @@ after Letter Chains remakes a clip), then `node tools/build-audio.js`. Never mak
 here: the owner picks every letter sound by ear in Letter Chains.
 
 **These clips are computer-generated** with the "Heart" voice of Kokoro-82M, an open-source voice
-model. `tools/voice/README.md` explains how they were made and checked. Do not use macOS voices
+model. Directions use word recognition, approximate phoneme comparisons and glitch checks.
+Passing does not guarantee exact pronunciation; unresolved short i/e/a distinctions need listening.
+`tools/voice/README.md` explains the checks. Do not use macOS voices
 (Samantha, Daniel and the rest): Apple allows them for personal use only.
 
 Regenerate this list with `node tools/list-phrases.js --readme`.

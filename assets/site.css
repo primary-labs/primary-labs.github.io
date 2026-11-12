@@ -5,7 +5,6 @@
 :root {
   /* Primary handwriting paper */
   --rule: #A9C8EA;
-  --rule-soft: #E3EEF9;
 
   /* Type scale (18px base) */
   --t-small: 0.875rem;
@@ -18,8 +17,7 @@
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-dl, dd, ol { margin: 0; }
-abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+ol { margin: 0; }
 main:focus { outline: none; }
 
 .wrap { width: 100%; max-width: var(--page); margin: 0 auto; padding: 0 16px; }

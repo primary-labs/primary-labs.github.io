@@ -29,8 +29,8 @@ Next button that keeps its space while hidden, so nothing jumps.
 
 | Part | What kids do |
 | --- | --- |
-| **Blend** | They hear the word's sounds one at a time, and each box lights yellow as its sound plays. They can tap any box to hear its sound again. Then they tap the matching picture out of three. The two wrong pictures are one sound away from the word (cat: hat, can), so every sound matters. A right picture says the word, puts its letters in the boxes and shows the picture on the card. A wrong picture fades where it is, and the voice says "Listen again." and plays the sounds again. |
-| **Segment, say it** | They hear the word and see its picture. They put a counter in each box while saying each sound aloud: tap a counter or a box (the counters fill from the left), or drag a counter onto a box. Each box plays its sound as the counter lands, so they can check themselves. When all three are in, the word is said again and the letters come. |
+| **Blend** | They hear the word's sounds one at a time, and each box lights yellow as its sound plays. They can tap any box to hear its sound again. Then they tap the matching picture out of three. The two wrong pictures are one sound away from the word (cat: hat, can), to encourage careful listening. They may share a sound. A right picture says the word, puts its letters in the boxes and shows the picture on the card. A wrong picture fades where it is, and the voice says "Listen again." and plays the sounds again. |
+| **Segment, say it** | They hear the word and see its picture. They put a counter in each box while saying each sound aloud: tap a counter to fill the first empty box, tap an empty box to fill that box, or drag a counter onto a box. Each box plays its sound as the counter lands, so they can check themselves. When all three are in, the word is said again and the letters come. |
 | **Segment, spell it** | They put letter tiles in the boxes, from the word's letters plus two or three others (always including a second vowel), in a-to-z order. Tapping a tile fills the next box. A wrong tile plays its own sound and stays in its place (dragged, it slides back), and the box replays the sound it needs. When the word is spelled, it is sounded out and said. |
 
 There is no timer, no score and no flashing. A wrong answer gets a low, quiet tone (with the bell on)
@@ -42,7 +42,7 @@ Words are three sounds and three letters: consonant, short vowel, consonant. The
 vowel (short a, i, o, u, e) and a mixed level. The "Levels" button at the top opens the list over the
 page; picking a level, tapping outside, Escape or the button again closes it. A level's id in the
 address (`#short-a`) opens it, so teachers can link to one. A level always gives the same words in the
-same order, and each word always gets the same pictures in the same places and the same letter tray.
+same order, and a word gets the same pictures in the same places within that level. Its picture position may differ in another level; its letter tray stays the same.
 The right picture's place follows `SB.PLACES`, which never repeats a place twice in a row. After the
 last word, Next says "Start again" and goes back to the first.
 
@@ -64,14 +64,12 @@ http://localhost:8000/labs/sound-boxes/.
 
 Words live in `js/words.js`. Each word has `near`, its two wrong pictures in Blend, and `extra`, the
 letters added to its tray. `SB.LEVELS` lists the levels and their words in order (at most ten each, the
-length of `SB.PLACES`). Every word needs a picture a five-year-old names correctly on sight, so words
-that don't picture well (cot, tot, gig) are left out, and no round shows two pictures with the same
-everyday name (a cap reads as "hat"). Short o and short e have only four words for that reason.
+length of `SB.PLACES`). Choose pictures that students can name before using the activity. The teacher notes include a picture-word guide for zip (zipper), tap (faucet), peg (clothespin), sub (sandwich) and lip (the picture shows lips). Review the whole guide before a round, rather than naming only the target. Child naming has not been verified; check unfamiliar pictures with your students. Words that are hard to picture (cot, tot, gig) are left out, and the data avoid a few known ambiguous pairs (cap/hat, mug/cup, pup/dog). Short o and short e have only four words for that reason.
 
 After changing words, run `node tools/copy-clips.js` and `node tools/build-audio.js`. The tests check that:
 
 - every word is consonant, short vowel, consonant, with one letter per sound (no x, which is two sounds);
-- every wrong picture is one sound from its word, and no round shows two same-named pictures;
+- every wrong picture differs in one letter position from its word, and no round shows a known ambiguous pair;
 - extra letters are two or three, not in the word, with a vowel;
 - each level's word order is the one written in the test, so a change to it is deliberate;
 - every word and wrong picture is drawn, and every word has its word clip and its letters' sound clips.
@@ -97,15 +95,17 @@ Three kinds of clip, all MP3, in `assets/audio/` (see its README for the list):
 - **Directions** (`phrases/`, 96 kbps): "Which picture?", "Listen again.", "Tap a box for each sound."
   and "Put the letters in the boxes." Each has an id in `js/phrases.js`. They were made with the
   "Heart" voice of Kokoro-82M by `../../tools/voice/sound_boxes.py`, which runs Monster Math's pipeline
-  and checks (see `../../tools/voice/README.md`). After changing one, make its clip with
+  and checks (see `../../tools/voice/README.md`). These compare recognized words and approximate phonemes, with some recognizer variation tolerated. Passing does not guarantee exact pronunciation; unresolved short i/e/a distinctions need listening. After changing one, make its clip with
   `sound_boxes.py --only <id>`, copy the MP3 into `assets/audio/phrases/`, and run
   `node tools/build-audio.js --from "$HOME/Documents/Primary Labs audio/runs/sound-boxes/af_heart/manifest.json"`.
-  That records the text each clip was made from in `assets/audio/made-from.json`; the tests fail until
-  every direction has a clip made from its current text.
+  The builder verifies the actual clip against the manifest digest and records its text, digest and
+  source in `assets/audio/made-from.json`. Existing `legacy-text` entries keep an earlier text claim and
+  a byte baseline; they do not prove the original synthesis source or what a clip says. The tests
+  check that the recorded text and bytes still match.
 
 Playback goes bundled clip, then the device's built-in voice as a last resort if a clip can't be
 downloaded. The device voice says words and directions but not a letter sound on its own, so a missing
-letter-sound clip is a short pause. There is no teacher recording in this lab. 1.5 seconds after the
+letter-sound clip stops that sound sequence and shows a message to retry by tapping a box or saying the sounds together. It never substitutes a letter name. There is no teacher recording in this lab. 1.5 seconds after the
 page opens, every clip downloads in the background, one at a time, so a connection that drops after
 the clips have downloaded doesn't switch to the device voice. A clip that can't be downloaded before
 then is tried again the next time it's needed.
@@ -121,10 +121,10 @@ then is tried again the next time it's needed.
 node --test labs/sound-boxes/test/
 ```
 
-They check the words and levels (above), the round layout (pictures and tray stay the same, the right
+Interaction fixtures cover directions before and after solving, counter placement by tap, keyboard and drag, canceling the move to letters, and missing-sound feedback. They also check the words and levels (above), the round layout (pictures and tray stay the same, the right
 picture never in the same place twice in a row), that every sound and word clip is byte-identical to
 Letter Chains', that only the clips the levels need are copied, bitrates, that every direction has a
-clip made from its current text, the audio tools, the clip player (clips play instead of the device
+clip matching its recorded text and digest, the audio tools, the clip player (clips play instead of the device
 voice, a failed download is tried again, and once every clip has downloaded a dropped connection
 changes nothing), and that every picture and control icon is drawn. The site's security and design
 rules are checked for every page by `node --test test/` at the repo root. Play both activities by hand
@@ -147,8 +147,10 @@ js/ui.js               small page helpers both activities use
 js/boxes.js            the three sound boxes
 js/drag.js             dragging counters and tiles onto the boxes
 js/blend.js            Blend
+js/segment-tray.js     counters and letter tiles, with focus kept after placement
 js/segment.js          Segment: counters, then letters
 js/levels.js           the level list
+js/vocabulary.js       picture-word guide in the teacher notes
 js/app.js              the page: level, word and activity, and the controls
 assets/audio/          clips (sounds/, words/, phrases/), index.js, made-from.json, and the clip list
 tools/                 build-audio.js, copy-clips.js, list-phrases.js

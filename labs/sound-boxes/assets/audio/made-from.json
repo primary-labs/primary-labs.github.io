@@ -1,6 +1,22 @@
 {
- "again": "Listen again.",
- "boxes": "Tap a box for each sound.",
- "letters": "Put the letters in the boxes.",
- "which": "Which picture?"
+ "again": {
+  "text": "Listen again.",
+  "sha256": "908cde46b44ee167c852c5c0a292e6048126b6632db1a89f7872a6a1e7ed0e45",
+  "source": "legacy-text"
+ },
+ "boxes": {
+  "text": "Tap a box for each sound.",
+  "sha256": "d31fed1d958f49e7435d4eeedd5ed2a4d9d2037d4ce20b3d4310407ed4138e8f",
+  "source": "legacy-text"
+ },
+ "letters": {
+  "text": "Put the letters in the boxes.",
+  "sha256": "4c2c7206c1cb1432c9d5d639a0280297700dd72df15736d21665dda0ef19cc6a",
+  "source": "legacy-text"
+ },
+ "which": {
+  "text": "Which picture?",
+  "sha256": "267acb9a90586d8a19c50caa6aa6bbc3af109389fa1e90935dc7961b99ebc7ae",
+  "source": "legacy-text"
+ }
 }

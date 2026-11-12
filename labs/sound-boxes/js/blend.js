@@ -1,9 +1,3 @@
-/* Primary Labs · Sound Boxes: Blend.
-   The child hears the word's sounds one at a time, each box lighting as its sound plays, and can
-   tap any box to hear its sound again. Then they tap the matching picture out of three. The two
-   wrong pictures are one sound away from the word, so every sound matters. A right pick says the
-   word, puts its letters in the boxes and shows its picture. A wrong pick fades that picture where
-   it is and plays the sounds again, calmly. */
 (function () {
   'use strict';
   var SB = window.SB;
@@ -98,7 +92,7 @@
     return {
       start: start,
       hear: hear,
-      directions: function () { return solved ? null : 'which'; },
+      directions: function () { return 'which'; },
       card: function () { if (solved) { r.quiet(); Sound.say(SB.wordClip(word)); } else hear(); }
     };
   };

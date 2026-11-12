@@ -3,6 +3,8 @@ import contextlib
 import io
 import json
 import os
+import re
+import subprocess
 import tempfile
 import unittest
 
@@ -10,8 +12,10 @@ import numpy as np
 import soundfile as sf
 
 import letter_chains as LC
+import letter_listen
 import phonemes as P
-from engine import SR, mp3_kbps
+from letter_takes import comparison_fingerprint
+from engine import SR, mp3_kbps, sha
 
 LAB_AUDIO = os.path.join(LC.LAB, 'assets', 'audio')
 
@@ -137,12 +141,18 @@ class Picks(unittest.TestCase):
             os.makedirs(os.path.dirname(take))
             sf.write(take, noise(120), SR, subtype='PCM_16')
             os.makedirs(vdir)
+            rejected_take = LC.take_file(tdir, 'sounds', 'r', 'ɹˈɛd+ɹ8')
+            sf.write(rejected_take, noise(100), SR)
+            keep_context = comparison_fingerprint('sounds/b', {}, sha(LC.shipped_path('sounds', 'b')))
+            none_context = comparison_fingerprint('sounds/r', {'ɹˈɛd+ɹ8': sha(rejected_take)},
+                                                  sha(LC.shipped_path('sounds', 'r')))
             with open(os.path.join(vdir, 'manifest.json'), 'w') as f:
-                json.dump({'to_hear': ['sounds/d', 'sounds/b', 'sounds/r'], 'on_page': {'sounds/r': ['ɹˈɛd+ɹ8']},
+                json.dump({'to_hear': ['sounds/d', 'sounds/b', 'sounds/r'], 'on_page': {'sounds/r': ['ɹˈɛd+ɹ8'], 'sounds/b': []},
+                           'on_page_sha256': {'sounds/d': {'dˈʌt~50': sha(take)}},
                            'clips': [{'id': 'sounds/d', 'group': 'sounds', 'name': 'd', 'take': 'ˈæd', 'status': 'check',
                                       'takes': [{'kind': 'dˈʌt~50', 'score': 1, 'reasons': ['weak burst']}]}]}, f)
             with contextlib.redirect_stdout(io.StringIO()) as said:
-                LC.ship_picks(out, 'af_heart', 'sounds/d=dˈʌt~50\nKeep the live clip: sounds/b\nNone sound right: sounds/r')
+                LC.ship_picks(out, 'af_heart', 'sounds/d=dˈʌt~50|' + sha(take) + '\nKeep the live clip: sounds/b|' + keep_context + '\nNone sound right: sounds/r|' + none_context)
             self.assertIn("'sounds/d': 'dˈʌt~50',", said.getvalue())
             with open(take, 'rb') as a, open(os.path.join(vdir, 'sounds', 'd.wav'), 'rb') as b:
                 self.assertEqual(a.read(), b.read())
@@ -218,6 +228,36 @@ class ListenPage(unittest.TestCase):
         self.assertNotIn('words/ship', page)  # passed, and the run wasn't asked for it by name
         self.assertIn('words/ship', LC.listen_page(self.made, self.vdir, 'af_heart', every=True)[0])
         self.assertNotIn('<script src', page)
+
+    def test_handoff_preserves_take_and_comparison_digests(self):
+        page, _ = LC.listen_page(self.made, self.vdir, 'af_heart')
+        script = """
+const vm = require('node:vm');
+let input = '';
+process.stdin.on('data', chunk => input += chunk);
+process.stdin.on('end', () => {
+  const args = JSON.parse(input), output = {};
+  const clip = {dataset: {id: 'sounds/v'}, classList: {toggle() {}}, querySelector() {return {value: args.value};}};
+  const context = {document: {
+    querySelectorAll(selector) {return selector === '.clip' ? [clip] : [];},
+    getElementById() {return output;}, addEventListener() {}
+  }};
+  vm.runInNewContext(args.script, context);
+  context.update();
+  process.stdout.write(output.value);
+});
+"""
+        for prefix, label in [('!none|', 'None sound right: '), ('!keep|', 'Keep the live clip: ')]:
+            value = re.search(r'name="sounds/v" value="(' + re.escape(prefix) + r'[a-f0-9]{64})"', page).group(1)
+            result = subprocess.run(['node', '-e', script], input=json.dumps({'script': letter_listen.LISTEN_SCRIPT,
+                                                                            'value': value}),
+                                    capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout, 'No new takes picked.\n' + label + 'sounds/v|' + value.split('|')[1])
+        selected = re.search(r'name="sounds/v" value="([^"!]+\|[a-f0-9]{64})"', page).group(1)
+        result = subprocess.run(['node', '-e', script], input=json.dumps({'script': letter_listen.LISTEN_SCRIPT,
+                                                                        'value': selected}),
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout, 'sounds/v=' + selected)
 
     def test_rejected_takes_never_come_back(self):
         _, first = LC.listen_page(self.made, self.vdir, 'af_heart')

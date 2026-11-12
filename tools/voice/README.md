@@ -12,7 +12,13 @@ development, which Apple's license does not allow on a public site.
 ```
 engine.py              the Kokoro model, the trim, level and save helpers, run folders, model lookup
 qa.py                  automatic checks: phoneme recognizers and acoustic measurements
-letter_chains.py       Letter Chains: letter sounds, words, keywords, sentences; review, listen page, picks
+letter_chains.py       Letter Chains synthesis and checks
+letter_takes.py        take identities, cut options, faithful and exploratory selection
+letter_listen.py       local comparison page
+letter_review.py       review queue and owner selections
+review_files.py        staged audio, atomic manifests and interrupted-update recovery
+phrase_phones.py      approximate phone comparison and vowel measurements
+phrase_sources.py     source identity for run and shipped phrase reviews
 phonemes.py            Letter Chains' exact phonemes, and the takes picked by ear (PICKED)
 monster_math.py        Monster Math: every spoken line
 story_puzzles.py       Story Puzzles: every spoken line, through Monster Math's pipeline
@@ -33,8 +39,12 @@ The steps for making, checking and shipping clips are in the `voice` skill
   run of a few clips adds them to its manifest. They live outside the repo, so `git clean` and worktrees
   can't lose them. `--out` overrides the folder.
 - **Masters**: after clips ship, `python save_masters.py <lab>` zips the WAV master of every shipped clip
-  and the run's manifest into `~/Documents/Primary Labs audio/masters/<lab>-<date>.zip`. Letter sounds
-  never come out the same twice, so these are the only way back to the exact audio.
+  and the run's manifest into `~/Documents/Primary Labs audio/masters/<lab>-<date>.zip`. It first checks
+  the full shipped inventory and WAV/MP3 manifest hashes, and stops with missing or mismatched masters.
+  Older Letter Chains manifests may lack MP3 hashes: the archive records that missing link separately
+  in its archive-info.json, without claiming original MP3 provenance. Sound Boxes
+  archives its directions; its copied words and sounds are covered by Letter Chains. Existing
+  archives are preserved. Letter sounds can differ between runs, so retain their exact masters.
 - **Models** come only from the local Hugging Face cache, and runs never go online. A missing model stops
   the run with the `hf download` command that fetches it.
 - **Bitrate**: every lab ships MP3, letter sounds at 128 kbps and everything else at 96 (`engine.KBPS_SOUNDS`,
@@ -183,6 +193,13 @@ ships: the checks passed /g/, /ow/, /j/ and /w/ when the owner heard them as wro
 
 ### Picking by ear
 
+Without `--all-takes`, a rebuild honors the earlier owner pick. With `--all-takes`, a remake explores
+all eligible sources and spellings even when a pick exists. The previous selection remains in
+`PICKED`; the page also copies the shipped clip for comparison. Before replacing a run choice,
+an exploratory remake saves its WAV, MP3 and record under a path containing the WAV hash. The page
+plays that previous choice beside the live clip when they differ, in addition to at most four new
+takes. Earlier snapshots stay in the run's previous folder. Only the run folder changes.
+
 Every run writes `listen.html` in the run folder: a plain local page (not part of the site) with every
 clip still waiting for the owner's ear, kept across runs (`manifest.json`'s `to_hear`). For each clip
 it plays the lab's live clip, then at most four takes (`LISTEN_TAKES`): the best take of each of the best
@@ -191,6 +208,16 @@ A run can make hundreds of takes of a sound; the first pages showed them all, fo
 said no person would go through 500. The owner picks a take, keeps the live clip, or says none sound
 right, and copies the box at the bottom back. Takes turned down are recorded (`rejected`) and never
 shown again, so the next page offers four others.
+
+Every checkpoint stores pending, rejected and shown choices with the audio it describes. New audio
+stays in a temporary staging folder until that checkpoint. A failed replacement rolls back; opening
+a run after interruption recovers its last complete checkpoint. Unfinished synthesis after that
+checkpoint must be rerun. Applying picks preflights the whole batch, then encodes in staging before
+replacing any choices. A failed later pick leaves earlier choices and the manifest intact. Each
+selection token carries the exact WAV hash from its page, so an older box cannot select overwritten
+audio even after the page is rebuilt. Keep-live and none-right responses carry a fingerprint of the shown takes and
+live clip; changed comparisons cannot clear or reject unheard takes. Old boxes without hashes require
+a new listen and selection.
 
 `--pick "<the box>"` puts each picked take in the run folder as the exact file the owner heard (WAV and
 MP3) and prints the lines to add to `PICKED` in `phonemes.py`, so later runs make the same take: a take
@@ -268,7 +295,8 @@ release is a burst of noise, and a last ch is treated like s. The cuts are liste
 
 ### The review
 
-Every clip is reviewed automatically, so a person only listens to the few it can't clear:
+Every clip receives automatic checks. These compare approximate recognizer output and acoustic
+measurements; passing does not establish every phoneme. A person listens to unresolved cases:
 
 - **Words.** Whisper (`openai/whisper-small.en`, MIT, about 1 GB) writes down the words it hears,
   and they must match the line. Digits, signs, punctuation and words that sound the same ("to"/"two",
@@ -285,7 +313,10 @@ Every clip is reviewed automatically, so a person only listens to the few it can
   hid, head and had, made the same way. Inside a sentence vowels drift toward the middle, so there each
   number word is compared with the same word in the other lines instead: "seven" is in 67 of them, and
   a wrong vowel stands out from the rest. Its height (F1) must differ, since an odd F2 with a normal F1
-  is the formant tracker slipping.
+  is the formant tracker slipping. Missing alignment, failed measurements, incomplete vowel references
+  and too few comparable sentence measurements remain unresolved. Ordinary vocabulary with stressed
+  short i, e or a has no number-word formant reference, so it is marked for listening even when the
+  recognizer agrees.
 - **Glitches.** A pause anywhere but right after a word followed by punctuation (the sound recognizer
   gives the word positions), or any pause over 500 ms (the lines pause up to 330 ms); the sound cutting
   out (digital silence it drops into within a few samples); a loud click; a pitch jump (creaky voice at
@@ -297,7 +328,8 @@ Every clip is reviewed automatically, so a person only listens to the few it can
   may be creaky (vocal fry) for at most 40% of the word; the counts run 0 to 34%, and "five" is the
   creakiest however it's made, least at 5% faster, which is how it ships.
 
-A clip that fails is made again, up to seven takes for a one-word line and six for a longer one (a new
+Uncertain vowel distinctions are recorded separately as listening review and do not trigger
+repeated synthesis. A likely audio defect is made again, up to seven takes for a one-word line and six for a longer one (a new
 seed, with or without the carrier, a 3% or 5.5% change in speed; a new seed alone barely changes
 Kokoro's output). The best take is kept. A clip that still fails
 is marked `check` in `manifest.json`, shown first on `listen.html`, and listed when the run ends. The
@@ -311,7 +343,7 @@ from earlier runs, and deliberately wrong vowels) and on the good clips:
 
 | Test | Result |
 | --- | --- |
-| The 328 clips of the shipped run | 0 left for a person |
+| The 328 clips of the original shipped run, under its original checks | 0 flagged then |
 | 30 good clips, nothing added (false alarms) | 30 passed |
 | Real Kokoro defects from earlier runs: "uh-six-uh", "a seven", "one-d", "uh-five", "nines", "ess-yoo" for two, a "five" that lost its v, "One in four" | 8 of 8 caught |
 | Deliberately wrong vowels in number words: "sex", "tin" (alone and in sentences), "sivven" | 7 of 7 caught ("sivven" only just) |
@@ -329,6 +361,14 @@ would rate naturalness (torchaudio's SQUIM) was tried and couldn't tell the bad 
 ones, so it isn't used.
 
 ### Runs and output
+
+For Monster Math, Story Puzzles and Sound Boxes, `--review` checks run-folder WAVs. It prints the
+source and whether manifest hashes link the WAV to a byte-identical shipped MP3. A mismatch is
+visible in the output and listen page; it cannot establish what children hear. Use `--review --live`
+to check the actual shipped MP3 against the current spoken line. After a review, the listen page
+plays the source just reviewed; after synthesis, it plays run MP3s. Live review stores its target
+text separately, preserving the run's synthesis text and audio hashes for shipping provenance.
+Letter Chains' `--review` always checks shipped clips.
 
 `--only` compares the new clips with the other lines of the last full run, and keeps its speed. A full run takes about 10 minutes, and the same settings make the same
 clips: rerun at 96 kbps on 2026-11-04, all 328 came out as the same takes.
@@ -351,14 +391,15 @@ are forced to exact phonemes in every line (`FORCE`):
 
 "and" is stressed, as in Monster Math, so "Sid digs and digs" is never heard as "digs in digs".
 
-The shipped run made 73 clips with none left to check. Later the ten bare titles were replaced by
+The original shipped run made 73 clips with none flagged under the checks used then. Later the ten bare titles were replaced by
 "Let's read …" lines, made with `--only` in that run's folder: a title said on its own sounded abrupt,
 and "This story is called …" sounded like an announcement rather than the start of a story. Check
 that "read" comes out as "reed" (`ɹˈid` in the manifest). Two lines were rewritten rather than
 shipped flagged: the title "Sid Digs" (both recognizers heard "said", on every take) became "Sid Can Dig", and
 "Then Gus naps on a rug" (heard as "Gus snaps") became "Then the pup naps on a rug". As in Letter
-Chains, the recognizers often hear this voice's short i as short e ("mitt" as "met") even on clips
-that pass, so the short-i stories (*The Big Pig*, *Sid Can Dig*) are the ones to listen to first.
+Chains, the recognizers often hear this voice's short i as short e ("mitt" as "met"). The current
+policy leaves ordinary short i, e and a unresolved for listening. A recognizer difference alone is
+not evidence to remake a clip; listen before changing it.
 
 ## Sound Boxes
 

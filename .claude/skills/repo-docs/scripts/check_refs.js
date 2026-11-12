@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks what every doc points at: paths, file lists (each entry exists, and none is missing),
-// scripts and their --flags, and code names (constants, namespaced names, CSS classes). AGENTS.md
+// script paths and quoted flag tokens, and code-name tokens (constants, namespaced names, CSS classes). AGENTS.md
 // must also name every lab's namespace and test folder.
 //
 //   node .claude/skills/repo-docs/scripts/check_refs.js [file or folder ...]

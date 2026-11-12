@@ -1,5 +1,6 @@
 """Tests for engine.py (MP3 export, run folders, model lookup) and save_masters.py. Run from this folder: python -m unittest"""
 import os
+import json
 import tempfile
 import unittest
 
@@ -54,7 +55,7 @@ class Places(unittest.TestCase):
 
 
 class Masters(unittest.TestCase):
-    def test_keeps_only_clips_whose_mp3_the_lab_ships(self):
+    def test_incomplete_inventory_reports_missing_and_overwritten_masters(self):
         lab = os.path.join(save_masters.REPO, 'labs', 'story-puzzles', 'assets', 'audio', 'phrases')
         shipped = sorted(f for f in os.listdir(lab) if f.endswith('.mp3'))[:2]
         with tempfile.TemporaryDirectory() as vdir:
@@ -64,10 +65,17 @@ class Masters(unittest.TestCase):
                 with open(os.path.join(lab, f), 'rb') as src, open(os.path.join(vdir, 'phrases', f), 'wb') as dst:
                     dst.write(src.read())
                 open(os.path.join(vdir, 'wav', f[:-4] + '.wav'), 'wb').close()
+            with open(os.path.join(vdir, 'manifest.json'), 'w') as f:
+                json.dump({'clips': [{'id': name[:-4], 'sha256_wav': engine.sha(os.path.join(vdir, 'wav', name[:-4] + '.wav')),
+                                     'sha256_mp3': engine.sha(os.path.join(vdir, 'phrases', name))}
+                                     for name in shipped]}, f)
             with open(os.path.join(vdir, 'phrases', shipped[1]), 'ab') as changed:
                 changed.write(b'x')  # no longer the shipped MP3
-            got = save_masters.shipped_masters('story-puzzles', vdir)
-        self.assertEqual([arc for arc, _ in got], ['phrases/%s.wav' % shipped[0][:-4]])
+            with self.assertRaises(save_masters.IncompleteMasters) as raised:
+                save_masters.shipped_masters('story-puzzles', vdir)
+        self.assertIn('phrases/%s: run MP3 differs' % shipped[1][:-4], str(raised.exception))
+        self.assertIn('run MP3 missing', str(raised.exception))
+        self.assertNotIn('phrases/%s:' % shipped[0][:-4], str(raised.exception))
 
     def test_zip_names_never_overwrite(self):
         with tempfile.TemporaryDirectory() as d:

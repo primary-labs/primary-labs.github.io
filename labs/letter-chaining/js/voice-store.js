@@ -1,271 +1,257 @@
-/* Primary Labs · Letter Chains — teacher voice storage
- *
- * Safety model:
- *  - Recordings live only in this browser's IndexedDB on this device.
- *  - Nothing is uploaded: no code sends recordings anywhere, the site has no server to take
- *    them, and its Content-Security-Policy sets connect-src 'none', which blocks network requests.
- *  - Every recording expires (this tab session, 1 day, or 7 days) and is purged on load,
- *    every minute while open, and whenever the tab becomes visible again.
- *  - We never ask the browser for persistent storage, so it may also clear recordings early.
- *  - If IndexedDB is unavailable (e.g. some private windows), recordings are kept in memory
- *    only and vanish when the page closes.
- *  - Audio is stored as raw bytes (an ArrayBuffer), not a Blob. Safari on iPhone and iPad
- *    can't reliably read Blobs back out of IndexedDB after a reload, and won't store them
- *    at all in Private Browsing.
- */
 (function () {
   'use strict';
   var PL = (window.PL = window.PL || {});
-
   var DB_NAME = 'primary-labs-letter-chains';
-  var DB_VERSION = 1;
   var STORE = 'recordings';
   var RETENTION_KEY = 'pl-voice-retention';
-  var SESSION_KEY = 'pl-voice-session';
-  var MAX_BYTES = 3 * 1024 * 1024; // hard cap per recording
-
   var DAY = 24 * 60 * 60 * 1000;
   var RETENTION = {
-    session: { label: 'Until this tab closes', ms: null },
+    session: { label: 'This page only', ms: null },
     day: { label: '1 day', ms: DAY },
     week: { label: '7 days', ms: 7 * DAY }
   };
-  var DEFAULT_RETENTION = 'week';
-
-  var memoryFallback = null; // Map when IndexedDB can't be used
-  var dbPromise = null;
-  var index = new Map(); // id -> { id, createdAt, sessionId, type, size, duration }
+  var dbPromise;
+  var fallback = null;
+  var pageClips = new Map();
+  var index = new Map();
   var listeners = [];
 
-  function safeGet(storage, key) {
-    try { return window[storage].getItem(key); } catch (e) { return null; }
-  }
-  function safeSet(storage, key, value) {
-    try { window[storage].setItem(key, value); } catch (e) { /* storage blocked */ }
-  }
-
-  function randomId() {
-    try {
-      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-      var a = new Uint32Array(4);
-      crypto.getRandomValues(a);
-      return Array.prototype.join.call(a, '-');
-    } catch (e) {
-      return String(Date.now()) + '-' + Math.random().toString(36).slice(2);
-    }
-  }
-
-  var sessionId = safeGet('sessionStorage', SESSION_KEY);
-  if (!sessionId) {
-    sessionId = randomId();
-    safeSet('sessionStorage', SESSION_KEY, sessionId);
-  }
-
   function getRetention() {
-    var r = safeGet('localStorage', RETENTION_KEY);
-    return RETENTION[r] ? r : DEFAULT_RETENTION;
+    var key;
+    try { key = localStorage.getItem(RETENTION_KEY); } catch (e) { /* storage blocked */ }
+    return RETENTION[key] ? key : 'week';
   }
 
-  function readBuffer(blob) {
-    if (blob.arrayBuffer) return blob.arrayBuffer();
-    return new Promise(function (resolve, reject) {
-      var fr = new FileReader();
-      fr.onload = function () { resolve(fr.result); };
-      fr.onerror = function () { reject(fr.error); };
-      fr.readAsArrayBuffer(blob);
-    });
-  }
-
-  function req(r) {
-    return new Promise(function (resolve, reject) {
-      r.onsuccess = function () { resolve(r.result); };
-      r.onerror = function () { reject(r.error); };
-    });
+  function notify() { listeners.forEach(function (fn) { fn(); }); }
+  function failed(err) {
+    Voice.error = 'Some recordings could not be deleted. Please try again.';
+    notify();
+    throw err;
   }
 
   function openDB() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise(function (resolve, reject) {
-      if (!('indexedDB' in window) || !window.indexedDB) return reject(new Error('This web browser can’t save recordings.'));
-      var r;
-      try { r = indexedDB.open(DB_NAME, DB_VERSION); } catch (e) { return reject(e); }
-      r.onupgradeneeded = function () {
-        var db = r.result;
+      if (!window.indexedDB) return reject(new Error('Recordings cannot be saved in this browser.'));
+      var request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = function () {
+        var db = request.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
       };
-      r.onsuccess = function () { resolve(r.result); };
-      r.onerror = function () { reject(r.error); };
-      r.onblocked = function () { reject(new Error('Recordings can’t be saved right now. Close other tabs with this page open, then try again.')); };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error); };
+      request.onblocked = function () { reject(new Error('Close other Letter Chains tabs and try again.')); };
     });
     return dbPromise;
   }
 
-  function withStore(mode, fn) {
-    if (memoryFallback) return Promise.resolve(fn(null));
+  // Wait for commit: a successful request can still belong to an aborted transaction.
+  function transact(mode, operation, attempt) {
     return openDB().then(function (db) {
-      var tx = db.transaction(STORE, mode);
-      return fn(tx.objectStore(STORE));
+      if (attempt && attempt.canceled) return null;
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, mode);
+        var request = operation(tx.objectStore(STORE));
+        if (attempt) attempt.cancelSave = function () {
+          try { tx.abort(); } catch (err) {
+            // Commit can finish before its completion event reaches this page.
+            if (err.name !== 'InvalidStateError') throw err;
+          }
+        };
+        tx.oncomplete = function () {
+          if (attempt) attempt.cancelSave = null;
+          resolve(request.result);
+        };
+        tx.onabort = tx.onerror = function () {
+          if (attempt) attempt.cancelSave = null;
+          reject(tx.error || new Error('Recording storage did not finish.'));
+        };
+      });
+    });
+  }
+  function all() {
+    return fallback ? Promise.resolve(Array.from(fallback.values()))
+      : transact('readonly', function (s) { return s.getAll(); });
+  }
+  function get(id) {
+    if (pageClips.has(id)) return Promise.resolve(pageClips.get(id));
+    return fallback ? Promise.resolve(fallback.get(id)) : transact('readonly', function (s) { return s.get(id); });
+  }
+  function removeDisk(id, attempt) {
+    if (fallback) { fallback.delete(id); return Promise.resolve(); }
+    return transact('readwrite', function (s) { return s.delete(id); }, attempt);
+  }
+  function clearDisk() {
+    if (fallback) { fallback.clear(); return Promise.resolve(); }
+    return transact('readwrite', function (s) { return s.clear(); });
+  }
+  function put(rec, attempt) {
+    if (attempt && attempt.canceled) return Promise.resolve(false);
+    if (fallback) { fallback.set(rec.id, rec); return Promise.resolve(true); }
+    return transact('readwrite', function (s) { return s.put(rec); }, attempt).then(function (key) {
+      return key === rec.id;
+    });
+  }
+  function meta(rec, key) {
+    return { id: rec.id, createdAt: rec.createdAt, type: rec.type, size: rec.size,
+      duration: rec.duration, retention: rec.retention || key, legacy: !!rec.legacy,
+      expiresAt: rec.expiresAt || rec.createdAt + RETENTION[rec.retention || key].ms };
+  }
+  function expired(m) {
+    return m.retention !== 'session' && Date.now() >= m.expiresAt;
+  }
+  function deleteExpired(id) {
+    if (fallback) {
+      var rec = fallback.get(id);
+      if (!rec || expired(meta(rec, 'week'))) { fallback.delete(id); index.delete(id); }
+      else index.set(id, meta(rec, 'week'));
+      return Promise.resolve();
+    }
+    var latest;
+    return transact('readwrite', function (store) {
+      var request = store.get(id);
+      request.onsuccess = function () {
+        latest = request.result;
+        if (latest && expired(meta(latest, 'week'))) {
+          store.delete(id);
+          latest = null;
+        }
+      };
+      return request;
+    }).then(function () {
+      if (latest) index.set(id, meta(latest, 'week'));
+      else index.delete(id);
     });
   }
 
-  function dbPut(rec) {
-    if (memoryFallback) { memoryFallback.set(rec.id, rec); return Promise.resolve(); }
-    return withStore('readwrite', function (s) { return req(s.put(rec)); });
-  }
-  function dbGet(id) {
-    if (memoryFallback) return Promise.resolve(memoryFallback.get(id) || null);
-    return withStore('readonly', function (s) { return req(s.get(id)); });
-  }
-  function dbAll() {
-    if (memoryFallback) return Promise.resolve(Array.from(memoryFallback.values()));
-    return withStore('readonly', function (s) { return req(s.getAll()); });
-  }
-  function dbDelete(id) {
-    if (memoryFallback) { memoryFallback.delete(id); return Promise.resolve(); }
-    return withStore('readwrite', function (s) { return req(s.delete(id)); });
-  }
-  function dbClear() {
-    if (memoryFallback) { memoryFallback.clear(); return Promise.resolve(); }
-    return withStore('readwrite', function (s) { return req(s.clear()); });
-  }
-
-  function meta(rec) {
-    return {
-      id: rec.id,
-      createdAt: rec.createdAt,
-      sessionId: rec.sessionId,
-      type: rec.type,
-      size: rec.size,
-      duration: rec.duration
-    };
-  }
-
-  function isExpired(m, now) {
-    var r = getRetention();
-    if (r === 'session') return m.sessionId !== sessionId;
-    return now - m.createdAt > RETENTION[r].ms;
-  }
-
-  function notify() {
-    listeners.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
+  function migrateLegacy() {
+    if (fallback) return Promise.resolve();
+    return transact('readwrite', function (store) {
+      var request = store.getAll();
+      request.onsuccess = function () {
+        request.result.forEach(function (rec) {
+          if (rec.retention) return;
+          // Legacy session clips were on disk. Give the teacher time to review or delete them.
+          rec.retention = 'week';
+          rec.expiresAt = Date.now() + 7 * DAY;
+          rec.legacy = true;
+          store.put(rec);
+        });
+      };
+      return request;
+    });
   }
 
   function purgeExpired() {
-    var now = Date.now();
-    var expired = [];
-    index.forEach(function (m) { if (isExpired(m, now)) expired.push(m.id); });
-    if (!expired.length) return Promise.resolve(0);
-    return Promise.all(expired.map(function (id) { index.delete(id); return dbDelete(id).catch(function () {}); }))
-      .then(function () { notify(); return expired.length; });
+    var ids = [];
+    index.forEach(function (m) { if (expired(m)) ids.push(m.id); });
+    if (!ids.length) return Promise.resolve(0);
+    var error = null;
+    return Promise.all(ids.map(function (id) {
+      return deleteExpired(id).catch(function (err) { error = err; });
+    })).then(function () {
+      if (error) return failed(error);
+      Voice.error = '';
+      notify();
+      return ids.length;
+    });
+  }
+  function periodicPurge() { purgeExpired().catch(function () { /* error is shown in Teacher Corner */ }); }
+  function readBuffer(blob) {
+    if (blob.arrayBuffer) return blob.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(reader.error); };
+      reader.readAsArrayBuffer(blob);
+    });
   }
 
   var Voice = {
     RETENTION: RETENTION,
     persistent: true,
-
+    error: '',
     init: function () {
-      return openDB()
-        .catch(function () {
-          memoryFallback = new Map();
-          Voice.persistent = false;
-        })
-        .then(dbAll)
-        .then(function (all) {
-          index.clear();
-          (all || []).forEach(function (rec) { index.set(rec.id, meta(rec)); });
-          return purgeExpired();
-        })
-        .then(function () {
-          setInterval(purgeExpired, 60 * 1000);
+      return openDB().catch(function () { fallback = new Map(); Voice.persistent = false; })
+        .then(migrateLegacy).then(all).then(function (records) {
+          records.forEach(function (rec) { index.set(rec.id, meta(rec, 'week')); });
+          return purgeExpired().catch(function () { /* keep failed deletions indexed for retry */ });
+        }).then(function () {
+          setInterval(periodicPurge, 60000);
           document.addEventListener('visibilitychange', function () {
-            if (document.visibilityState === 'visible') purgeExpired();
+            if (document.visibilityState === 'visible') periodicPurge();
           });
-        })
-        .catch(function (err) { console.warn('Voice store init failed', err); });
+        });
     },
-
     onChange: function (fn) { listeners.push(fn); },
-
-    has: function (id) { return index.has(id); },
+    has: function (id) { return index.has(id) && !expired(index.get(id)); },
     info: function (id) { return index.get(id) || null; },
     count: function () { return index.size; },
     totalBytes: function () {
-      var n = 0;
-      index.forEach(function (m) { n += m.size || 0; });
-      return n;
+      var total = 0;
+      index.forEach(function (m) { total += m.size || 0; });
+      return total;
     },
-
     getRetention: getRetention,
     setRetention: function (key) {
-      if (!RETENTION[key]) return Promise.resolve(0);
-      safeSet('localStorage', RETENTION_KEY, key);
-      // A shorter setting applies right away: anything now past its time is deleted.
-      return purgeExpired().then(function (n) { notify(); return n; });
+      if (!RETENTION[key]) return Promise.resolve();
+      try { localStorage.setItem(RETENTION_KEY, key); } catch (e) { /* storage blocked */ }
+      notify();
+      return Promise.resolve();
     },
-
-    /* How many recordings a retention setting would delete right away. */
-    countWouldExpire: function (key) {
-      if (!RETENTION[key]) return 0;
-      var now = Date.now(), n = 0;
-      index.forEach(function (m) {
-        var gone = key === 'session' ? m.sessionId !== sessionId : now - m.createdAt > RETENTION[key].ms;
-        if (gone) n++;
-      });
-      return n;
-    },
-
-    /* When a recording will be deleted, or null for session-only retention. */
     expiresAt: function (id) {
       var m = index.get(id);
-      if (!m) return null;
-      var r = getRetention();
-      if (r === 'session') return null;
-      return m.createdAt + RETENTION[r].ms;
+      return !m || m.retention === 'session' ? null : m.expiresAt;
     },
-
-    save: function (id, blob, duration) {
+    save: function (id, blob, duration, attempt) {
       if (!blob || !/^audio\//.test(blob.type || '')) return Promise.reject(new Error('Not an audio recording.'));
-      if (blob.size > MAX_BYTES) return Promise.reject(new Error('Recording is too large. Keep it under a few seconds.'));
+      if (blob.size > 3 * 1024 * 1024) return Promise.reject(new Error('Recording is too large. Keep it under a few seconds.'));
+      var previous = index.get(id);
+      var key = previous ? previous.retention : getRetention();
       return readBuffer(blob).then(function (data) {
-        var rec = {
-          id: id,
-          data: data,
-          type: blob.type,
-          size: blob.size,
-          duration: duration || 0,
-          createdAt: Date.now(),
-          sessionId: sessionId
-        };
-        return dbPut(rec).then(function () {
-          index.set(id, meta(rec));
+        if (attempt && attempt.canceled) return false;
+        // Safari cannot reliably read Blobs back from IndexedDB; store their bytes instead.
+        var rec = { id: id, data: data, type: blob.type, size: blob.size,
+          duration: duration || 0, createdAt: Date.now(), retention: key };
+        var saved;
+        if (key === 'session') {
+          pageClips.set(id, rec);
+          saved = Promise.resolve(true);
+        } else saved = put(rec, attempt);
+        return saved.then(function (ok) {
+          if (!ok) return false;
+          if (key !== 'session') pageClips.delete(id);
+          index.set(id, meta(rec, key));
           notify();
+          return true;
         });
       });
     },
-
     getBlob: function (id) {
-      if (!index.has(id)) return Promise.resolve(null);
-      var m = index.get(id);
-      if (isExpired(m, Date.now())) return purgeExpired().then(function () { return null; });
-      return dbGet(id).then(function (rec) {
+      if (!Voice.has(id)) { periodicPurge(); return Promise.resolve(null); }
+      return get(id).then(function (rec) {
         if (!rec) return null;
-        if (rec.data) return new Blob([rec.data], { type: rec.type });
-        return rec.blob || null; // saved by an older version of this page
+        return rec.data ? new Blob([rec.data], { type: rec.type }) : rec.blob || null;
       }).catch(function () { return null; });
     },
-
     remove: function (id) {
-      index.delete(id);
-      return dbDelete(id).then(notify);
+      var done = pageClips.has(id) ? Promise.resolve() : removeDisk(id);
+      return done.then(function () {
+        pageClips.delete(id);
+        index.delete(id);
+        Voice.error = '';
+        notify();
+      }).catch(failed);
     },
-
     removeAll: function () {
-      index.clear();
-      return dbClear().then(notify);
+      return clearDisk().then(function () {
+        pageClips.clear();
+        index.clear();
+        Voice.error = '';
+        notify();
+      }).catch(failed);
     },
-
     purgeExpired: purgeExpired
   };
-
   PL.Voice = Voice;
 })();

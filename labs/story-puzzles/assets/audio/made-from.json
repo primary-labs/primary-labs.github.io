@@ -1,75 +1,367 @@
 {
- "big-pig-1": "Tim has a pig.",
- "big-pig-2": "It is a big pig.",
- "big-pig-3": "The pig has a wig.",
- "big-pig-4": "The pig has a bib.",
- "big-pig-5": "The pig sits in a bin.",
- "big-pig-6": "Then the pig digs a pit.",
- "big-pig-start": "Let's read The Big Pig.",
- "bob-box-1": "Bob has a big box.",
- "bob-box-2": "A sock is in the box.",
- "bob-box-3": "A mop is in the box.",
- "bob-box-4": "A pot is in the box.",
- "bob-box-5": "A frog is in the box!",
- "bob-box-6": "Hop, frog, hop!",
- "bob-box-start": "Let's read Bob's Box.",
- "camp-1": "Max and Dad pack the van.",
- "camp-2": "They get to camp.",
- "camp-3": "Dad sets up a tent.",
- "camp-4": "Max and Dad have hot dogs.",
- "camp-5": "Max can see a bat!",
- "camp-6": "Then Max and Dad nap in the tent.",
- "camp-start": "Let's read Camp.",
- "done": "You did it! Now use the pictures to tell the story.",
- "dot-dog-1": "Dot is a dog.",
- "dot-dog-2": "Dot can hop.",
- "dot-dog-3": "Dot hops on a log.",
- "dot-dog-4": "Dot hops on a box.",
- "dot-dog-5": "Dot hops on a rock.",
- "dot-dog-6": "Then Dot naps on a cot.",
- "dot-dog-start": "Let's read Dot the Dog.",
- "fat-cat-1": "Pam has a cat.",
- "fat-cat-2": "The cat is fat.",
- "fat-cat-3": "The cat naps on a mat.",
- "fat-cat-4": "The cat naps in a bag.",
- "fat-cat-5": "The cat naps in a pan.",
- "fat-cat-6": "Then the cat naps on Dad!",
- "fat-cat-start": "Let's read The Fat Cat.",
- "gus-pup-1": "Gus is a pup.",
- "gus-pup-2": "Gus runs in the sun.",
- "gus-pup-3": "Gus digs in the mud.",
- "gus-pup-4": "Mom puts Gus in the tub.",
- "gus-pup-5": "Then the pup naps on a rug.",
- "gus-pup-6": "Gus is snug.",
- "gus-pup-start": "Let's read Gus the Pup.",
- "intro": "Read the story. Then tap the pictures that are in it.",
- "not-in": "That one is not in the story. Read it again.",
- "pond-1": "Kim and Dad go to the pond.",
- "pond-2": "A duck is in the pond.",
- "pond-3": "A frog sits on a log.",
- "pond-4": "Kim gets a fish in the net.",
- "pond-5": "Then the sun sets.",
- "pond-6": "It was fun!",
- "pond-start": "Let's read At the Pond.",
- "red-hen-1": "Meg has a red hen.",
- "red-hen-2": "The hen sits in a pen.",
- "red-hen-3": "The hen sits on an egg.",
- "red-hen-4": "The hen sits on a bed.",
- "red-hen-5": "Then the hen sits on a jet!",
- "red-hen-6": "Get off, hen!",
- "red-hen-start": "Let's read The Red Hen.",
- "sid-digs-1": "Sid can dig.",
- "sid-digs-2": "Sid digs and digs.",
- "sid-digs-3": "Sid digs up a lid.",
- "sid-digs-4": "Sid digs up a pin.",
- "sid-digs-5": "Sid digs up a mitt.",
- "sid-digs-6": "Then Sid digs up a gift!",
- "sid-digs-start": "Let's read Sid Can Dig.",
- "the-bug-1": "A bug is on a rug.",
- "the-bug-2": "The bug can run.",
- "the-bug-3": "The bug runs to a cup.",
- "the-bug-4": "The bug runs to a bun.",
- "the-bug-5": "The bug runs and runs.",
- "the-bug-6": "Then the bug sits on a duck!",
- "the-bug-start": "Let's read The Bug."
+ "big-pig-1": {
+  "text": "Tim has a pig.",
+  "sha256": "dd42371734b830e9deefc38e64ff4c228284fcad1f84207fe247fc3667f789de",
+  "source": "legacy-text"
+ },
+ "big-pig-2": {
+  "text": "It is a big pig.",
+  "sha256": "2120a3e58f0c1d583aee3adaf21e6a0dbce53c143c2db566c5ec9ec373d47199",
+  "source": "legacy-text"
+ },
+ "big-pig-3": {
+  "text": "The pig has a wig.",
+  "sha256": "e3627eb31b19409d9d085116f4cda804694439803a322b5ff792a417d30defee",
+  "source": "legacy-text"
+ },
+ "big-pig-4": {
+  "text": "The pig has a bib.",
+  "sha256": "6f7396c84318a66fec06f2127ee0e5ce5dcc600c3fe31f42b59e35409db2e678",
+  "source": "legacy-text"
+ },
+ "big-pig-5": {
+  "text": "The pig sits in a bin.",
+  "sha256": "7412b2fef44bae23af38e2b90c1a59850e3cf6f304db75e7dc7a72baa1372f43",
+  "source": "legacy-text"
+ },
+ "big-pig-6": {
+  "text": "Then the pig digs a pit.",
+  "sha256": "1bbf72cd0b72035edaa30da8cbc49ed29d9e3731a80edebfc680f1269cfa1934",
+  "source": "legacy-text"
+ },
+ "big-pig-start": {
+  "text": "Let's read The Big Pig.",
+  "sha256": "9238c6754181391c0990bba23f9b0e608c1c17c64a085f9a6066916074817a9a",
+  "source": "legacy-text"
+ },
+ "bob-box-1": {
+  "text": "Bob has a big box.",
+  "sha256": "928950d4097138b2f45d9fde1e5af3c26efe4d921e7f9ccf6f37f3943e18bd72",
+  "source": "legacy-text"
+ },
+ "bob-box-2": {
+  "text": "A sock is in the box.",
+  "sha256": "70fb215ed7c9ba6741a00ed89556040540c5d5e78dddd9618cd2f9dddf588fb3",
+  "source": "legacy-text"
+ },
+ "bob-box-3": {
+  "text": "A mop is in the box.",
+  "sha256": "3914f8de3e0b2f9265e7514e4ecbfa4f0c4d69d15384bd08ff5b499aa6eff689",
+  "source": "legacy-text"
+ },
+ "bob-box-4": {
+  "text": "A pot is in the box.",
+  "sha256": "1019872a3d77bb3fae49ac3cc9515118ca28bd2164b432c3b4f8b216529373f7",
+  "source": "legacy-text"
+ },
+ "bob-box-5": {
+  "text": "A frog is in the box!",
+  "sha256": "b0433b1b6ec09863680ef6d46c1222b4c0da511980f771c53124f6485b89da88",
+  "source": "legacy-text"
+ },
+ "bob-box-6": {
+  "text": "Hop, frog, hop!",
+  "sha256": "089a7dfb41ec53c768602b50518f29f4c22368c6c948f42a180488ae873e53ec",
+  "source": "legacy-text"
+ },
+ "bob-box-start": {
+  "text": "Let's read Bob's Box.",
+  "sha256": "2b33055d79a0be7e05384675732989900ea3ba20b72ab6a4c58d6934fa1c39a7",
+  "source": "legacy-text"
+ },
+ "camp-1": {
+  "text": "Max and Dad pack the van.",
+  "sha256": "7a93c7e4d4d6d1c860ea54c54cfd8e32f87ac71e416a5e514072ad9a0c4f77cc",
+  "source": "legacy-text"
+ },
+ "camp-2": {
+  "text": "They get to camp.",
+  "sha256": "45c1f819cca91650b4cc26f5af0d1414363a83742089e5e615ec048f56a5dda7",
+  "source": "legacy-text"
+ },
+ "camp-3": {
+  "text": "Dad sets up a tent.",
+  "sha256": "6a84b11c50ccd16cfec14e5840cf498befae50583b9a82b520a6b82f45f2819c",
+  "source": "legacy-text"
+ },
+ "camp-4": {
+  "text": "Max and Dad have hot dogs.",
+  "sha256": "fe00ab585eb7dd29e85f9032e242e67c9a0a3eda87f2fc88a53f0ed399bdbaab",
+  "source": "legacy-text"
+ },
+ "camp-5": {
+  "text": "Max can see a bat!",
+  "sha256": "2e43e8a0fad9ecaef8e6cfaf0818cd5aad91dbae2f6ddf4f11d191a2870161b9",
+  "source": "legacy-text"
+ },
+ "camp-6": {
+  "text": "Then Max and Dad nap in the tent.",
+  "sha256": "e3b44ccdfa742340b9ec06ee896d5444e926ca5fc12b5f383333f2ff08c18e36",
+  "source": "legacy-text"
+ },
+ "camp-start": {
+  "text": "Let's read Camp.",
+  "sha256": "223e40feaa71932576cac77aa5d7c99b36e372adb0d5ba8adea8b8a063e043a1",
+  "source": "legacy-text"
+ },
+ "done": {
+  "text": "You did it! Now use the pictures to tell the story.",
+  "sha256": "ef175064331df01cf505cb60b37a27a33d15f50e8d0ab763518a90dd0dccf1a2",
+  "source": "legacy-text"
+ },
+ "dot-dog-1": {
+  "text": "Dot is a dog.",
+  "sha256": "55a1688d6aedc2a051168beb5255dd08bb07e18fc42ccd8135d0ec460a225dc2",
+  "source": "legacy-text"
+ },
+ "dot-dog-2": {
+  "text": "Dot can hop.",
+  "sha256": "c89a16c12abfb26f2b51604dc9a42af03db4b620fed1669f01ba1b816a0df9c0",
+  "source": "legacy-text"
+ },
+ "dot-dog-3": {
+  "text": "Dot hops on a log.",
+  "sha256": "054d19248699213f154822a5fd7f4f2fca57316a6ffa9ddb0c70029cce0b038f",
+  "source": "legacy-text"
+ },
+ "dot-dog-4": {
+  "text": "Dot hops on a box.",
+  "sha256": "3a01591df76f7e1bcc5e7a8cec32bf29f46bd941c4cbaa91787253137d0ae814",
+  "source": "legacy-text"
+ },
+ "dot-dog-5": {
+  "text": "Dot hops on a rock.",
+  "sha256": "b1bbff61e3906b439fefe13c964c13292169157c29ffd0ed7653df35db167ad3",
+  "source": "legacy-text"
+ },
+ "dot-dog-6": {
+  "text": "Then Dot naps on a cot.",
+  "sha256": "b6d4f3f596ac8fa2cc978a4901a7a382bc647892734c9c9963598b5472db00ea",
+  "source": "legacy-text"
+ },
+ "dot-dog-start": {
+  "text": "Let's read Dot the Dog.",
+  "sha256": "d6e83ba6d95e7e20f970139c6262eaa8739ea31afb917986b780cf729e210af4",
+  "source": "legacy-text"
+ },
+ "fat-cat-1": {
+  "text": "Pam has a cat.",
+  "sha256": "7291730b8e094bb8a35af660bbd5782291ab7b9da71e85d6e597922309a9f6bd",
+  "source": "legacy-text"
+ },
+ "fat-cat-2": {
+  "text": "The cat is fat.",
+  "sha256": "91ab612fcaaa140dc79b9c404d188599dca0452e0674ef4a0cbf3803c75eb196",
+  "source": "legacy-text"
+ },
+ "fat-cat-3": {
+  "text": "The cat naps on a mat.",
+  "sha256": "6d9ff02fc95a610f55fd47248712a6ec31ea78034a832724a4f05b41f70b67a9",
+  "source": "legacy-text"
+ },
+ "fat-cat-4": {
+  "text": "The cat naps in a bag.",
+  "sha256": "7f89391601faae17e2bc93159a8c67d70885ee73830b17b657a83f85d7937d66",
+  "source": "legacy-text"
+ },
+ "fat-cat-5": {
+  "text": "The cat naps in a pan.",
+  "sha256": "6384c43dfb36ce4ce2982005ecb2ccbdd8442ce8b2ef559ed851f4bc76d74957",
+  "source": "legacy-text"
+ },
+ "fat-cat-6": {
+  "text": "Then the cat naps on Dad!",
+  "sha256": "bf568b045aa52915dd4200a041c8f50902c26f8bb113a95e8fdcb9a6e44bc0be",
+  "source": "legacy-text"
+ },
+ "fat-cat-start": {
+  "text": "Let's read The Fat Cat.",
+  "sha256": "22611252ab8dad74ae2e63f6d25a6ad190801d187599ddc150f1a7fd4d0e9e54",
+  "source": "legacy-text"
+ },
+ "gus-pup-1": {
+  "text": "Gus is a pup.",
+  "sha256": "a1f69a9f98441f50adb9f4c99a42b71dbd7c066f0cfb2311692fc9ae37e5bd67",
+  "source": "legacy-text"
+ },
+ "gus-pup-2": {
+  "text": "Gus runs in the sun.",
+  "sha256": "2ec94eff6f17c4fb00234de5d467fae8f3e5fa1886eef48772c0128dd5b8f6eb",
+  "source": "legacy-text"
+ },
+ "gus-pup-3": {
+  "text": "Gus digs in the mud.",
+  "sha256": "d6872d60c821bf8ec77e14d093302a83780d249fa6b9a343fe32583d11862b91",
+  "source": "legacy-text"
+ },
+ "gus-pup-4": {
+  "text": "Mom puts Gus in the tub.",
+  "sha256": "ddc785dff23b15b4fed2ac8008c296fa00ba34c2e05293633445db142265b8fa",
+  "source": "legacy-text"
+ },
+ "gus-pup-5": {
+  "text": "Then the pup naps on a rug.",
+  "sha256": "bd972f7586546de1d7f4208e3e5eaba0e9a42262cd2a6df03030d67a2b69a9c4",
+  "source": "legacy-text"
+ },
+ "gus-pup-6": {
+  "text": "Gus is snug.",
+  "sha256": "54a904c4bfea2a4690213652959e7feb173e13f37d0195d06ebb2fd052af0985",
+  "source": "legacy-text"
+ },
+ "gus-pup-start": {
+  "text": "Let's read Gus the Pup.",
+  "sha256": "6f8ef01b9120ba84333bf20c75b9986fd1d0e8dd4486262c3810d736862f9730",
+  "source": "legacy-text"
+ },
+ "intro": {
+  "text": "Read the story. Then tap the pictures that are in it.",
+  "sha256": "0a879c95e7e2d651d6de854af6eda263526d229adb7bd7f9089bd15d54fe4b7d",
+  "source": "legacy-text"
+ },
+ "not-in": {
+  "text": "That one is not in the story. Read it again.",
+  "sha256": "f83f4fa2e99f08e940add0f180bd866e3ae37ccae30289747f6e21e174289445",
+  "source": "legacy-text"
+ },
+ "pond-1": {
+  "text": "Kim and Dad go to the pond.",
+  "sha256": "3ec6fb2e2ec6d25bbab04a9a2cfbc3b239341fb580bfa380f69872b4e2a6d1a8",
+  "source": "legacy-text"
+ },
+ "pond-2": {
+  "text": "A duck is in the pond.",
+  "sha256": "81d2c6ade17fdfc11300e394d4331ba8ac14fa6da79fb19edd271457c05d8b52",
+  "source": "legacy-text"
+ },
+ "pond-3": {
+  "text": "A frog sits on a log.",
+  "sha256": "c08b775147a331846d94ffcf2102fa542fe6b994fd6af2ba7763c8c47c5fcbb6",
+  "source": "legacy-text"
+ },
+ "pond-4": {
+  "text": "Kim gets a fish in the net.",
+  "sha256": "4c27c629cb55e3528672b3ee46bd9c34f1fbf648ad18ab6284dcb1f706bcdd05",
+  "source": "legacy-text"
+ },
+ "pond-5": {
+  "text": "Then the sun sets.",
+  "sha256": "5458e3a2b0bc41ca8ee47617fdb220bcfa14f71b5b7e6f01f7bd0716c1e0698a",
+  "source": "legacy-text"
+ },
+ "pond-6": {
+  "text": "It was fun!",
+  "sha256": "5b55253dbded3507154cf98a8e232dba05ca14e622fa42190c294f74d06a5795",
+  "source": "legacy-text"
+ },
+ "pond-start": {
+  "text": "Let's read At the Pond.",
+  "sha256": "8cd2f2a00c70df38af54c86f6b7b4add0ceb2e500facba5595b4671494e608c1",
+  "source": "legacy-text"
+ },
+ "red-hen-1": {
+  "text": "Meg has a red hen.",
+  "sha256": "4f35674f948de47df8ca46a70458cc2ad888f9bc93da9b1f86f0324e219f483f",
+  "source": "legacy-text"
+ },
+ "red-hen-2": {
+  "text": "The hen sits in a pen.",
+  "sha256": "7b9325325a1173ac4fb2006ed6e3dac3e39240008da841e7bec6d7e8470c12e4",
+  "source": "legacy-text"
+ },
+ "red-hen-3": {
+  "text": "The hen sits on an egg.",
+  "sha256": "b2432f78b61334ce1439e741bc279017a2ea159ddea72a775b0c524ec9bd9a66",
+  "source": "legacy-text"
+ },
+ "red-hen-4": {
+  "text": "The hen sits on a bed.",
+  "sha256": "5726e290b5389f50513506265425e37969a4fd20538506833f0b7408d712e2c9",
+  "source": "legacy-text"
+ },
+ "red-hen-5": {
+  "text": "Then the hen sits on a jet!",
+  "sha256": "c7033a8da775cb7bf431d8084a34a48a9aef69b1dc1dfc4845d8f6f09a797c8c",
+  "source": "legacy-text"
+ },
+ "red-hen-6": {
+  "text": "Get off, hen!",
+  "sha256": "4a0e7432a8cf4e3f78dcd8da692b229f2e76faa609043eb392aade398c6062e2",
+  "source": "legacy-text"
+ },
+ "red-hen-start": {
+  "text": "Let's read The Red Hen.",
+  "sha256": "1b607f58b71946920e8384863728e5893fcb5cc83b11c7c5260beaf7efc905f3",
+  "source": "legacy-text"
+ },
+ "sid-digs-1": {
+  "text": "Sid can dig.",
+  "sha256": "dc4235d302e4f93a7e935384344a612937e536aaa01cb49b6e29214ec7d97608",
+  "source": "legacy-text"
+ },
+ "sid-digs-2": {
+  "text": "Sid digs and digs.",
+  "sha256": "de73660413d7220f7d2d8bc99deb6239d63c869cb67ac6f74c72fdfd82f72f18",
+  "source": "legacy-text"
+ },
+ "sid-digs-3": {
+  "text": "Sid digs up a lid.",
+  "sha256": "5686baaeabf926f2a534253fc2dc9c35926c6ced2098a12437aa3d5d5d979eee",
+  "source": "legacy-text"
+ },
+ "sid-digs-4": {
+  "text": "Sid digs up a pin.",
+  "sha256": "4c890e33f66af0ddc37990d244f42ce242d8590925047214ab8f46fa0440ccca",
+  "source": "legacy-text"
+ },
+ "sid-digs-5": {
+  "text": "Sid digs up a mitt.",
+  "sha256": "809989b3e120b9e01d3c7b341febc70bc9f7ec951895352f49208137ca17bf2c",
+  "source": "legacy-text"
+ },
+ "sid-digs-6": {
+  "text": "Then Sid digs up a gift!",
+  "sha256": "e0184d23856cf44e1ebb3e7ee31b391bf5fc3dedf74ba7ca956e0b97b4701729",
+  "source": "legacy-text"
+ },
+ "sid-digs-start": {
+  "text": "Let's read Sid Can Dig.",
+  "sha256": "c7ccfb9c55190894eeac44ea715c1b0dd39497b6df7dc7cbfa832d84eb40430f",
+  "source": "legacy-text"
+ },
+ "the-bug-1": {
+  "text": "A bug is on a rug.",
+  "sha256": "a6705b237e2b05b0cfb71b8fe2105e6689d3184070cd4ddc28de62559288ca5b",
+  "source": "legacy-text"
+ },
+ "the-bug-2": {
+  "text": "The bug can run.",
+  "sha256": "81e21a9ee5dcdfba4b035167ef912a3d83e976578da047d0296b10707bd46c4c",
+  "source": "legacy-text"
+ },
+ "the-bug-3": {
+  "text": "The bug runs to a cup.",
+  "sha256": "330f0afc6e8265f903516cee1b4d138085b55e7e3045ae7f78183d2f82689cc0",
+  "source": "legacy-text"
+ },
+ "the-bug-4": {
+  "text": "The bug runs to a bun.",
+  "sha256": "8b6db4880b025e6664f655a10320910c90cc506de354816cf16c7da92fa08541",
+  "source": "legacy-text"
+ },
+ "the-bug-5": {
+  "text": "The bug runs and runs.",
+  "sha256": "f4f66c5f90d44e490acc70e16ced4bef33bd5ba1a6e8df2089dc3486f37914b4",
+  "source": "legacy-text"
+ },
+ "the-bug-6": {
+  "text": "Then the bug sits on a duck!",
+  "sha256": "f50e3580439fc72c5e193bc6b074c84aaf4f7d9cc55a88e802b9d694ae206320",
+  "source": "legacy-text"
+ },
+ "the-bug-start": {
+  "text": "Let's read The Bug.",
+  "sha256": "04cd57d467393ef908bb280537343c8550058d0529badef0187e184d470b68ea",
+  "source": "legacy-text"
+ }
 }

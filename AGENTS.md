@@ -18,6 +18,7 @@ labs/letter-chaining/      Letter Chains: grade 1 phonics (window.PL)
 labs/monster-math/         Monster Math: K–1 add/subtract within 10 (window.MM)
 labs/story-puzzles/        Story Puzzles: grade 1 decodable stories with picture pieces (window.SP)
 labs/sound-boxes/          Sound Boxes: K–1 blending and segmenting with sound boxes (window.SB)
+tools/audio-provenance.js  verifies phrase text and audio digests before wrapping
 tools/voice/               makes every lab's default voice clips with Kokoro (Python, build time only)
 test/                      site-wide checks for every page, and the home page's lab list
 DESIGN.md                  the design language
@@ -41,7 +42,8 @@ These protect student and teacher privacy. Don't loosen them.
 - **Audio ships as `.js` files.** Because `connect-src 'none'` blocks downloads, each clip is wrapped
   in a script by the lab's `tools/build-audio.js`. After adding or replacing a `.wav`/`.mp3`, run
   `node tools/build-audio.js` from that lab's folder.
-- **Teacher recordings stay on the device** (IndexedDB, with expiry). Never add upload or sync.
+- **Teacher recordings stay on the device** (memory for this page, or IndexedDB with expiry).
+  Never add upload or sync.
   Don't rename storage keys or database names (e.g. `primary-labs-letter-chains`); that would orphan
   saved recordings.
 
@@ -98,10 +100,12 @@ node .claude/skills/repo-docs/scripts/check_all.js   # doc checks (repo-docs ski
   (`touchend`/`click`), and recordings are stored as ArrayBuffers, not Blobs, because iOS Safari
   can't reliably read Blobs back from IndexedDB. Swapping clips for new MP3s at the same bitrate
   doesn't need this check.
-- `test/site.test.js` checks every page's security policy, inline code, outside URLs and linked
-  files, that page CSS leaves the shared tokens and classes alone, and that page text names no tools
-  (Kokoro, AI, open-source, MP3...). It doesn't check motion, tap targets, colors or layout. Each
-  lab's README says what its own tests cover; test the activities by hand in the browser.
+- `test/site.test.js` compares every page's CSP directives and checks inline code, literal outside
+  URLs, linked files, common network APIs and dynamic loading patterns. It checks that page CSS
+  leaves shared tokens and classes alone, and page text names no tools (Kokoro, AI, open-source,
+  MP3...). Static checks do not trace arbitrary resource data flow or check motion, actual tap
+  targets, colors or layout. Each lab's README says what its own tests cover; test the activities
+  by hand in the browser.
 - After a visual change, look at each page at 390px and desktop widths and Tab through it.
 
 ## Adding a lab

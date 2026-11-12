@@ -7,7 +7,7 @@ const load = require('./load');
 // Arrays made inside the page's sandbox aren't deepEqual to arrays made here; copy them first.
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
-const PL = load('js/data.js', 'js/words.js');
+const PL = load('js/data.js', 'js/chain-validation.js', 'js/words.js');
 
 test('every tile has a group, sounds, a clip name and a keyword', () => {
   const groups = PL.GROUPS.map((g) => g.id);
@@ -70,6 +70,7 @@ test('the start set keeps the built-in chains and their words', () => {
   for (const c of PL.CHAINS) {
     for (const w of c.words) {
       assert.ok(PL.isWord(w), w);
+      assert.equal(PL.WORDBANK[w].real, true, w + ' is made-up in a default chain');
       assert.ok(PL.split(w).every((t) => PL.START_SET.includes(t)), w);
     }
     for (let i = 1; i < c.words.length; i++) assert.notEqual(PL.changedIndex(c.words[i - 1], c.words[i]), -1, c.name);
@@ -129,4 +130,28 @@ test('a tile is asked about only if no other tile in the word shares its sound',
   assert.equal(PL.soundOnce(['s', 'i', 'x'], 2), false);
   assert.equal(PL.soundOnce(['qu', 'i', 'ck'], 0), false);
   assert.equal(PL.soundOnce(['d', 'a', 'd'], 0), false);
+});
+
+
+test('new custom chains change one phoneme; old equal-sound chains stay available for review', () => {
+  for (const words of ['meet meat', 'rain rayn', 'cat kat', 'fox fot']) {
+    const checked = PL.validateChain(words);
+    assert.equal(checked.ok, false, words);
+    assert.match(checked.error, /exactly one sound/);
+  }
+  for (const words of ['meet met', 'ship chip', 'cape tape', 'rain ran']) {
+    assert.equal(PL.validateChain(words).ok, true, words);
+  }
+  const saved = PL.validateChain('meet meat', true);
+  assert.equal(saved.ok, true);
+  assert.equal(saved.needsReview, true);
+});
+
+test('unknown teacher words use neutral cards while known made-up words get creatures', () => {
+  const pictures = load('js/data.js', 'js/words.js', 'js/art.js', 'js/pictures.js');
+  assert.equal(pictures.wordKind('tote'), 'unknown');
+  assert.equal(pictures.pictureInfo('tote').kind, 'word');
+  assert.equal(pictures.wordKind('bep'), 'made-up');
+  assert.equal(pictures.pictureInfo('bep').kind, 'creature');
+  assert.equal(pictures.wordKind('cat'), 'real');
 });

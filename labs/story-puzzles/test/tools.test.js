@@ -6,6 +6,7 @@ const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const build = require('../tools/build-audio');
+const { digest } = require('../../../tools/audio-provenance');
 const { phrases } = require('../tools/list-phrases');
 
 // A tiny valid WAV: 8-bit mono, 8 kHz, 4 samples of silence.
@@ -46,20 +47,22 @@ test('build-audio wraps clips and lists them', () => {
 
   // --from records the text each clip was made from, for clips that exist.
   const manifest = path.join(dir, 'manifest.json');
-  fs.writeFileSync(manifest, JSON.stringify({ clips: [{ id: 'fat-cat-1', text: 'Pam has a cat.' }, { id: 'fat-cat-2', text: 'x' }] }));
+  fs.writeFileSync(manifest, JSON.stringify({ clips: [{ id: 'fat-cat-1', text: 'Pam has a cat.', sha256_wav: digest(path.join(ph, 'fat-cat-1.wav')) }, { id: 'fat-cat-2', text: 'x' }] }));
   build(dir, manifest);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'made-from.json'), 'utf8')), { 'fat-cat-1': 'Pam has a cat.' });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'made-from.json'), 'utf8')), { 'fat-cat-1': { text: 'Pam has a cat.', sha256: digest(path.join(ph, 'fat-cat-1.wav')), source: 'manifest' } });
   build(dir);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'made-from.json'), 'utf8')), { 'fat-cat-1': 'Pam has a cat.' }, 'kept without --from');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'made-from.json'), 'utf8')), { 'fat-cat-1': { text: 'Pam has a cat.', sha256: digest(path.join(ph, 'fat-cat-1.wav')), source: 'manifest' } }, 'kept without --from');
   fs.rmSync(dir, { recursive: true });
 });
 
-test('every clip says its line as it reads now', () => {
+test('every shipped phrase retains its text and audio digest', () => {
   const audio = path.join(__dirname, '..', 'assets', 'audio');
   const made = JSON.parse(fs.readFileSync(path.join(audio, 'made-from.json'), 'utf8'));
   const text = Object.fromEntries(Array.from(phrases(), (p) => [p.id, p.text]));
   for (const id of run(path.join(audio, 'index.js')).list) {
-    assert.equal(made[id], text[id], `${id}: the clip was made from "${made[id]}". Remake it (tools/voice/story_puzzles.py --only ${id}), then run node tools/build-audio.js --from <manifest.json>`);
+    assert.equal(made[id].sha256, digest(path.join(audio, 'phrases', id + '.mp3')), id + ': MP3 changed without matching provenance');
+    assert.ok(['manifest', 'legacy-text'].includes(made[id].source));
+    assert.equal(made[id].text, text[id], `${id}: the clip was made from "${made[id].text}". Remake it (tools/voice/story_puzzles.py --only ${id}), then run node tools/build-audio.js --from <manifest.json>`);
   }
 });
 

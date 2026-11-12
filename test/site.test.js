@@ -6,6 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const { policyProblems, resourceProblems } = require('./security');
 
 const ROOT = path.join(__dirname, '..');
 const SHARED_CSS = 'assets/primary-labs.css';
@@ -87,8 +88,7 @@ for (const [name, page] of PAGES) {
 
   test(`${name}: the security policy is strict`, () => {
     const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
-    for (const rule of ["default-src 'self'", "script-src 'self'", "style-src 'self'", "connect-src 'none'"]) assert.ok(csp.includes(rule), rule);
-    assert.doesNotMatch(csp, /unsafe-|https?:/);
+    assert.deepEqual(policyProblems(csp, name), []);
   });
 
   test(`${name}: no inline scripts, styles, or event handlers in the page`, () => {
@@ -114,7 +114,8 @@ for (const [name, page] of PAGES) {
     for (const [f, src] of files) {
       const urls = src.match(/(?:src|href)=["']([^"']+)|url\(['"]?([^'")]+)/g) || [];
       for (const u of urls) assert.doesNotMatch(u, /\/\/|https?:/, `${f}: ${u}`);
-      assert.doesNotMatch(src, /fonts\.googleapis|fonts\.gstatic|\bfetch\(/, f);
+      assert.doesNotMatch(src, /fonts\.googleapis|fonts\.gstatic/, f);
+      assert.deepEqual(resourceProblems(src), [], f);
     }
   });
 
@@ -210,8 +211,7 @@ test('the restyle check allows lab classes and tweaks inside them', () => {
   assert.deepEqual(sharedRestyles('.chain-picker > * { flex-shrink: 0; } .card-head h2 { margin: 0; }'), []);
 });
 
-// DESIGN.md: buttons are at least 48px tall.
-test('shared buttons are at least 48px tall', () => {
+test('standard and segmented buttons are at least 48px tall', () => {
   const css = stripComments(read(SHARED_CSS));
   for (const sel of ['.btn', '.segmented > button']) {
     const esc = sel.replace(/[.>]/g, (c) => '\\' + c).replace(/ /g, '\\s*');
@@ -219,5 +219,27 @@ test('shared buttons are at least 48px tall', () => {
     assert.ok(rule, `${sel} rule`);
     const h = rule[1].match(/min-height:\s*(\d+)px/);
     assert.ok(h && Number(h[1]) >= 48, `${sel} min-height is ${h && h[1]}px`);
+  }
+});
+
+test('compact shared controls keep their documented size exceptions', () => {
+  const css = stripComments(read(SHARED_CSS));
+  const declarations = (selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = css.match(new RegExp(`(?:^|})\\s*${escaped}\\s*\\{([^}]*)\\}`));
+    assert.ok(match, selector);
+    return match[1];
+  };
+  const icon = declarations('.icon-btn');
+  assert.match(icon, /width:\s*44px/);
+  assert.match(icon, /height:\s*44px/);
+  assert.match(declarations('.pill'), /min-height:\s*44px/);
+  assert.match(declarations('.btn--sm'), /min-height:\s*40px/);
+  for (const selector of ['.btn--primary', '.btn--listen']) {
+    assert.match(declarations(selector), /box-shadow:\s*0 4px 0/);
+  }
+  for (const selector of ['.btn--ghost', '.btn--tool', '.btn--danger']) {
+    assert.match(declarations(selector), /border-color:/);
+    assert.doesNotMatch(declarations(selector), /box-shadow:/);
   }
 });

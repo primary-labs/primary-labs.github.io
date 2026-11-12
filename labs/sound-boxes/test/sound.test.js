@@ -75,12 +75,18 @@ test('a word\'s sounds play one after another, each starting in order', async ()
   assert.deepEqual(started, [0, 1, 2]);
 });
 
-test('offline: words and directions fall back to the computer voice; a letter sound is a pause, never "see"', async () => {
+test('offline: words and directions use the device voice; an unavailable letter sound is disclosed, never named', async () => {
   const { SB, net, device } = page();
   net.online = false;
   await SB.Sound.say('words/cat');
   await SB.Sound.say('phrases/again');
-  await SB.Sound.say('sounds/c');
+  const availability = [];
+  SB.Sound.setAvailabilityHandler((id, available) => availability.push([id, available]));
+  assert.equal(await SB.Sound.say('sounds/c'), false);
+  assert.deepEqual(availability, [['sounds/c', false]]);
+  net.online = true;
+  assert.equal(await SB.Sound.say('sounds/c'), true);
+  assert.deepEqual(availability, [['sounds/c', false], ['sounds/c', true]]);
   assert.deepEqual([...device], ['cat', 'Listen again.']);
 });
 

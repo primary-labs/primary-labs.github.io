@@ -141,15 +141,6 @@
     }).join('') +
     '<rect x="48" y="56" width="30" height="14" rx="5" fill="#2B6CB0"/>';
 
-  P.mop =
-    '<ellipse cx="60" cy="108" rx="50" ry="8" fill="#BEE3F8" stroke="none"/>' +
-    '<path d="M76 4 L64 62" fill="none" stroke-width="11"/>' +
-    '<path d="M76 4 L64 62" fill="none" stroke="#C98A4B" stroke-width="6"/>' +
-    STRANDS.map(function (d) {
-      return '<path d="' + d + '" fill="none" stroke-width="11"/><path d="' + d + '" fill="none" stroke="#F5F0E1" stroke-width="5.5"/>';
-    }).join('') +
-    '<rect x="48" y="56" width="30" height="14" rx="5" fill="#2B6CB0"/>';
-
   P.mug =
     '<path d="M80 46 H92 Q104 46 104 62 V70 Q104 86 90 86 H80" fill="none" stroke-width="13"/>' +
     '<path d="M80 46 H92 Q104 46 104 62 V70 Q104 86 90 86 H80" fill="none" stroke="#E4572E" stroke-width="8"/>' +

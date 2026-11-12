@@ -2,7 +2,7 @@
    Each story has six short lines, mostly short-vowel words a child can sound out, plus a few
    high-frequency words (SIGHT). Four picture pieces show details from the story, in story order.
    Two more pieces are not in the story. Each one differs by one sound from a story word (map for
-   mat, pot for pit), so a child has to read every letter to tell them apart.
+   mat, pot for pit), to encourage careful reading. Audio and pictures also support the task.
    No page code here: the tests and tools/list-phrases.js read this file in Node. */
 (function (root) {
   'use strict';
@@ -119,8 +119,8 @@
         'The bug runs and runs.', 'Then the bug sits on a duck!'],
       pieces: [
         { pic: 'bug-rug', line: 0, word: 'rug', alt: 'a bug on a rug' },
-        { pic: 'bug-cup', line: 2, word: 'cup', alt: 'a bug on a cup' },
-        { pic: 'bug-bun', line: 3, word: 'bun', alt: 'a bug on a bun' },
+        { pic: 'bug-cup', line: 2, word: 'cup', alt: 'a bug running to a cup' },
+        { pic: 'bug-bun', line: 3, word: 'bun', alt: 'a bug running to a bun' },
         { pic: 'bug-duck', line: 5, word: 'duck', alt: 'a bug on a duck' }
       ],
       others: [

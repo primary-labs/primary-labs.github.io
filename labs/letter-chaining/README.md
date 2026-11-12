@@ -27,8 +27,8 @@ It is aligned to NYS Next Generation ELA standards:
 | --- | --- |
 | **Meet the Sounds** | Picture cards for each of the class's tiles (a as in apple, sh as in ship, ai as in rain). Tap a card to hear the sound (the teacher's recording if there is one), then its picture word ("/ă/ … apple"). |
 | **Letter Chains** | With the start set, five built-in chains (for example cat → cot → dot → dog → dig → did → dad). With other tiles, up to five chains built from them (for example chip → ship → shop). Kids hear the new word, tap the tile that changes (beginning, middle, or end), then tap the new tile. "Blend it" lights and says each sound, then sweeps so kids say the word fast on their own. |
-| **Sound Spy** | Nine quick rounds: "Where do you hear /t/?" Kids tap beginning, middle, or end. Words and tiles come from the class's tiles. |
-| **Teacher Corner** | Press and hold to open. Pick the class's tiles, turn made-up words on or off, make new chains, record your voice for every sound and word, choose how long recordings are kept, make custom chains, and read the standards notes and a 5-minute routine. |
+| **Sound Spy** | Nine quick rounds: "Where do you hear /t/?" Kids tap beginning, middle, or end. Words and tiles come from the class's tiles. With no eligible picture words, the page asks the teacher to enable more tiles. |
+| **Teacher Corner** | Press and hold, or activate the button and confirm, to open. Pick the class's tiles, turn made-up words on or off, make new chains, record your voice for every sound and word, choose how long recordings are kept, make custom chains, and read the standards notes and a 5-minute routine. |
 
 ### Tiles
 
@@ -64,44 +64,55 @@ root `assets/`, so deploy the whole site, not just this folder.
 
 ## Teacher voice recordings: privacy
 
-- Recordings are stored only in the browser's IndexedDB on that device. Nothing is uploaded.
+- New recordings use the chosen lifetime. "This page only" holds audio in memory until the page closes or reloads; it never writes new audio to disk. One-day and seven-day recordings use IndexedDB on that device. Nothing is uploaded.
 - The page's Content-Security-Policy sets `connect-src 'none'`, which blocks scripts from sending data with fetch, XHR, WebSockets or beacons. Fonts are hosted with the site, so the page makes no third-party requests.
-- Recordings expire automatically: **until the tab closes**, **1 day**, or **7 days** (default). Expired clips are deleted on load, every minute, and when the tab comes back into view.
+- The choice applies to new clips. Redo keeps a clip's lifetime; delete it first to change that lifetime. Timed clips keep their own expiry date. Expired clips cannot play and are deleted on load, every minute, and when the tab comes back into view; a failed deletion stays visible for retry. A second tab cannot delete a valid recording just because its session differs.
+- Older clips without a recorded lifetime are kept for seven days after migration, including clips previously saved under the session setting. Their rows say "Older saved clip". Review or delete them in Teacher Corner. The database and storage keys stay the same.
 - The microphone is requested only when Record is pressed, and it is released as soon as recording stops. Each recording stops on its own after 4 seconds.
 - Clips are trimmed of silence and leveled, so blended sounds line up.
-- "Delete all recordings" clears everything. On shared computers, choose "Until this tab closes".
+- "Delete all recordings" clears everything. On shared computers, choose "This page only" for new clips and delete any older saved clips.
 
 ## Files
 
 ```
 index.html            page shell and static content
 css/styles.css        styles for this lab (shared look: ../../assets/primary-labs.css, see DESIGN.md)
-js/data.js            tiles, sentences, built-in chains, blocked words, splitting words into tiles, chain validation
+js/data.js            tiles, sentences, built-in chains, blocked words, splitting words into tiles
+js/chain-validation.js validates new and saved custom chains
 js/words.js           every word a chain can use (real and made-up), written as tiles
 js/chains.js          builds chains from the teacher's tiles
 js/art.js             hand-drawn SVG pictures
 js/pictures.js        a picture for any word: drawing, emoji, word card, or made-up creature
-js/voice-store.js     IndexedDB storage with expiry
+js/voice-store.js     page-only memory and IndexedDB storage with expiry
+js/recording-attempt.js owns recording cancellation and pending saves
+js/teacher-gate.js    pointer hold and ordinary activation for Teacher Corner
 js/recorder.js        microphone recording, trimming, and WAV encoding
+js/bundled-clips.js   loads and decodes bundled clips, retrying failures
 js/sound.js           playback: teacher voice first, then the bundled clips (a failed download is retried)
-js/app.js             views and activities
+js/ui.js              shared DOM and display helpers
+js/lesson.js          saved tile choices and custom chains
+js/chain-view.js      chain board, word bank, and progress rendering
+js/chain-activity.js  chain interaction and pending activity work
+js/spy-activity.js    Sound Spy questions, answers, and focus
+js/teacher-corner.js  tile choices, recording rows, and custom-chain form
+js/app.js             routing, home, Meet the Sounds, and startup
 assets/audio/         clips for every letter sound, word, keyword, and sentence (see its README)
 tools/build-audio.js  wraps each clip in the .js file the page loads
 tools/content.js      prints the tiles, words and sentences as JSON for the voice tool
 tools/made-up-words.js lists made-up word candidates for js/words.js
-test/                 tests for the word list, chain builder, clip files and clip loading: node --test test/
+test/                 content, storage, recording, activity, and clip tests: node --test test/
 ```
 
 The clips are made by the site's voice tool in `../../tools/voice/` (see its README).
 
 ## Editing content
 
-- **Built-in chains**: edit `PL.CHAINS` in `js/data.js`. They are for the start set. Each step must change exactly one tile.
+- **Built-in chains**: edit `PL.CHAINS` in `js/data.js`. They are for the start set. Each step must change exactly one tile and its sound. Default chains contain only real words.
 - **Word list**: edit `js/words.js`. Write each word as its tiles (`sh.i.p`, `c.a_e.k`). Real words are picked by hand; made-up words come from `node tools/made-up-words.js --prons <misaki us_gold.json>`, read by a person first. Then remake the clips and run `node --test test/`.
 - **Tiles**: edit `PL.TILES` in `js/data.js` (sounds as IPA, clip name, keyword, tip). A new sound needs a clip and a keyword clip (see the voice tool).
 - **Sentences**: edit `PL.WORDS` in `js/data.js`. The `art` field is optional. After changing a sentence, update its clip in `assets/audio/sentences/`.
-- **Custom words** can have 2 or 3 sounds, using any letters (ship, cake). Each step changes one sound, and every word in a chain has the same number of sounds, counted by tiles: "ash, ask" is turned down because ash is a · sh. Chains saved before tiles could hold more than one letter still load and read letter by letter. Words outside the word list have no clip, so they use the teacher's recording, or the device's built-in voice if there isn't one. Letters that aren't a tile (like a lone q) have no sound clip; without a recording, Blend pauses for them.
-- **Pictures**: every word gets one from `js/pictures.js`. Words listed in `HAND` use their drawing from `js/art.js`, common words use an emoji (edit `EMOJI`), real words with no clear picture show a word card (edit `REAL`), and made-up words get a creature built from their letters. The same word always gets the same creature.
+- **Custom words** can have 2 or 3 tiles using the known sounds (ship, cake). Each step changes one sound, and every word in a chain has the same number of sounds, counted by tiles: "ash, ask" is turned down because ash is a · sh. Chains saved before tiles could hold more than one letter still load and read letter by letter. Older equal-sound steps remain listed in Teacher Corner for correction and are excluded from the child picker. Words outside the word list have no clip, so they use the teacher's recording, or the device's built-in voice if there isn't one. Older chains may have letters that are not a tile (like a lone q); without a recording, Blend pauses for them. New chains must use known tile sounds.
+- **Pictures**: every word gets one from `js/pictures.js`. Words listed in `HAND` use their drawing from `js/art.js`, common words use an emoji (edit `EMOJI`), real words with no clear picture show a word card (edit `REAL`), and known made-up words get a creature built from their letters. Unlisted teacher words use a neutral word card without being called made-up. The same word always gets the same creature.
 - `PL.BLOCKED` lists spellings and `PL.BLOCKED_SOUNDS` lists sounds the page never shows to kids, from teachers or from tiles kids tap. Sounds count because Blend plays each tile, so "f · u · k" is stopped like "f · u · ck".
 
 ## Audio
@@ -129,5 +140,5 @@ about, and the chain builder (each step changes one tile and its sound, only the
 same tiles give the same chains until "Make new chains", and no chain comes up twice). They also check
 that every clip the page uses is there as an MP3 at its bitrate with its `.js` wrapper, and nothing else,
 and the clip player (a word plays its clip, not the device voice, and a clip that fails to download is
-tried again). The site's security and design rules are checked for every page by `node --test test/`
+tried again, including a failed decode). Behavioral fixtures cover leaving before delayed audio or blend completion, successive Sound Spy keyboard rounds, its empty state, and ordinary teacher-gate activation. Storage fixtures cover page-only lifetime, two tabs, legacy migration, deletion failures, and expiry retries. Deferred recorder fixtures cover cancellation during permission, recording, cleanup, and saving, plus stale callbacks during a new attempt. These fixtures do not establish iPhone/iPad or assistive-device behavior. The site's security and design rules are checked for every page by `node --test test/`
 at the repo root.

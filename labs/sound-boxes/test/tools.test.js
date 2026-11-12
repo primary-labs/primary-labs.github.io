@@ -6,6 +6,7 @@ const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const build = require('../tools/build-audio');
+const { digest } = require('../../../tools/audio-provenance');
 const { copy, needed, FROM } = require('../tools/copy-clips');
 const { phrases } = require('../tools/list-phrases');
 
@@ -48,11 +49,11 @@ test('build-audio wraps every group\'s clips and lists them', () => {
 
   // --from records the text each direction was made from, for clips that exist.
   const manifest = path.join(dir, 'manifest.json');
-  fs.writeFileSync(manifest, JSON.stringify({ clips: [{ id: 'which', text: 'Which picture?' }, { id: 'again', text: 'x' }] }));
+  fs.writeFileSync(manifest, JSON.stringify({ clips: [{ id: 'which', text: 'Which picture?', sha256_wav: digest(path.join(dir, 'phrases', 'which.wav')) }, { id: 'again', text: 'x' }] }));
   build(dir, manifest);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'made-from.json'), 'utf8')), { which: 'Which picture?' });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'made-from.json'), 'utf8')), { which: { text: 'Which picture?', sha256: digest(path.join(dir, 'phrases', 'which.wav')), source: 'manifest' } });
   build(dir);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'made-from.json'), 'utf8')), { which: 'Which picture?' }, 'kept without --from');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'made-from.json'), 'utf8')), { which: { text: 'Which picture?', sha256: digest(path.join(dir, 'phrases', 'which.wav')), source: 'manifest' } }, 'kept without --from');
   fs.rmSync(dir, { recursive: true });
 });
 

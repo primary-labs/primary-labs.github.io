@@ -1,7 +1,3 @@
-/* Primary Labs · Sound Boxes: the three sound boxes, one for each sound of the word.
-   Both activities use them. A box can be empty, hold a counter, or hold a letter. Yellow lights the
-   box whose sound is playing, a yellow dashed edge marks the box to fill next, and green means the
-   word is done. Every box is a button: what a tap does is up to the activity. */
 (function () {
   'use strict';
   var SB = window.SB;
@@ -10,6 +6,7 @@
   var list = document.getElementById('boxes');
   var word = '';
   var onTap = null;
+  var playback = 0;
 
   function box(i) { return list.querySelector('.box[data-i="' + i + '"]'); }
 
@@ -19,7 +16,6 @@
     b.setAttribute('aria-label', 'Sound ' + (i + 1) + ' of 3, ' + what);
   }
 
-  /* Draws three empty boxes for w. tap(i) runs when box i is tapped. */
   function render(w, tap) {
     word = w;
     onTap = tap;
@@ -38,12 +34,13 @@
 
   /* While a box is lit, the dashed "fill next" edge rests (is-playing), so only one box says
      "look here" at a time. */
-  function clearLit() {
+  function clearLit() { playback++; resetLit(); }
+  function resetLit() {
     list.querySelectorAll('.is-lit').forEach(function (b) { b.classList.remove('is-lit'); });
     list.classList.remove('is-playing');
   }
   function light(i) {
-    clearLit();
+    resetLit();
     box(i).classList.add('is-lit');
     list.classList.add('is-playing');
   }
@@ -86,27 +83,26 @@
     return -1;
   }
 
-  /* The word's sounds, one after another, each box lighting as its sound plays. */
   function sayAll() {
+    var mine = ++playback;
     var ids = word.split('').map(SB.soundClip);
-    return Sound.sayAll(ids, function (id, i) { light(i); }).then(function (ok) {
-      if (ok) clearLit();
+    return Sound.sayAll(ids, function (id, i) { if (mine === playback) light(i); }).then(function (ok) {
+      if (mine === playback) clearLit();
       return ok;
     });
   }
 
-  /* One box's sound, with the box lit while it plays. */
   function sayOne(i) {
+    var mine = ++playback;
     light(i);
     return Sound.say(SB.soundClip(word[i])).then(function (ok) {
-      if (ok) clearLit();
+      if (mine === playback) clearLit();
       return ok;
     });
   }
 
   function done() { setNext(-1); clearLit(); list.classList.add('is-done'); }
 
-  /* The box under a point, or -1. */
   function at(x, y) {
     for (var i = 0; i < word.length; i++) {
       var r = box(i).getBoundingClientRect();

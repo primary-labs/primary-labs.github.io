@@ -23,7 +23,7 @@ Each clip is then reviewed, so a person doesn't have to listen to all of them:
   - words: Whisper writes down the words it hears, and they must match the line (digits,
     punctuation and words that sound the same, like "to"/"two", don't count as a difference)
   - sounds: wav2vec2-espeak writes down the sounds it hears, with no dictionary to guess words from,
-    and they must match the sounds Kokoro was asked for (catches "ess-yoo" for "two", an extra "uh")
+    and approximate comparisons flag likely differences; uncertain vowels need listening
   - vowels: the short i, e and a of number words are measured, against the voice's own hid / head /
     had for a count, and against the same word in the other lines inside a sentence (catches "sex"
     for "six", "tin" for "ten")
@@ -53,7 +53,12 @@ import re
 import subprocess
 import sys
 import time
-import unicodedata
+
+from phrase_sources import checked_phonemes, review_source, review_target, source_label
+from phrase_phones import (REF_WORDS, align_phones, ctc_align, expected_phones, gender_of,
+                           measure_number_vowels, nearest_vowel, phone_diffs, phone_problems,
+                           sentence_vowel_reviews, vocabulary_reviews, split_heard, vowel_formants,
+                           vowel_outliers, vowel_problems, word_spans)
 
 import numpy as np
 
@@ -342,192 +347,6 @@ def number_outliers(clips, sr):
 
 
 # ---------------------------------------------------------------- sounds heard vs sounds expected
-# A phone recognizer (wav2vec2-espeak) writes down the sounds it hears, with no dictionary to guess
-# whole words from, so it catches what Whisper smooths over: an extra "uh", a wrong vowel, a missing
-# sound. Its output is compared with the sounds Kokoro was asked to say.
-
-KOKORO_TO_IPA = {'A': 'eɪ', 'I': 'aɪ', 'O': 'oʊ', 'W': 'aʊ', 'Y': 'ɔɪ', 'ʧ': 'tʃ', 'ʤ': 'dʒ', 'ᵊ': 'ə', 'ɐ': 'ə'}
-IPA_VOWELS = set('aeiouæɑɒɔəɛɪʊʌɜɐᵻ') | {'eɪ', 'aɪ', 'oʊ', 'aʊ', 'ɔɪ'}
-HEARD_SPLIT = {'ɚ': ['ə', 'ɹ'], 'ɝ': ['ə', 'ɹ'], 'n̩': ['ə', 'n'], 'l̩': ['ə', 'l'], 'əl': ['ə', 'l'],
-               'aɪə': ['aɪ', 'ə'], 'aɪɚ': ['aɪ', 'ə', 'ɹ'], 'eə': ['ɛ', 'ə'], 'ɫ': ['l'], 'ɾ': ['t'],
-               'ᵻ': ['ɪ'], 'ɐ': ['ə'], 'ɜ': ['ə']}
-# Sounds the recognizer, or ordinary American speech, uses for one another.
-SAME = [{'ɑ', 'ɒ', 'ɔ'}, {'ɔ', 'o', 'oʊ'}, {'ə', 'ʌ'}, {'t', 'ʔ', 'd'}, {'i', 'ɪ'}]
-REDUCED = {'ə', 'ɪ', 'ʌ', 'i', 'ɛ', 'ʊ'}   # what an unstressed vowel may come out as
-NUMBER_WORDS = {'zɪɹoʊ': 'zero', 'wʌn': 'one', 'tu': 'two', 'θɹi': 'three', 'fɔɹ': 'four', 'faɪv': 'five',
-                'sɪks': 'six', 'sɛvən': 'seven', 'eɪt': 'eight', 'naɪn': 'nine', 'tɛn': 'ten'}
-MAX_MISMATCH = 0.35   # share of a line's sounds that may differ before the line is flagged
-
-
-def expected_phones(ps):
-    """Kokoro phonemes -> [(IPA phone, stressed vowel?, word index)]."""
-    out = []
-    for w, word in enumerate(ps.split()):
-        stress = False
-        for c in word:
-            if c in 'ˈˌ':
-                stress = True
-                continue
-            if unicodedata.category(c).startswith('P'):
-                continue
-            p = KOKORO_TO_IPA.get(c, c)
-            vowel = p in IPA_VOWELS
-            out.append((p, vowel and stress, w))
-            if vowel:
-                stress = False
-    return out
-
-
-def split_heard(s):
-    """The recognizer's output -> simple phones (no length marks, r-coloured vowels split)."""
-    out = []
-    for tok in s.split():
-        if tok in HEARD_SPLIT:
-            out += HEARD_SPLIT[tok]
-            continue
-        t = tok.replace('ː', '')
-        if t in HEARD_SPLIT:
-            out += HEARD_SPLIT[t]
-        elif len(t) > 1 and t.endswith('ɹ') and t[:-1] in IPA_VOWELS | {'o'}:
-            out += [t[:-1], 'ɹ']
-        else:
-            out.append(t)
-    return [p for i, p in enumerate(out) if i == 0 or p != out[i - 1]]  # "ɹ ɹ", "i i": one sound
-
-
-def _sub_cost(e, h):
-    p, stressed, _ = e
-    if p == h or any(p in s and h in s for s in SAME):
-        return 0
-    if p in IPA_VOWELS and not stressed and h in REDUCED:
-        return 0
-    return 1
-
-
-def _del_costs(expected):
-    """An unstressed vowel may be swallowed, an r after a vowel may be weak, and a sound shared by
-    two neighbouring words ("three equals", "plus six") is said once."""
-    out = []
-    for i, (p, stressed, _) in enumerate(expected):
-        weak_r = p == 'ɹ' and i and expected[i - 1][0] in IPA_VOWELS
-        shared = i and expected[i - 1][0] == p and expected[i - 1][2] != expected[i][2]
-        out.append(0 if (p in IPA_VOWELS and not stressed) or weak_r or shared else 1)
-    return out
-
-
-def _ins_cost(h):
-    return 0 if h == 'ʔ' else 1  # a glottal catch before a vowel is ordinary speech
-
-
-def phone_diffs(expected, heard):
-    """Aligns the two and returns the differences that matter:
-    [{'kind': 'sub'|'del'|'ins', 'expected', 'heard', 'word', 'where': 'start'|'end'|'mid'}]."""
-    n, m = len(expected), len(heard)
-    dc = _del_costs(expected)
-    D = np.zeros((n + 1, m + 1))
-    D[1:, 0] = np.cumsum(dc)
-    D[0, 1:] = np.cumsum([_ins_cost(h) for h in heard])
-    for i in range(1, n + 1):
-        for j in range(1, m + 1):
-            D[i, j] = min(D[i - 1, j - 1] + _sub_cost(expected[i - 1], heard[j - 1]),
-                          D[i - 1, j] + dc[i - 1],
-                          D[i, j - 1] + _ins_cost(heard[j - 1]))
-    out, i, j = [], n, m
-    while i or j:
-        if i and j and D[i, j] == D[i - 1, j - 1] + _sub_cost(expected[i - 1], heard[j - 1]):
-            if _sub_cost(expected[i - 1], heard[j - 1]):
-                out.append({'kind': 'sub', 'expected': expected[i - 1][0], 'heard': heard[j - 1],
-                            'word': expected[i - 1][2], 'where': 'mid'})
-            i, j = i - 1, j - 1
-        elif i and D[i, j] == D[i - 1, j] + dc[i - 1]:
-            if dc[i - 1]:
-                out.append({'kind': 'del', 'expected': expected[i - 1][0], 'heard': None,
-                            'word': expected[i - 1][2], 'where': 'mid'})
-            i -= 1
-        else:
-            if _ins_cost(heard[j - 1]):
-                where = 'start' if i == 0 else 'end' if i == n else 'mid'
-                word = expected[min(i, n - 1)][2] if n else 0
-                out.append({'kind': 'ins', 'expected': None, 'heard': heard[j - 1], 'word': word, 'where': where})
-            j -= 1
-    return out[::-1]
-
-
-def _plain(word):
-    return ''.join(p for p, _, _ in expected_phones(word))
-
-
-# ---------------------------------------------------------------- vowels
-# The recognizer can't be trusted to tell short i, e and a apart on this voice: it heard a real "tin"
-# as "ten" and a good "six" as "sex". So those vowels in number words are measured instead (F1/F2),
-# with the recognizer only finding where the vowel is:
-#   - a count said on its own is compared with the voice's own careful hid, head and had, made the
-#     same way (vowel_problems);
-#   - inside a sentence vowels drift toward the middle, so a careful reference would call a fluent
-#     "seven" a "sivven". Each number word is compared with the same word in the other lines instead
-#     (vowel_outliers). Deliberately wrong vowels ("sex", "tin", "sivven") sat 4.0 to 9.7 spreads
-#     away; good lines stayed within 3.6. The subtlest, "sivven", is close to the line.
-
-UNSURE = {'ɪ', 'ɛ', 'æ'}
-REF_WORDS = {'ɪ': ('hˈɪd.', 'bˈɪd.'), 'ɛ': ('hˈɛd.', 'bˈɛd.'), 'æ': ('hˈæd.', 'bˈæd.')}
-REF_NAMES = {'ɪ': 'the "i" of hid', 'ɛ': 'the "e" of head', 'æ': 'the "a" of had'}
-W2V2_FRAME_S = 0.02
-W2V2_PAD_S = 0.5     # qa.pad adds this much silence before the clip
-
-
-def ctc_align(lp, ids, blank=0):
-    """Most likely CTC path for the token ids through log-probabilities lp (frames x vocab).
-    Returns (first frame, last frame + 1) for each token, or None if the clip is too short."""
-    T = lp.shape[0]
-    ext = [blank]
-    for i in ids:
-        ext += [i, blank]
-    S = len(ext)
-    dp = np.full((T, S), -np.inf)
-    back = np.zeros((T, S), dtype=int)
-    dp[0, 0] = lp[0, ext[0]]
-    if S > 1:
-        dp[0, 1] = lp[0, ext[1]]
-    for t in range(1, T):
-        for s in range(S):
-            cands = [(dp[t - 1, s], s)]
-            if s >= 1:
-                cands.append((dp[t - 1, s - 1], s - 1))
-            if s >= 2 and ext[s] != blank and ext[s] != ext[s - 2]:
-                cands.append((dp[t - 1, s - 2], s - 2))
-            v, k = max(cands)
-            dp[t, s] = v + lp[t, ext[s]]
-            back[t, s] = k
-    s = S - 1 if S == 1 or dp[T - 1, S - 1] >= dp[T - 1, S - 2] else S - 2
-    if not np.isfinite(dp[T - 1, s]):
-        return None
-    path = [s]
-    for t in range(T - 1, 0, -1):
-        s = back[t, s]
-        path.append(s)
-    path = path[::-1]
-    spans = [None] * len(ids)
-    for t, s in enumerate(path):
-        if s % 2:
-            k = (s - 1) // 2
-            spans[k] = (spans[k][0], t + 1) if spans[k] else (t, t + 1)
-    return spans if all(spans) else None
-
-
-def nearest_vowel(f, refs):
-    return min(refs, key=lambda v: np.hypot(*np.log(np.array(f, float) / np.array(refs[v], float))))
-
-
-def gender_of(voice):
-    """'f' or 'm' from a Kokoro voice name (af_heart, am_michael), for the formant tracker."""
-    return 'm' if voice[1:2] == 'm' else 'f'
-
-
-def vowel_formants(x, sr, t0, t1, gender='f'):
-    import qa
-    mid, half = (t0 + t1) / 2, max(0.02, (t1 - t0) / 4)
-    f = qa.formants(x, sr, max(0, mid - half), min(len(x) / sr, mid + half), gender)
-    return (f['F1'], f['F2']) if f and f.get('F1') and f.get('F2') else None
 
 
 def build_vowel_refs(eng, voice, speed):
@@ -551,118 +370,6 @@ def build_vowel_refs(eng, voice, speed):
         if got:
             refs[v] = tuple(np.median(np.array(got), axis=0))
     return refs, float(np.median(pitches)) if pitches else 200.0
-
-
-def align_phones(ps, lp, rec):
-    """Where each expected sound is: (expected phones the recognizer knows, [(first, last+1) frame])."""
-    exp = [e for e in expected_phones(ps) if rec.has(e[0]) or any(rec.has(o) for o in rec.equiv.get(e[0], []))]
-    if not exp:
-        return [], None
-    _, variant = rec.best_variant(lp, [p for p, _, _ in exp])
-    return exp, ctc_align(lp.numpy() if hasattr(lp, 'numpy') else lp, [rec.tokens(p)[0] for p in variant], rec.blank)
-
-
-def _secs(frame):
-    return frame * W2V2_FRAME_S - W2V2_PAD_S
-
-
-def word_spans(ps, exp, spans):
-    """[(start s, end s, punctuation after?)] for each word of the line, or None. exp and spans come
-    from align_phones."""
-    if not spans:
-        return None
-    out = []
-    for w, word in enumerate(ps.split()):
-        mine = [spans[k] for k, e in enumerate(exp) if e[2] == w]
-        if mine:
-            out.append((_secs(min(a for a, _ in mine)), _secs(max(b for _, b in mine)),
-                        unicodedata.category(word[-1]).startswith('P')))
-    return out
-
-
-def measure_number_vowels(x, sr, ps, exp, spans, gender='f'):
-    """[{'word', 'vowel', 'F1', 'F2'}] for the stressed short i, e and a in each number word. exp and
-    spans come from align_phones."""
-    if not spans:
-        return []
-    ps_words = ps.split()
-    out = []
-    for k, (p, stressed, w) in enumerate(exp):
-        name = NUMBER_WORDS.get(_plain(ps_words[w])) if w < len(ps_words) else None
-        if not (name and stressed and p in UNSURE):
-            continue
-        f = vowel_formants(x, sr, _secs(spans[k][0]), _secs(spans[k][1]), gender)
-        if f:
-            out.append({'word': name, 'vowel': p, 'F1': round(f[0]), 'F2': round(f[1])})
-    return out
-
-
-def vowel_problems(found, refs):
-    """For a count said on its own: is each vowel nearest the voice's own careful hid / head / had?
-    (Inside a sentence vowels drift toward the middle, so those are compared with each other instead:
-    see vowel_outliers.)"""
-    out = []
-    for v in found:
-        if v['vowel'] in refs and len(refs) >= 2:
-            got = nearest_vowel((v['F1'], v['F2']), refs)
-            if got != v['vowel']:
-                out.append('"%s": its vowel is closer to %s than to %s (F1 %d, F2 %d)' % (
-                    v['word'], REF_NAMES[got], REF_NAMES[v['vowel']], v['F1'], v['F2']))
-    return out
-
-
-VOWEL_Z = 3.9        # how far (in spreads) a vowel may sit from the same word in the other lines:
-                     # good lines stay within 3.6; deliberately wrong vowels sat 4.0 ("sivven") to 9.7
-VOWEL_F1_Z = 2.5     # ...and its height (F1) must be off by this much: i, e and a differ mostly in
-                     # height, and an odd F2 with a normal F1 (under 1 spread) is the tracker slipping
-VOWEL_MIN_LINES = 8  # a word needs this many lines to be compared
-VOWEL_MAD_FLOOR = 0.03
-
-
-def vowel_outliers(found):
-    """found: [{'clip', 'word', 'F1', 'F2'}] from the sentence lines. Each number word's vowel is
-    compared with the same word in the other lines (median and spread of log F1 and F2); one that sits
-    far off sounds different (a "sivven" among "sevens"). Returns {clip: [reasons]}."""
-    out = {}
-    by_word = {}
-    for v in found:
-        by_word.setdefault(v['word'], []).append(v)
-    for word, vs in by_word.items():
-        if len(vs) < VOWEL_MIN_LINES:
-            continue
-        logs = np.log(np.array([[v['F1'], v['F2']] for v in vs], float))
-        med = np.median(logs, axis=0)
-        mad = np.maximum(np.median(np.abs(logs - med), axis=0) * 1.4826, VOWEL_MAD_FLOOR)
-        for v, lg in zip(vs, logs):
-            z = (lg - med) / mad
-            if np.hypot(*z) > VOWEL_Z and abs(z[0]) > VOWEL_F1_Z:
-                out.setdefault(v['clip'], []).append(
-                    '"%s" sounds unlike the same word in the other lines (vowel F1 %d, F2 %d; usually %d, %d)' % (
-                        word, v['F1'], v['F2'], np.exp(med[0]), np.exp(med[1])))
-    return out
-
-
-def phone_problems(ps, heard):
-    """Reasons a line's sounds don't match, from the recognizer's output (a space-separated string)."""
-    exp = expected_phones(ps)
-    if not exp:
-        return []
-    diffs = [d for d in phone_diffs(exp, split_heard(heard))
-             if not (d['kind'] == 'sub' and d['expected'] in UNSURE and d['heard'] in UNSURE)]
-    out = []
-    for d in diffs:
-        if d['kind'] == 'ins' and d['where'] in ('start', 'end'):
-            out.append('an extra sound %s the line (heard /%s/)' % ('before' if d['where'] == 'start' else 'after',
-                                                                  d['heard']))
-    for w, word in enumerate(ps.split()):
-        name = NUMBER_WORDS.get(_plain(word))
-        mine = [d for d in diffs if d['word'] == w and d['where'] == 'mid']
-        if name and mine:
-            said = ', '.join('/%s/ for /%s/' % (d['heard'] or '-', d['expected'] or '-') for d in mine)
-            out.append('"%s" sounds off (heard %s)' % (name, said))
-    if len(diffs) / len(exp) > MAX_MISMATCH:
-        out.append('%d of %d sounds differ (heard /%s/)' % (len(diffs), len(exp), heard))
-    return out
 
 
 # ---------------------------------------------------------------- takes
@@ -778,25 +485,31 @@ def check(clip, text, ps, whisper, phones, refs, voice_f0, SR, others=None, gend
     sounds = phones.rec.decode(lp)
     flags += phone_problems(ps, sounds)
     vowels = measure_number_vowels(clip, SR, ps, exp, spans, gender)
+    review = vocabulary_reviews(ps)
+    if len(ps.split()) > 1:
+        review += sentence_vowel_reviews(vowels, others or [])
     if others and len(ps.split()) > 1:
         flags += vowel_outliers(others + [dict(v, clip='__this__') for v in vowels]).get('__this__', [])
     if len(ps.split()) == 1:
-        flags += vowel_problems(vowels, refs)
+        for reason in vowel_problems(vowels, refs):
+            (review if reason.startswith('Listen to ') else flags).append(reason)
         creak = creak_share(clip, SR, voice_f0)
         if creak > MAX_CREAK:
             flags.append('creaky voice for %d%% of the word' % round(100 * creak))
-    return {'heard': heard, 'sounds': sounds, 'vowels': vowels, 'hnr_db': hnr, 'hygiene': hy, 'reasons': flags}
+    return {'heard': heard, 'sounds': sounds, 'vowels': vowels, 'hnr_db': hnr, 'hygiene': hy, 'reasons': flags, 'review': review}
 
 
 def listen_page(manifest):
     """A plain local page for listening to every clip. Not part of the site."""
     rows = []
     for c in sorted(manifest['clips'], key=lambda c: (c['status'] == 'pass', c['order'])):
-        rows.append('<tr class="%s"><td><audio controls preload="none" src="phrases/%s.mp3"></audio></td>'
+        audio_source = c.get('review_source', {}).get('playback', 'phrases/' + c['id'] + '.mp3')
+        rows.append('<tr class="%s"><td><audio controls preload="none" src="%s"></audio></td>'
                     '<td><b>%s</b><br><code>%s</code></td><td>%s<br><code>/%s/</code></td><td>%s</td></tr>' % (
-                        c['status'], html.escape(c['id']), html.escape(c['text']), html.escape(c['id']),
+                        c['status'], html.escape(audio_source), html.escape(c.get('review_target', {}).get('text', c['text'])), html.escape(c['id']),
                         html.escape(c['heard']), html.escape(c.get('sounds', '')),
-                        html.escape('; '.join(c['reasons'] + c.get('set_reasons', []) + c['cuts']) or 'pass')))
+                        html.escape('; '.join(c['reasons'] + c.get('review', []) + c.get('set_reasons', []) + c['cuts'] +
+                                             ([source_label(c['review_source'])] if c.get('review_source') else [])) or 'pass')))
     flagged = sum(1 for c in manifest['clips'] if c['status'] != 'pass')
     return ('<!doctype html><meta charset="utf-8"><title>Monster Math clips</title>\n'
             '<style>body{font:15px system-ui;margin:16px}td{padding:6px 10px;border-bottom:1px solid #ddd;'
@@ -815,21 +528,29 @@ def set_checks(manifest, vdir):
     for c in manifest['clips']:
         c['set_reasons'] = []
         if re.fullmatch(r'n-\d+', c['id']):
-            x, _ = sf.read(os.path.join(vdir, 'wav', c['id'] + '.wav'), dtype='float32')
+            path = c.get('review_source', {}).get('path', os.path.join(vdir, 'wav', c['id'] + '.wav'))
+            x, _ = sf.read(path, dtype='float32')
             counts[c['id']] = x[PRE_PAD_MS * MS:len(x) - POST_PAD_MS * MS]
     out = number_outliers(counts, SR)
-    found = [dict(v, clip=c['id']) for c in manifest['clips'] if len(c['kokoro'].split()) > 1
+    found = [dict(v, clip=c['id']) for c in manifest['clips'] if len(checked_phonemes(c).split()) > 1
              for v in c.get('vowels', [])]
     for cid, r in vowel_outliers(found).items():
         out.setdefault(cid, []).extend(r)
     for c in manifest['clips']:
         # a line remade with --only was already compared with the other lines while it retried
         c['set_reasons'] = [r for r in out.get(c['id'], []) if r not in c['reasons']]
-        c['status'] = 'check' if c['reasons'] or c['set_reasons'] else 'pass'
+        review = vocabulary_reviews(checked_phonemes(c))
+        if len(checked_phonemes(c).split()) > 1:
+            review += sentence_vowel_reviews(c.get('vowels', []), [v for v in found if v['clip'] != c['id']])
+        else:
+            review += [r for r in vowel_problems(c.get('vowels', []), manifest.get('vowel_refs', {})) if r.startswith('Listen to ')]
+        c['review'] = review
+        c['status'] = 'check' if c['reasons'] or c['set_reasons'] or review else 'pass'
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--live', action='store_true', help='with --review, check the MP3 the lab ships instead of the run WAV')
     ap.add_argument('--out', help='run folder (default: ~/Documents/Primary Labs audio/runs/%s)' % RUN_NAME)
     ap.add_argument('--voice', default='af_heart', help='a Kokoro voice; the checks were tuned on af_heart')
     ap.add_argument('--speed', type=float,
@@ -842,6 +563,8 @@ def main():
     ap.add_argument('--phones', default='facebook/wav2vec2-lv-60-espeak-cv-ft')
     ap.add_argument('--device', default='cpu', help='where Kokoro runs; the recognizers always run on the CPU')
     args = ap.parse_args()
+    if args.live and not args.review:
+        ap.error('--live requires --review')
     if args.tries < 1:
         ap.error('--tries must be at least 1')
 
@@ -858,7 +581,10 @@ def main():
             sys.exit('No phrase has the id %s' % ', '.join(unknown))
     vdir = os.path.join(args.out, args.voice)
     mpath = os.path.join(vdir, 'manifest.json')
-    old = json.load(open(mpath, encoding='utf-8')) if os.path.exists(mpath) and (want or args.review) else None
+    old = None
+    if os.path.exists(mpath) and (want or args.review):
+        with open(mpath, encoding='utf-8') as f:
+            old = json.load(f)
     if args.review and not old:
         sys.exit('Nothing to review in %s' % vdir)
     if old and args.speed is not None and args.speed != old['settings']['speed']:
@@ -889,7 +615,7 @@ def main():
     manifest['voice_f0'] = round(voice_f0)
 
     def show(entry):
-        print('%-22s try %d  %-5s %s' % (entry['id'], entry['try'], entry['status'], '; '.join(entry['reasons'])),
+        print('%-22s try %d  %-5s %s' % (entry['id'], entry['try'], entry['status'], '; '.join(entry['reasons'] + entry.get('review', []))),
               flush=True)
 
     failed = []  # lines no take could be made for
@@ -897,15 +623,27 @@ def main():
         for cid, entry in by_id.items():
             if want and cid not in want:
                 continue
-            x, _ = sf.read(os.path.join(vdir, 'wav', cid + '.wav'), dtype='float32')
-            c = check(x[PRE_PAD_MS * MS:len(x) - POST_PAD_MS * MS], entry['text'], entry['kokoro'], whisper, phones,
+            source = review_source(vdir, LAB, entry, args.live)
+            print('%s: %s %s' % (cid, source_label(source), source['path']), flush=True)
+            x, _ = sf.read(source['path'], dtype='float32')
+            if args.live:
+                current = next((p for p in phrases if p['id'] == cid), None)
+                if current is None:
+                    print('%s has no current spoken line; skipped.' % cid, flush=True)
+                    continue
+            else:
+                current = None
+            target = review_target(entry, current, eng, spoken, args.live)
+            entry['review_target'] = target
+            entry['review_source'] = source
+            c = check(x[PRE_PAD_MS * MS:len(x) - POST_PAD_MS * MS], target['text'], target['kokoro'], whisper, phones,
                       refs, voice_f0, SR, gender=gender)
             entry.update(heard=c['heard'], sounds=c['sounds'], vowels=c['vowels'], hnr_db=c['hnr_db'], hygiene=c['hygiene'],
-                         reasons=c['reasons'], status='check' if c['reasons'] else 'pass')
+                         reasons=c['reasons'], review=c['review'], status='check' if c['reasons'] or c['review'] else 'pass')
             show(entry)
     else:
         def others_than(cid):
-            return [dict(v, clip=c['id']) for c in by_id.values() if c['id'] != cid and len(c['kokoro'].split()) > 1
+            return [dict(v, clip=c['id']) for c in by_id.values() if c['id'] != cid and len(checked_phonemes(c).split()) > 1
                     for v in c.get('vowels', [])]
         for p in phrases:
             if want and p['id'] not in want:
@@ -943,7 +681,7 @@ def main():
             wav_sha = write(wav, clip)
             mp3_sha = to_mp3(wav, mp3, KBPS)  # checks the bitrate and length
             by_id[p['id']] = {'id': p['id'], 'text': p['text'], 'kokoro': ps,
-                              'status': 'check' if c['reasons'] else 'pass', 'reasons': c['reasons'],
+                              'status': 'check' if c['reasons'] or c['review'] else 'pass', 'reasons': c['reasons'], 'review': c['review'],
                               'heard': c['heard'], 'sounds': c['sounds'], 'vowels': c['vowels'], 'hnr_db': c['hnr_db'],
                               'hygiene': c['hygiene'],
                               'try': t + 1, 'how': c['how'], 'seed': seed, 'speed': c['speed'], 'cuts': c['cuts'],

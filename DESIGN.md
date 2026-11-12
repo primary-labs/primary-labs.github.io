@@ -10,9 +10,10 @@ check the rest by hand.
    below). No lab uses yellow or green to mean anything else, with one exception named under Colors.
 2. **Warm, calm surroundings.** A cream page, white cards with a soft shadow, and beige lines. The
    space around the activity stays quiet so the activity stands out.
-3. **Big and tappable.** Tap targets are at least 44px and buttons at least 48px. The one exception
-   is `.btn--sm` (40px), used only in teacher areas. Buttons are pill-shaped with a "key" look: a
-   darker bottom edge that presses down on tap.
+3. **Big and tappable.** Tap targets are at least 44px. Standard `.btn` buttons and segmented
+   buttons are at least 48px; radio labels, icon buttons and pills can be 44px. The teacher-only `.btn--sm`
+   exception is 40px. Primary and listen buttons have a darker bottom edge that presses down on
+   tap. Secondary buttons use a border without that edge.
 4. **One typeface.** Andika, which has single-story a and g for early readers. Bold (700) for
    anything a child taps or reads. 18px body text, and very large letters and numbers in the activity.
 5. **An obvious focus ring.** A white-and-ink double ring on everything focusable. It always wins

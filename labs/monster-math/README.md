@@ -12,7 +12,7 @@ It is aligned to NYS Next Generation Mathematics standards:
 | Setting | What kids do |
 | --- | --- |
 | **Add** | Two groups of friends. Tap each one to count it (it gets a number badge), then pick the total from three answers. |
-| **Minus** | One group. Tap friends to cross them out. The answers unlock once the right number is crossed out. Then count the ones left and pick the answer. |
+| **Minus** | One group. Tap friends to cross them out. The answers unlock once the right number is crossed out. Tap a crossed friend to undo, even after the answers unlock. Undo clears counting badges and locks answers again. Then count the ones left and pick the answer. |
 | **Friends** | Monsters or robots. Same problems, different pictures and sound effects. |
 | **Numbers** | Up to 5, or up to 10. |
 
@@ -36,7 +36,7 @@ No build step and no dependencies. Serve the site root (`python3 -m http.server 
 
 Every spoken line has an id in `js/phrases.js` (for example `problem-add-3-2` â†’ "three plus two"), and every line plays from a clip in `assets/audio/phrases/`. The page doesn't rely on the device's built-in voice, so it sounds the same on every computer. That voice is used only if a clip fails to load, or for a new line that has no clip yet.
 
-**The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, the same open-source voice model (Apache-2.0) as Letter Chains. They were made ahead of time, and each one was checked automatically: one recognizer had to hear exactly the words of its line, a second one exactly its sounds (so "six" can't sound like "sex"), and further checks look for glitches such as a stray pause or the sound cutting out. `../../tools/voice/README.md` explains how. Don't use macOS voices: Apple allows them for personal use only.
+**The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, the same open-source voice model (Apache-2.0) as Letter Chains. They were made ahead of time and checked with word recognition, approximate phoneme comparisons and checks for pauses or clipped endings. The phoneme comparison tolerates some recognizer variation; passing does not guarantee exact pronunciation. Unresolved short i/e/a distinctions need listening rather than an automatic remake. `../../tools/voice/README.md` explains how. Don't use macOS voices: Apple allows them for personal use only.
 
 - After adding or changing a line in `js/phrases.js`, make its clip with `../../tools/voice/monster_math.py --only <id>` (see its README, or the `voice` skill), copy the MP3 into `assets/audio/phrases/`, and run `node tools/build-audio.js`. The tests fail until every line has a clip, and every clip is a 96 kbps MP3.
 - `node tools/list-phrases.js` prints every id and its text as JSON. The voice tool reads this.
@@ -49,7 +49,7 @@ Every spoken line has an id in `js/phrases.js` (for example `problem-add-3-2` â†
 node --test labs/monster-math/test/
 ```
 
-They check problem generation (ranges, answer choices, no problem twice in a row), that every line has a phrase and every phrase has a clip, the clip player (a clip that fails to download plays once the connection is back, so the device voice is only a stopgap), the audio tools, and the control icons. The site's security and design rules are checked for every page by `node --test test/` at the repo root.
+Interaction fixtures cover changing friends, repeated settings, subtraction undo and keyboard recovery after a wrong answer or Next. They also check problem generation (ranges, answer choices, no problem twice in a row), that every line has a phrase and every phrase has a clip, the clip player (a clip that fails to download plays once the connection is back, so the device voice is only a stopgap), the audio tools, and the control icons. The site's security and design rules are checked for every page by `node --test test/` at the repo root.
 
 ## Files
 

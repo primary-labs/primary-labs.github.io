@@ -93,7 +93,6 @@
   PL.tile = function (id) { return BY_ID[id] || null; };
 
   /* Bundled letter-sound clips (assets/audio/sounds/<name>.js). */
-  PL.SOUND_IDS = PL.TILES.map(function (t) { return t.sound; }).filter(function (s, i, a) { return a.indexOf(s) === i; });
 
   /* The lesson's first set, and the default until a teacher picks other tiles. */
   PL.START_SET = ['a', 'i', 'o', 't', 'd', 'c', 'g', 'n'];
@@ -234,7 +233,7 @@
   /* Built-in chains for the start set. Each step changes exactly ONE sound: beginning, middle, or end. */
   PL.CHAINS = [
     { id: 'c1', name: 'Cat to Dad', words: ['cat', 'cot', 'dot', 'dog', 'dig', 'did', 'dad'] },
-    { id: 'c2', name: 'Can to Nod', words: ['can', 'tan', 'tin', 'ton', 'tot', 'not', 'nod'] },
+    { id: 'c2', name: 'Can to Dig', words: ['can', 'tan', 'tad', 'dad', 'did', 'dig'] },
     { id: 'c3', name: 'Tag to Gig', words: ['tag', 'tad', 'dad', 'did', 'dig', 'gig'] },
     { id: 'c4', name: 'Short o Trail', words: ['dog', 'dot', 'cot', 'cod', 'nod', 'not', 'tot'] },
     { id: 'c5', name: 'Mix It Up', words: ['tin', 'tan', 'can', 'cat', 'cot', 'cog', 'dog'] }
@@ -359,43 +358,4 @@
     return ph.indexOf('?') === -1 && PL.BLOCKED_SOUNDS.indexOf(ph.join('')) !== -1;
   };
 
-  /* Validates a teacher-made chain. Returns { ok, words, error }.
-     Words are 2 or 3 tiles (ship is sh · i · p), using any letters. Each step changes exactly one tile.
-     Pass saved for a chain read back from storage: chains saved before tiles could hold more than one
-     letter may fit only letter by letter, and a teacher shouldn't lose them. New chains must fit the tiles. */
-  PL.validateChain = function (raw, saved) {
-    var words = String(raw || '')
-      .toLowerCase()
-      .split(/[\s,>→\-–—]+/)
-      .filter(Boolean);
-    if (words.length < 2) return { ok: false, error: 'Type at least two words, like: cat, cot, dot' };
-    if (words.length > 12) return { ok: false, error: 'Keep chains to 12 words or fewer.' };
-    var first = check(words, PL.split);
-    if (first.ok || !saved) return first;
-    var letters = check(words, PL.splitLetters);
-    return letters.ok ? letters : first;
-  };
-
-  function check(words, split) {
-    for (var i = 0; i < words.length; i++) {
-      var w = words[i];
-      if (!/^[a-z]+$/.test(w)) return { ok: false, error: '"' + w + '" should use only the letters a to z.' };
-      if (w.length > 6) return { ok: false, error: '"' + w + '" is too long. Use words with 2 or 3 sounds.' };
-      var tiles = split(w);
-      if (tiles.length < 2 || tiles.length > 3) {
-        return { ok: false, error: '"' + w + '" needs 2 or 3 sounds, like "at", "cat", or "ship" (sh · i · p).' };
-      }
-      if (PL.isBlocked(tiles)) return { ok: false, error: '"' + w + '" is not a good fit for kids. Try another word.' };
-      if (i > 0) {
-        var before = split(words[i - 1]);
-        if (before.length !== tiles.length) {
-          return { ok: false, error: 'Keep every word in a chain the same number of sounds. "' + words[i - 1] + '" and "' + w + '" are not.' };
-        }
-        if (PL.changedIndex(before, tiles) === -1) {
-          return { ok: false, error: '"' + words[i - 1] + '" → "' + w + '" should change exactly one sound.' };
-        }
-      }
-    }
-    return { ok: true, words: words, split: split === PL.splitLetters ? 'letters' : 'tiles' };
-  }
 })();

@@ -1,5 +1,5 @@
 // Paths and commands in a doc: every path names a file or folder in the repo, every script a
-// command runs exists, and every --flag it passes is one the script reads.
+// command runs exists, and flags have quoted names in that script or its local imports.
 'use strict';
 const path = require('path');
 const { resolve, join } = require('./repo');
@@ -36,6 +36,7 @@ function checkPath(repo, doc, ref, cwd = null) {
   return found ? [] : [`\`${ref}\` not found`];
 }
 
+// Flag heuristic only: quoted names can also occur in comments or unrelated strings.
 // The --flags a script reads appear in its source as '--name' (argparse, argv.includes) or as
 // 'name' (a helper that adds the dashes).
 function readsFlag(src, flag) {
