@@ -54,14 +54,18 @@ Light theme only. Every page sets `<meta name="theme-color" content="#FFF8EC">`.
 | `--consonant` / `-dark` / `-soft` | `#2160B0` / `#153F76` / `#DDEBFB` | consonant (reading labs only) |
 
 A lab may add colors for its content and keeps them in its own CSS: Monster Math's monster and
-robot groups and its red X (`--cross`), and Letter Chains' traffic-light lamps (`--go`, `--slow`,
-`--stop`). The lamps are the one exception to the yellow and green rule: green, yellow and red mark
+robot groups and its red X (`--cross`), Letter Chains' traffic-light lamps (`--go`, `--slow`,
+`--stop`, copied in the home page's sample), and Sentence Builder's slot colors (`--job-who` and the rest), which stay clear of yellow,
+green, red and blue. The lamps are the one exception to the yellow and green rule: green, yellow and red mark
 the beginning, middle and end sound.
 
-## Type, shape, depth
+## Typography
 
 - `--font`: Andika, then Trebuchet MS and the system font. Body 18px (17px under 420px wide), line
   height 1.5.
+
+## Shape and depth
+
 - Corners: `--radius-sm` 14px (wells, inputs), `--radius` 22px (cards), `--radius-lg` 32px (the
   activity panel). Buttons, pills and nav links use 999px, and icon buttons and pill numbers 50%. Small parts
   of shared controls use their own sizes: 10px for the skip link, 12px for segmented options and the
@@ -100,6 +104,7 @@ the beginning, middle and end sound.
 | `.site-footer`, `.footer-brand` | the footer |
 | `.toast` | a short status message at the bottom |
 | `.sr-only`, `.skip-link` | accessibility helpers |
+| `.teachers` and its `teachers-` parts | every lab's "For teachers" notes: a closed `<details>` under the activity with How to use it, Standards and Tips, in that order. Mostly text; links in it are ink, since blue means consonant. A setting may sit here only if changing it never throws away a student's work (Sentence Builder's length setting); other settings go on the activity or behind a teacher gate |
 
 Shared animations: `pop`, `shake`, `bounce`, `rise`. `toast-in` belongs to `.toast`.
 
@@ -110,6 +115,33 @@ Shared animations: `pop`, `shake`, `bounce`, `rise`. `toast-in` belongs to `.toa
   <button type="button" aria-pressed="true">up to 5</button>
   <button type="button" aria-pressed="false">up to 10</button>
 </div>
+```
+
+The teacher notes, closed by default. Lab-only sections (Sound Boxes' picture words) go between them.
+
+```html
+<details class="teachers">
+  <summary class="teachers-toggle">
+    <svg class="teachers-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false">…</svg>
+    <h2 class="teachers-title">For teachers</h2>
+    <span class="teachers-hint">How to use it, standards and tips</span>
+  </summary>
+  <div class="card teachers-body">
+    <p class="teachers-lede">What the lab practices, in two or three sentences.</p>
+    <h3>How to use it</h3>
+    <ol class="teachers-steps"><li><strong>Read.</strong> …</li></ol>
+    <h3>Standards</h3>
+    <div class="teachers-standards">
+      <div class="teachers-standard">
+        <p class="teachers-standard-code">1RF3c</p>
+        <blockquote>Decode regularly spelled one-syllable words.</blockquote>
+        <p><strong>Where:</strong> …</p>
+      </div>
+    </div>
+    <h3>Tips</h3>
+    <ul class="teachers-list"><li>…</li></ul>
+  </div>
+</details>
 ```
 
 ## Rules for page CSS
@@ -123,7 +155,7 @@ Each page loads `primary-labs.css` first, then its own stylesheet. The page styl
 
 ## Styling a new lab
 
-1. Link `../../assets/primary-labs.css` before `css/styles.css`. Point the favicon and font preload
+1. Link `../../assets/primary-labs.css` before the lab's own stylesheet. Point the favicon and font preload
    at `../../assets/`.
 2. Set `theme-color` to `#FFF8EC`.
 3. Use the shared header with a `.lab-title`.
@@ -131,4 +163,6 @@ Each page loads `primary-labs.css` first, then its own stylesheet. The page styl
 5. Use yellow only for "look here" and green only for "correct". Red and blue mean vowel and
    consonant, and only in reading labs.
 6. Use drawn SVG icons for controls, not emoji.
-7. Run `node --test test/`, then look at the page at 390px and desktop widths, and Tab through it.
+7. Put the teacher notes under the activity (see Shared components). `test/site.test.js` checks that
+   every lab has them.
+8. Run `node --test test/`, then look at the page at 390px and desktop widths, and Tab through it.

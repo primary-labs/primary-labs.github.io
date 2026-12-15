@@ -236,6 +236,45 @@ a.lab-title:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pill[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .pill[aria-pressed="true"] .pill-num { background: var(--yellow); color: var(--ink); }
 
+/* ---------------------------------------------------------------- teacher notes */
+
+/* Every lab's "For teachers" notes. Closed, they are one quiet line under the activity, so children
+   don't land in a page of text. A setting may sit in them only if changing it never throws away a
+   student's work. The toggle is as wide as its words, so its hover and focus ring don't run the
+   width of the page. */
+.teachers-toggle {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; width: fit-content; max-width: 100%;
+  min-height: 48px; padding: 6px 12px 6px 8px;
+  list-style: none; cursor: pointer; color: var(--ink-soft); border-radius: var(--radius-sm);
+}
+.teachers-toggle::-webkit-details-marker { display: none; }
+@media (hover: hover) { .teachers-toggle:hover { color: var(--ink); background: var(--bg-deep); } }
+.teachers-chev { width: 20px; height: 20px; flex: none; transition: transform .2s; }
+.teachers[open] .teachers-chev { transform: rotate(90deg); }
+.teachers-title { font-size: 20px; }
+/* Open, the title heads the notes: dark, and a step above the 19px headings inside. */
+.teachers[open] .teachers-title { color: var(--ink); }
+.teachers-hint { font-size: 15px; }
+.teachers-body { display: grid; gap: 12px; margin-top: 8px; }
+.teachers h3 { font-size: 19px; margin: 12px 0 0; }
+.teachers-body > p { max-width: 70ch; }
+.teachers-lede { color: var(--ink-soft); }
+.teachers-steps, .teachers-list { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; max-width: 75ch; }
+.teachers-standards { display: grid; gap: 14px; }
+@media (min-width: 820px) { .teachers-standards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.teachers-standard {
+  border: 2px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px;
+  display: grid; gap: 8px; align-content: start;
+}
+.teachers-standard-code {
+  justify-self: start; padding: 2px 12px; border-radius: 999px; background: var(--ink); color: #FFFFFF;
+  font-weight: 700; font-size: 16px;
+}
+.teachers-standard blockquote { margin: 0; padding-left: 12px; border-left: 4px solid var(--line); font-style: italic; }
+/* Blue means consonant, so links in the notes are ink, like the home page's text links. */
+.teachers a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+.teachers code { white-space: nowrap; font-size: .9em; background: var(--bg-deep); padding: 1px 6px; border-radius: 6px; }
+
 /* ---------------------------------------------------------------- footer + toast */
 
 .site-footer {

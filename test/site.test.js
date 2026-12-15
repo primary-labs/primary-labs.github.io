@@ -17,7 +17,9 @@ const SHARED_CLASSES = ['skip-link', 'sr-only', 'site-header', 'header-inner', '
   'brand-name', 'lab-title', 'site-nav', 'btn', 'btn-icon', 'icon-btn', 'card', 'panel', 'segmented',
   'seg', 'pill', 'pill-num', 'note', 'fine', 'site-footer', 'footer-brand', 'toast',
   'btn--primary', 'btn--big', 'btn--ghost', 'btn--sm', 'btn--listen', 'btn--tool', 'btn--danger',
-  'icon-btn--danger'];
+  'icon-btn--danger', 'teachers', 'teachers-toggle', 'teachers-chev', 'teachers-title', 'teachers-hint',
+  'teachers-body', 'teachers-lede', 'teachers-steps', 'teachers-list', 'teachers-standards', 'teachers-standard',
+  'teachers-standard-code'];
 
 // The shared tokens and their exact values (from Letter Chains).
 const TOKENS = {
@@ -162,6 +164,20 @@ for (const [name, page] of PAGES) {
       assert.deepEqual(sharedRestyles(css), [], `${f} restyles a shared class`);
     }
   });
+
+  // Teachers find the notes in the same place, in the same order, in every lab.
+  if (name !== 'home') {
+    test(`${name}: has the shared teacher notes`, () => {
+      const notes = html.match(/<details class="teachers">([\s\S]*?)<\/details>/);
+      assert.ok(notes, 'a <details class="teachers"> block');
+      assert.match(notes[1], /<h2 class="teachers-title">For teachers<\/h2>/);
+      const heads = [...notes[1].matchAll(/<h3\b[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1]);
+      const core = heads.filter((h) => ['How to use it', 'Standards', 'Tips'].includes(h));
+      assert.deepEqual(core, ['How to use it', 'Standards', 'Tips']);
+      assert.doesNotMatch(notes[1], /class="(card-lede|steps|tips|standards|standard|standard-code)"/,
+        'uses the shared teachers- classes');
+    });
+  }
 
   // ---------------------------------------------------------------- copy
 

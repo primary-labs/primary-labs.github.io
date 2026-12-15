@@ -55,7 +55,7 @@ AGENTS.md has the full list of steps. Write the docs this way:
 - Name the standards in four places: README bullets written `- **1RF3c**: wording` (quoted from the
   NYS document), the page's `<meta name="description">` ending "Aligned to NYS Next Generation ELA
   1RF3c and 1R1.", the home page's `lab-meta` line ("Grade 1 · Reading · NYS 1RF3c, 1R1"), and the
-  teacher notes' Standards section if the page has one.
+  Standards section of the page's teacher notes.
 - A standard the lab touches but doesn't claim goes in a sentence ("Not claimed: **1RF2a** ..."),
   never in a bullet.
 - Other docs list the labs by name, mostly the voice skill and `tools/voice/README.md`. Search the

@@ -68,17 +68,70 @@
         </a>
       </div>
 
-      <aside class="teacher-strip">
-        <span class="teacher-strip-icon" data-art="shield"></span>
-        <p><strong>Teachers:</strong> this page follows NYS Next Generation ELA standards
-          <abbr title="Create new words by manipulating individual sounds (phonemes) in spoken one-syllable words.">1RF2b</abbr>,
-          <abbr title="Manipulate individual sounds (phonemes) in single-syllable spoken words.">1RF2c</abbr>,
-          <abbr title="Know the letter-sound correspondences for common blends and consonant digraphs (e.g., sh, ch, th).">1RF3a</abbr>,
-          <abbr title="Decode long vowel sounds in regularly spelled one-syllable words (e.g., final –e conventions and common vowel teams).">1RF3b</abbr> and
-          <abbr title="Decode regularly spelled one-syllable words.">1RF3c</abbr>.
-          Pick the letters your class has learned, and record your own voice for every sound and word. Recordings stay in this browser.</p>
-        <a class="btn btn--ghost" href="#teacher">Teacher Corner</a>
-      </aside>
+      <!-- Teacher notes stay closed, so children see one quiet line instead of a page of text. -->
+      <details class="teachers">
+        <summary class="teachers-toggle">
+          <svg class="teachers-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h2 class="teachers-title">For teachers</h2>
+          <span class="teachers-hint">How to use it, standards and tips</span>
+        </summary>
+        <div class="card teachers-body">
+          <p class="teachers-lede">Each chain changes one sound at a time to make a new word, like cat to cot to dot. Kids hear
+            the new word, find the sound that changed, and swap one tile. Pick the letters your class has learned in
+            Teacher Corner, and the page builds chains from them.</p>
+
+          <h3>How to use it</h3>
+          <p>A 5-minute chaining routine:</p>
+          <ol class="teachers-steps">
+            <li><strong>Say it.</strong> Play the new word (or say it yourself). Kids repeat it.</li>
+            <li><strong>Find it.</strong> Ask: "Which sound changed: beginning, middle, or end?" Use the traffic lights: green, yellow, red.</li>
+            <li><strong>Swap it.</strong> A student taps that tile, then taps the new letter.</li>
+            <li><strong>Blend it.</strong> Press <em>Blend it</em>. Say each sound as it lights up, then say it fast.</li>
+            <li><strong>Use it.</strong> Read the sentence when one is shown, or say one together. Ask a student to make their own sentence.</li>
+          </ol>
+
+          <h3>Standards</h3>
+          <p class="teachers-lede">NYS Next Generation English Language Arts Learning Standards: Grade 1, Reading Foundations (RF2: Demonstrate understanding of spoken words, syllables, and sounds. RF3: Know and apply phonics and word analysis skills in decoding words).</p>
+          <div class="teachers-standards">
+            <div class="teachers-standard">
+              <p class="teachers-standard-code">1RF2b</p>
+              <blockquote>Create new words by manipulating individual sounds (phonemes) in spoken one-syllable words.</blockquote>
+              <p><strong>Where:</strong> Each link in a chain makes a new word by changing one sound: cat → cot → dot. Kids hear the new word, then build it by swapping one tile.</p>
+            </div>
+            <div class="teachers-standard">
+              <p class="teachers-standard-code">1RF2c</p>
+              <blockquote>Manipulate individual sounds (phonemes) in single-syllable spoken words.</blockquote>
+              <p><strong>Where:</strong> Every link in a chain asks, "Which sound changed: beginning, middle, or end?" Kids tap that sound's tile, then the new tile. <em>Sound Spy</em> practices finding a sound's position. <em>Hint</em> lights up the position that changes.</p>
+            </div>
+            <div class="teachers-standard">
+              <p class="teachers-standard-code">1RF3a</p>
+              <blockquote>Know the letter-sound correspondences for common blends and consonant digraphs (e.g., sh, ch, th).</blockquote>
+              <p><strong>Where:</strong> Turn on the digraphs (sh, ch, th, wh, ck, ng, nk). Each is one tile, said as one unit. Kids hear it in <em>Meet the Sounds</em> and swap it in chains like chip → ship → shop.</p>
+            </div>
+            <div class="teachers-standard">
+              <p class="teachers-standard-code">1RF3b</p>
+              <blockquote>Decode long vowel sounds in regularly spelled one-syllable words (e.g., final –e conventions and common vowel teams).</blockquote>
+              <p><strong>Where:</strong> Turn on vowel teams (ai, ay, ee, ea, oa, igh) and silent e (a_e, i_e, o_e, u_e). In chains like cap → cape → tape, kids see the quiet e join the vowel.</p>
+            </div>
+            <div class="teachers-standard">
+              <p class="teachers-standard-code">1RF3c</p>
+              <blockquote>Decode regularly spelled one-syllable words.</blockquote>
+              <p><strong>Where:</strong> Every word in a chain is a regularly spelled one-syllable word built only from the tiles you turned on. <em>Blend it</em> lights up and plays each sound while kids say it too, then the arrow sweeps and they say the whole word fast. After every new word, the page blends it once more.</p>
+            </div>
+          </div>
+
+          <h3>Tips</h3>
+          <ul class="teachers-list">
+            <li>Vowel tiles are <span class="chip chip--vowel">red</span> and consonant tiles are <span class="chip chip--consonant">blue</span>. Every word has one red tile.</li>
+            <li>Each tile always says the same sound. Short o is the "ah" of dot, c and g are always hard, th is the th of thumb, oo is the oo of moon, and ow and ou say /ow/ as in cow.</li>
+            <li>Keep stop sounds short (/t/, /d/, /k/, /g/). Stretch /nnn/.</li>
+            <li>Short o is the hardest vowel for many first graders. The "Short o Trail" chain keeps the vowel the same, so kids can focus on the beginning and end sounds.</li>
+            <li>On a projector or interactive board, students can also type single letters on the keyboard. Arrow keys pick a tile.</li>
+            <li>Open <a href="#teacher">Teacher Corner</a> to pick your class's letters, record your voice for every sound and word, choose how long recordings are kept, and make your own chains. Press and hold its button to open it.</li>
+            <li>Until you record a sound or word, the page uses a computer voice. Recordings stay in this browser, and nothing kids do is sent anywhere.</li>
+          </ul>
+        </div>
+      </details>
     </section>
 
     <!-- ===================== SOUNDS ===================== -->
@@ -186,7 +239,7 @@
     <section class="view" id="view-teacher" data-view="teacher" aria-labelledby="teacher-title" hidden>
       <div class="view-head">
         <h1 id="teacher-title">Teacher Corner</h1>
-        <p class="view-lede">Pick your class's letters, record your voice, make your own chains, and see how this lesson maps to the standards.</p>
+        <p class="view-lede">Pick your class's letters, record your voice, and make your own chains.</p>
       </div>
 
       <div class="gate" id="gate">
@@ -274,56 +327,6 @@
           <p class="form-msg" id="chainFormMsg" role="status" aria-live="polite"></p>
           <ul class="custom-list" id="customList"></ul>
           <p class="fine">Custom chains are saved in this browser only.</p>
-        </div>
-
-        <div class="card card--standards">
-          <h2>Standards</h2>
-          <p class="card-lede">NYS Next Generation English Language Arts Learning Standards: Grade 1, Reading Foundations (RF2: Demonstrate understanding of spoken words, syllables, and sounds. RF3: Know and apply phonics and word analysis skills in decoding words).</p>
-          <div class="standards">
-            <div class="standard">
-              <p class="standard-code">1RF2b</p>
-              <blockquote>Create new words by manipulating individual sounds (phonemes) in spoken one-syllable words.</blockquote>
-              <p><strong>Where:</strong> Each link in a chain makes a new word by changing one sound: cat → cot → dot. Kids hear the new word, then build it by swapping one tile.</p>
-            </div>
-            <div class="standard">
-              <p class="standard-code">1RF2c</p>
-              <blockquote>Manipulate individual sounds (phonemes) in single-syllable spoken words.</blockquote>
-              <p><strong>Where:</strong> Every link in a chain asks, "Which sound changed: beginning, middle, or end?" Kids tap that sound's tile, then the new tile. <em>Sound Spy</em> practices finding a sound's position. <em>Hint</em> lights up the position that changes.</p>
-            </div>
-            <div class="standard">
-              <p class="standard-code">1RF3a</p>
-              <blockquote>Know the letter-sound correspondences for common blends and consonant digraphs (e.g., sh, ch, th).</blockquote>
-              <p><strong>Where:</strong> Turn on the digraphs (sh, ch, th, wh, ck, ng, nk). Each is one tile, said as one unit. Kids hear it in <em>Meet the Sounds</em> and swap it in chains like chip → ship → shop.</p>
-            </div>
-            <div class="standard">
-              <p class="standard-code">1RF3b</p>
-              <blockquote>Decode long vowel sounds in regularly spelled one-syllable words (e.g., final –e conventions and common vowel teams).</blockquote>
-              <p><strong>Where:</strong> Turn on vowel teams (ai, ay, ee, ea, oa, igh) and silent e (a_e, i_e, o_e, u_e). In chains like cap → cape → tape, kids see the quiet e join the vowel.</p>
-            </div>
-            <div class="standard">
-              <p class="standard-code">1RF3c</p>
-              <blockquote>Decode regularly spelled one-syllable words.</blockquote>
-              <p><strong>Where:</strong> Every word in a chain is a regularly spelled one-syllable word built only from the tiles you turned on. <em>Blend it</em> lights up and plays each sound while kids say it too, then the arrow sweeps and they say the whole word fast. After every new word, the page blends it once more.</p>
-            </div>
-          </div>
-
-          <h3>A 5-minute chaining routine</h3>
-          <ol class="routine">
-            <li><strong>Say it.</strong> Play the new word (or say it yourself). Kids repeat it.</li>
-            <li><strong>Find it.</strong> Ask: "Which sound changed: beginning, middle, or end?" Use the traffic lights: green, yellow, red.</li>
-            <li><strong>Swap it.</strong> A student taps that tile, then taps the new letter.</li>
-            <li><strong>Blend it.</strong> Press <em>Blend it</em>. Say each sound as it lights up, then say it fast.</li>
-            <li><strong>Use it.</strong> Read the sentence when one is shown, or say one together. Ask a student to make their own sentence.</li>
-          </ol>
-
-          <h3>Tips</h3>
-          <ul class="tips">
-            <li>Vowel tiles are <span class="chip chip--vowel">red</span> and consonant tiles are <span class="chip chip--consonant">blue</span>. Every word has one red tile.</li>
-            <li>Each tile always says the same sound. Short o is the "ah" of dot, c and g are always hard, th is the th of thumb, oo is the oo of moon, and ow and ou say /ow/ as in cow.</li>
-            <li>Keep stop sounds short (/t/, /d/, /k/, /g/). Stretch /nnn/.</li>
-            <li>Short o is the hardest vowel for many first graders. The "Short o Trail" chain keeps the vowel the same, so kids can focus on the beginning and end sounds.</li>
-            <li>On a projector or interactive board, students can also type single letters on the keyboard. Arrow keys pick a tile.</li>
-          </ul>
         </div>
 
         <div class="lock-row">

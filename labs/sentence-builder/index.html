@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Static page: scripts and styles come only from this site, and connect-src 'none' means no
+       script can send data anywhere. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Sentence Builder | Primary Labs</title>
+  <meta name="description" content="Grade 1 reading: build the sentence that tells about each picture in a short story, then grow it one step at a time, from The dog runs. to The big dog runs fast to the pond. Aligned to NYS Next Generation ELA 1RF3c and 1R7, and NYS Language conventions (Anchor Standard L1).">
+  <meta name="theme-color" content="#FFF8EC">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/primary-labs.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/story.css">
+  <link rel="stylesheet" href="css/teachers.css">
+</head>
+<body>
+  <a class="skip-link" href="#builder">Skip to the activity</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../" aria-label="Primary Labs home">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="13" fill="#1F2A44"/><path d="M18.5 10 H29.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><path d="M21 11 V20 L13 33.5 Q11 38 16 38 H32 Q37 38 35 33.5 L27 20 V11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/><path d="M16.6 29 H31.4 L33.6 33 Q34.6 35.5 31.8 35.5 H16.2 Q13.4 35.5 14.4 33 Z" fill="#FFC93C"/><circle cx="21" cy="24.5" r="2.2" fill="#E4572E"/><circle cx="27" cy="22" r="1.7" fill="#5AA9FF"/></svg>
+        <span class="brand-name">Primary Labs</span>
+      </a>
+      <h1 class="lab-title">Sentence Builder</h1>
+      <div class="header-tools">
+        <!-- The story list opens over the page, so it doesn't push the activity down. -->
+        <div class="stories-menu">
+          <button type="button" class="btn btn--tool stories-btn" id="storiesBtn" aria-expanded="false" aria-controls="storiesPanel"><span class="btn-icon" data-icon="book"></span><span class="stories-btn-label">Stories</span></button>
+          <div class="stories-panel" id="storiesPanel" role="region" aria-labelledby="stories-title" hidden>
+            <h2 class="stories-title" id="stories-title">Stories</h2>
+            <p class="fine">A story you leave before it's done keeps its words until you close the page.</p>
+            <nav class="picker" id="picker" aria-label="Pick a story"></nav>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="sfx" aria-pressed="true" aria-label="Sound effects"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <section class="panel builder" id="builder" tabindex="-1" aria-labelledby="storyTitle">
+      <div class="builder-top">
+        <div class="prompt-row">
+          <p class="prompt" id="prompt"></p>
+          <button type="button" class="icon-btn" id="promptBtn" aria-label="Hear the directions"></button>
+        </div>
+        <button type="button" class="btn btn--listen" id="hearBtn"><span class="btn-icon" data-icon="speaker"></span><span>Hear the story</span></button>
+      </div>
+
+      <div class="scene" id="scene" role="img"></div>
+
+      <div class="frame" id="frame" role="group" aria-label="The sentence"></div>
+
+      <div class="tray" id="tray" role="group" aria-label="Word tiles" tabindex="-1"></div>
+      <div class="next-row" id="nextRow" tabindex="-1" hidden>
+        <button type="button" class="btn btn--primary btn--big" id="nextBtn">Next picture <span class="btn-icon" data-icon="next"></span></button>
+      </div>
+      <div class="done" id="done" tabindex="-1" hidden>
+        <p class="done-title" id="doneTitle">Your story is done!</p>
+        <div class="done-actions">
+          <button type="button" class="btn btn--primary btn--big" id="nextStoryBtn">Next story <span class="btn-icon" data-icon="next"></span></button>
+          <button type="button" class="btn btn--ghost" id="againBtn"><span class="btn-icon" data-icon="again"></span>Do it again</button>
+        </div>
+      </div>
+
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+
+      <article class="story-card" id="storyCard">
+        <h2 class="story-title" id="storyTitle"></h2>
+        <ol class="rows" id="rows" aria-label="The story so far"></ol>
+      </article>
+    </section>
+
+    <!-- Teacher notes stay closed, so children see one quiet line instead of a page of text. -->
+    <details class="teachers">
+      <summary class="teachers-toggle">
+        <svg class="teachers-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 class="teachers-title">For teachers</h2>
+        <span class="teachers-hint">How long sentences grow, how to use it, standards and tips</span>
+      </summary>
+      <div class="card teachers-body">
+        <p class="teachers-lede">Each story has four pictures. For each one, students build the sentence that tells about it by
+          tapping word tiles into slots: first who and does what (<em>The dog runs.</em>), then, one step at a time,
+          what kind, how and where (<em>The big dog runs fast to the pond.</em>). At each step the picture gains the new
+          detail. Every tile is read aloud when it is tapped, so finishing a story does not show independent reading.</p>
+
+        <h3 id="grow-title">How far sentences grow</h3>
+        <div class="segmented grow-seg" id="growSeg" role="group" aria-labelledby="grow-title"></div>
+        <p class="grow-example" id="growExample"></p>
+        <p class="fine">Saved in this browser only. A story a student has started keeps its length, and the
+          others use the new one.</p>
+        <p class="grow-status" id="growStatus" role="status" aria-live="polite"></p>
+
+        <h3>How to use it</h3>
+        <ol class="teachers-steps">
+          <li><strong>Look.</strong> The student looks at the picture and hears the question for the open slot, like "Who is in the picture?"</li>
+          <li><strong>Build.</strong> They tap the tile that tells about the picture. A right tile goes into its slot and is read aloud, and so is each finished sentence.</li>
+          <li><strong>Check.</strong> A tile that doesn't match the picture fades where it is, says its word, and the voice says, "Look at the picture. Try again." Every tile makes a sentence that reads fine, so only the picture tells which one is right.</li>
+          <li><strong>Grow.</strong> The picture changes to show one new detail, with a yellow ring around it, and a new slot opens with three new tiles.</li>
+          <li><strong>Retell.</strong> Each finished sentence joins the story next to the picture, with a small copy of its picture. At the end, have students read the four sentences, then tap <em>Hear the story</em> to check.</li>
+        </ol>
+
+        <h3>The slots</h3>
+        <p>Each slot is labelled with its part of speech and drawn in its own color, and answers a guiding question:</p>
+        <ul class="slot-key">
+          <li><span class="key-chip key-chip--who">Noun</span> <span>answers "Who is in the picture?"</span></li>
+          <li><span class="key-chip key-chip--does">Verb</span> <span>answers "What does it do?"</span></li>
+          <li><span class="key-chip key-chip--kind">Adjective</span> <span>answers "What kind is it?"</span></li>
+          <li><span class="key-chip key-chip--how">Adverb</span> <span>answers "How does it do that?"</span></li>
+          <li><span class="key-chip key-chip--where">Prepositional phrase</span> <span>answers "Where does it do that?" (a preposition, <em>the</em> and a noun)</span></li>
+        </ul>
+
+        <h3>Standards</h3>
+        <p class="teachers-lede">NYS Next Generation English Language Arts Learning Standards, Grade 1.</p>
+        <div class="teachers-standards">
+          <div class="teachers-standard">
+            <p class="teachers-standard-code">1RF3c</p>
+            <blockquote>Decode regularly spelled one-syllable words.</blockquote>
+            <p><strong>Where:</strong> The tiles are short-vowel words students can sound out, plus a few listed below. Tiles are read aloud when tapped, so listen to students read their finished sentences to check decoding.</p>
+          </div>
+          <div class="teachers-standard">
+            <p class="teachers-standard-code">1R7</p>
+            <blockquote>Use illustrations and details in literary and informational texts to discuss story elements and/or topics. (RI&amp;RL)</blockquote>
+            <p><strong>Where:</strong> Every word is chosen from what the picture shows. Ask what in the picture told them <em>big</em>, <em>fast</em> or <em>to the pond</em>.</p>
+          </div>
+        </div>
+        <p>The lab also practices the Language conventions of Anchor Standard L1: "Demonstrate command of the conventions of academic English grammar and usage when writing or speaking." NYS gives these skills no grade code; Appendix A (p. 118) lists them under Core Conventions Skills for Prekindergarten to Grade 2, to be mastered by the end of grade 2:</p>
+        <ul class="teachers-list">
+          <li>"Use frequently occurring nouns and verbs." (Noun and Verb)</li>
+          <li>"Understand and use interrogatives", the question words (the guiding questions: who, what, how, where)</li>
+          <li>"Use frequently occurring prepositions (e.g., to, from, in, out, on, off, for, of, by, with)." (Prepositional phrase: in, on, to)</li>
+          <li>"Produce and expand complete sentences in shared language activities." (each step grows the sentence)</li>
+          <li>"Use frequently occurring adjectives." leading to "Use adjectives or adverbs appropriately." (Adjective and Adverb; adverbs are in reach for grade 1 but not expected there)</li>
+        </ul>
+        <p class="fine">Kindergarten students working at this level practice KRF3b (decode short vowel sounds with common spellings) and KR7 (describe the relationship between illustrations and the text).</p>
+
+        <h3>Tips</h3>
+        <ul class="teachers-list">
+          <li>For students new to it, start with <em>Noun + Verb</em> above, and let sentences grow as they are ready.</li>
+          <li>The sentences use these words that can't be sounded out with short vowels yet: <em>the</em>, <em>to</em>, <em>little</em>, and the -ly words <em>sadly</em> and <em>gladly</em>. Pre-teach any your students don't know.</li>
+          <li>Tap a word in the sentence to hear the sentence so far. Tap a finished sentence to hear it, and the picture or an empty slot to hear the question.</li>
+          <li>Pick a story with the <em>Stories</em> button at the top. To share one, open it and copy the page address. It ends with the story's name, like <code>#wet-dog</code>.</li>
+          <li>There is no timer and no score.</li>
+          <li>The bell at the top turns sound effects off. The voice stays on.</li>
+          <li>The voice is a computer voice. Nothing students do is sent anywhere.</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-brand">Primary Labs</p>
+    <p>Sentence Builder: build and grow the sentences of a picture story</p>
+    <p class="fine">No accounts, no tracking.</p>
+  </footer>
+
+  <script src="js/stories.js"></script>
+  <script src="js/art-looks.js"></script>
+  <script src="js/art-motion.js"></script>
+  <script src="js/art-places.js"></script>
+  <script src="js/art-dog.js"></script>
+  <script src="js/art-pig.js"></script>
+  <script src="js/art-frog.js"></script>
+  <script src="js/art-birds.js"></script>
+  <script src="js/art-scenes.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/build.js"></script>
+  <script src="js/phrases.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="assets/audio/index.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/grow.js"></script>
+  <script src="js/frame.js"></script>
+  <script src="js/tray.js"></script>
+  <script src="js/rows.js"></script>
+  <script src="js/picker.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/controls.js"></script>
+</body>
+</html>

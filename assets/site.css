@@ -1,10 +1,12 @@
 /* Primary Labs home page
    Loads after primary-labs.css, which has the fonts, colors, header, buttons, and footer.
-   This file is only what is special to the home page: the ruled-paper sample and the sections. */
+   This file is only what is special to the home page: the Letter Chains sample and the sections. */
 
 :root {
-  /* Primary handwriting paper */
-  --rule: #A9C8EA;
+  /* Letter Chains' traffic-light lamps: beginning, middle and end sound (DESIGN.md, Colors). */
+  --go: #2BA84A;
+  --slow: #FFC93C;
+  --stop: #E4572E;
 
   /* Type scale (18px base) */
   --t-small: 0.875rem;
@@ -34,51 +36,40 @@ section[id] { scroll-margin-top: 88px; }
 .lede { margin-top: 20px; font-size: var(--t-lede); color: var(--ink-soft); max-width: 32em; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 32px; }
 
-/* ---------- Ruled paper sample ---------- */
-.paper {
+/* ---------- Letter Chains sample ---------- */
+.sample {
   background: var(--bg-deep);
   border-block: 2px solid var(--line);
   padding: 48px 0;
 }
-.paper-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
-@media (min-width: 860px) { .paper-inner { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; } }
+.sample-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
+@media (min-width: 860px) { .sample-inner { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; } }
 
-/* Primary handwriting lines: solid top line, dashed midline at x-height, solid baseline.
-   Positions are in em of the letters, so the lines scale with them. */
-.ruled {
-  --top: 0.128em;
-  --mid: 0.418em;
-  --base: 0.918em;
-  position: relative;
-  font-size: clamp(7.5rem, 22vw, 13rem);
-  min-width: 0;
+/* Drawn like Letter Chains: white letters on red and blue tiles with a darker bottom edge, the
+   changed tile ringed in yellow, and the position light under the word. The gap leaves room for
+   the ring, so it never touches the next tile. */
+.demo-stage { --tile: clamp(72px, 20vw, 132px); display: grid; justify-items: center; gap: 22px; padding: 12px 0; }
+.demo-word { display: flex; gap: max(18px, calc(var(--tile) * 0.18)); }
+.demo-tile {
+  display: inline-grid; place-items: center; width: var(--tile); height: var(--tile);
+  border-radius: calc(var(--tile) * 0.2); padding-bottom: 0.08em;
+  font-weight: 700; font-size: calc(var(--tile) * 0.62); line-height: 1; color: #fff;
 }
-.ruled::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1em;
-  background:
-    linear-gradient(var(--rule), var(--rule)) 0 var(--top) / 100% 3px no-repeat,
-    repeating-linear-gradient(90deg, var(--rule) 0 14px, transparent 14px 26px) 0 var(--mid) / 100% 3px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 var(--base) / 100% 3px no-repeat;
-}
-.word {
-  position: relative; isolation: isolate;
-  display: flex; gap: 0.06em;
-  height: 1em; line-height: 1;
-  font-weight: 700; padding-left: 0.08em;
-}
-.ch { position: relative; display: inline-block; }
-.ch--v { color: var(--vowel); }
-.ch--c { color: var(--consonant); }
-.ch.is-changed::before {
-  content: ""; position: absolute; z-index: -1;
-  left: -0.06em; right: -0.06em; top: var(--top); bottom: calc(1em - var(--base) - 0.06em);
-  background: var(--yellow); border-radius: 0.08em;
-}
-.ch.is-changed { animation: drop-in 260ms ease-out; }
+.demo-tile--v { background: var(--vowel); box-shadow: inset 0 calc(var(--tile) * -0.07) 0 var(--vowel-dark); }
+.demo-tile--c { background: var(--consonant); box-shadow: inset 0 calc(var(--tile) * -0.07) 0 var(--consonant-dark); }
+.demo-tile.is-changed { outline: 5px solid var(--yellow); outline-offset: 4px; animation: drop-in 260ms ease-out; }
 @keyframes drop-in {
-  from { transform: translateY(-0.12em); opacity: 0; }
+  from { transform: translateY(-12px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
+/* Only the lamp for the changed position is lit, on the same side as the sound. Hidden, not
+   removed, on the first word, so nothing below it moves. */
+.demo-light { display: inline-flex; gap: 5px; padding: 5px 8px; border-radius: 999px; background: var(--ink); }
+.demo-light.is-blank { visibility: hidden; }
+.demo-lamp { width: clamp(10px, calc(var(--tile) * 0.12), 16px); aspect-ratio: 1; border-radius: 50%; background: #4B5675; }
+.demo-lamp--go { background: var(--go); }
+.demo-lamp--slow { background: var(--slow); }
+.demo-lamp--stop { background: var(--stop); }
 
 .demo-side { display: grid; gap: 20px; justify-items: start; max-width: 28em; }
 .demo-from { font-size: var(--t-small); color: var(--ink-soft); }
@@ -126,6 +117,7 @@ section[id] { scroll-margin-top: 88px; }
 
 /* Teachers */
 .section--teachers { background: var(--bg-deep); border-top: 2px solid var(--line); }
+.notes-intro { max-width: 65ch; }
 .notes { display: grid; gap: 32px; margin-top: 40px; }
 @media (min-width: 820px) { .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } }
 .tip h3 { font-size: var(--t-h3); line-height: 1.3; }

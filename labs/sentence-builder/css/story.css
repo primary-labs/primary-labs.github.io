@@ -1,0 +1,54 @@
+/* Primary Labs · Sentence Builder: the story so far.
+   One numbered row per picture. A finished row has a small copy of its picture and its sentence
+   (a button: tap it to hear it); the row being built and the rows to come are empty outlines.
+   The row being read lights up yellow. */
+
+:root { --thumb: 72px; --row-size: clamp(17px, 4.6vw, 20px); }
+@media (min-width: 721px) and (max-width: 959px) {
+  /* Upright tablets: the rows two across under the tray. */
+  :root { --thumb: 64px; --row-size: 18px; }
+  .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
+}
+@media (min-width: 960px) {
+  /* Four rows beside the picture: each about a quarter of its height. */
+  :root {
+    --thumb: clamp(52px, calc((var(--scene-h) - 92px) / 4 * 4 / 3), 96px);
+    --row-size: clamp(16px, calc(var(--thumb) * 0.27), 21px);
+  }
+}
+
+.story-card {
+  grid-area: story; align-self: start; display: grid; gap: 8px; min-width: 0;
+  padding: 10px 12px 12px; border: 3px solid var(--line); border-radius: var(--radius);
+}
+.story-title {
+  justify-self: start; margin: 0 -6px; padding: 2px 6px; border-radius: 10px;
+  font-size: 19px; color: var(--ink-soft); transition: background .15s;
+}
+.story-title.is-lit { background: var(--yellow-soft); color: var(--ink); }
+
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.row {
+  display: grid; grid-template-columns: 26px var(--thumb) minmax(0, 1fr); align-items: center; gap: 10px;
+  padding: 3px 6px; border-radius: var(--radius-sm); transition: background .15s;
+}
+.row.is-lit { background: var(--yellow-soft); }
+.row-num {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--bg-deep); color: var(--ink-soft); font-size: 15px; font-weight: 700;
+}
+.row.is-now .row-num { background: var(--ink); color: #FFFFFF; }
+.row-pic { width: var(--thumb); aspect-ratio: 4 / 3; overflow: hidden; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); }
+.row-pic svg { width: 100%; height: 100%; }
+/* A row not built yet: one outline where the picture and sentence will go. */
+.row.is-now::after, .row.is-later::after {
+  content: ''; grid-column: 2 / -1; height: calc(var(--thumb) * 0.75);
+  border: 2px dashed var(--line); border-radius: 10px;
+}
+.row.is-now::after { border-color: var(--ink-soft); }
+/* A 44px tap target that reaches into the row's padding, so rows stay as tall as their picture. */
+.sent {
+  justify-self: start; min-height: 44px; margin: -3px -6px; padding: 2px 6px; border: 0; border-radius: 10px; background: none;
+  text-align: left; color: var(--ink); font-size: var(--row-size); font-weight: 700; line-height: 1.3;
+}
+@media (hover: hover) { .sent:hover { background: var(--bg); } }

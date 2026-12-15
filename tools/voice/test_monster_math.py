@@ -4,8 +4,8 @@ import unittest
 import numpy as np
 
 from monster_math import (breathy, clean_edges, creak_share, ctc_align, cut_after_gap, edge_problems, expected_phones, glitches,
-                          nearest_vowel, number_outliers, phone_diffs, phone_problems, same_words, split_heard, spoken,
-                          vowel_outliers)
+                          nearest_vowel, number_outliers, phone_diffs, phone_problems, rank_take, same_words,
+                          sound_diffs, split_heard, spoken, vowel_outliers)
 
 SR = 24000
 
@@ -368,6 +368,24 @@ class SameWords(unittest.TestCase):
 
     def test_nothing_heard_fails(self):
         self.assertFalse(same_words('nine', ''))
+
+    def test_two_words_written_as_one_match(self):
+        self.assertTrue(same_words('The chick sits.', 'The ChickSits'))
+        self.assertFalse(same_words('The chick sits.', 'The ChickSets'))
+
+
+class RankTake(unittest.TestCase):
+    def test_fewer_problems_win(self):
+        clean = {'reasons': [], 'sound_diffs': 1, 'hnr_db': 5.0}
+        flagged = {'reasons': ['x'], 'sound_diffs': 0, 'hnr_db': 12.0}
+        self.assertLess(rank_take(clean), rank_take(flagged))
+
+    def test_fewer_sounds_heard_differently_win_before_a_clearer_voice(self):
+        # "up" heard as /ɑː p/ beats "up" heard as /b/: both fail, one sound off against two.
+        near = {'reasons': ['1 of 2 sounds differ'], 'sound_diffs': len(sound_diffs('ˌʌp.', 'ɑː p')), 'hnr_db': 7.0}
+        far = {'reasons': ['2 of 2 sounds differ'], 'sound_diffs': len(sound_diffs('ˌʌp.', 'b')), 'hnr_db': 12.0}
+        self.assertLess(rank_take(near), rank_take(far))
+        self.assertLess(rank_take(dict(near, hnr_db=9.0)), rank_take(near))
 
 
 if __name__ == '__main__':

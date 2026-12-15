@@ -48,18 +48,20 @@
       </div>
     </section>
 
-    <!-- Live sample from Letter Chains: change one sound to make a new word. -->
-    <section class="paper" aria-label="Try a letter chain">
-      <div class="wrap paper-inner">
-        <div class="ruled">
-          <p class="word" id="demoWord" aria-hidden="true"><span class="ch ch--c">c</span><span class="ch ch--v">a</span><span class="ch ch--c">t</span></p>
+    <!-- Live sample from Letter Chains, drawn with its tiles, ring and position light:
+         change one sound to make a new word. -->
+    <section class="sample" aria-label="Try a letter chain">
+      <div class="wrap sample-inner">
+        <div class="demo-stage" aria-hidden="true">
+          <p class="demo-word" id="demoWord"><span class="demo-tile demo-tile--c">c</span><span class="demo-tile demo-tile--v">a</span><span class="demo-tile demo-tile--c">t</span></p>
+          <span class="demo-light is-blank" id="demoLight"><span class="demo-lamp"></span><span class="demo-lamp"></span><span class="demo-lamp"></span></span>
         </div>
         <div class="demo-side">
           <p class="demo-from">A sample from <a class="text-link" href="labs/letter-chaining/">Letter Chains</a></p>
           <p class="demo-status" id="demoStatus" aria-live="polite">Change one sound to make a new word. This word is <strong>cat</strong>.</p>
           <ol class="demo-trail" id="demoTrail" aria-label="Words so far"><li aria-current="step">cat</li></ol>
           <button type="button" class="btn btn--ghost" id="demoBtn" hidden>Change one sound</button>
-          <p class="demo-key"><span class="key key--v">Red letters are vowels.</span> <span class="key key--c">Blue letters are consonants.</span></p>
+          <p class="demo-key"><span class="key key--v">Red tiles are vowels.</span> <span class="key key--c">Blue tiles are consonants.</span></p>
         </div>
       </div>
     </section>
@@ -115,6 +117,11 @@
             <p class="lab-meta">Grade 1 · Reading · NYS 1RF3c, 1RF4, 1R1, 1R7</p>
             <p class="lab-desc">Read a short story, then find the picture pieces that go with it.</p>
           </li>
+          <li class="lab-item" data-grade="1" data-subject="reading">
+            <h3><a class="lab-link" href="labs/sentence-builder/">Sentence Builder</a></h3>
+            <p class="lab-meta">Grade 1 · Reading · NYS 1RF3c, 1R7, Language (Anchor Standard L1)</p>
+            <p class="lab-desc">Build a sentence for each picture in a story, then make it grow: The dog runs. The big dog runs fast to the pond.</p>
+          </li>
         </ul>
       </div>
     </section>
@@ -122,6 +129,7 @@
     <section class="section section--teachers" id="teachers" aria-labelledby="teachers-title">
       <div class="wrap">
         <h2 id="teachers-title">For teachers</h2>
+        <p class="notes-intro">Each lab has its own "For teachers" notes at the bottom of its page: how to use it, the standards it covers, and tips.</p>
         <div class="notes">
           <div class="tip">
             <h3>Use it on the classroom screen</h3>
@@ -129,11 +137,11 @@
           </div>
           <div class="tip">
             <h3>Record your own voice</h3>
-            <p>In Letter Chains, record each sound and word once, and the lab plays your recordings instead of the built-in audio.</p>
+            <p>In <a class="text-link" href="labs/letter-chaining/">Letter Chains</a>, record each sound and word once, and the lab plays your recordings instead of the computer voice. Recordings stay for seven days, or less if you choose.</p>
           </div>
           <div class="tip">
-            <h3>Saved on your device</h3>
-            <p>Custom chains stay in your browser. Recordings expire after seven days unless you choose a shorter time; page-only recordings disappear when you reload or close the page. We don't collect any data, and there are no ads.</p>
+            <h3>Saved in this browser only</h3>
+            <p>Letter Chains keeps your chains and letter choices, and Sentence Builder keeps its sentence length. Nothing is collected or sent anywhere, and there are no ads.</p>
           </div>
         </div>
       </div>

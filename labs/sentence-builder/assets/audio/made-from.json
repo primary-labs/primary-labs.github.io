@@ -1,0 +1,572 @@
+{
+ "ask-does": {
+  "text": "What does it do?",
+  "sha256": "ae849de83ae15c131a41ee81bce252a29c997162ce01c17e3da9de27a179cd71",
+  "source": "manifest"
+ },
+ "ask-how": {
+  "text": "How does it do that?",
+  "sha256": "6642f5e455016b3a385cd83b00cab61d4821ee83850aa4d06ffe006a9159fc65",
+  "source": "manifest"
+ },
+ "ask-kind": {
+  "text": "What kind is it?",
+  "sha256": "71e0b1455cdb8c124f18e600b0d131a5714668d927c448d8bd4fd15e72778ab8",
+  "source": "manifest"
+ },
+ "ask-where": {
+  "text": "Where does it do that?",
+  "sha256": "85184799a375bcb3f3fcfded0f967eb60d72d789c95c393a4755b9f999bcc6f6",
+  "source": "manifest"
+ },
+ "ask-who": {
+  "text": "Who is in the picture?",
+  "sha256": "2118091cc1a06ebaf76bba2f4d6bd22fbab3a76e415665745de0014c9092faaf",
+  "source": "manifest"
+ },
+ "big": {
+  "text": "big",
+  "sha256": "517c3a9de7a86f117b8e1c0bc2b9a4378a9fe3306e2dde7471920233f0b71359",
+  "source": "manifest"
+ },
+ "bug": {
+  "text": "bug",
+  "sha256": "cb11f007bcc50befdfb153601044d6caa26792414abe7b42de57c1bf2191b106",
+  "source": "manifest"
+ },
+ "cat": {
+  "text": "cat",
+  "sha256": "1f64001bea5ba8f71d10344c35bb84418cae976532c4f36abd7dfcbd66577384",
+  "source": "manifest"
+ },
+ "chick": {
+  "text": "chick",
+  "sha256": "5799e70104b2f56d53cff1313c7b077b735ae630778d06a56a6f674b1d3b47aa",
+  "source": "manifest"
+ },
+ "digs": {
+  "text": "digs",
+  "sha256": "63c8518a7abfe5eb8132e21262729dbf23914361edece02d0cb084ebb53a06ce",
+  "source": "manifest"
+ },
+ "dog": {
+  "text": "dog",
+  "sha256": "d5c4ddf6ffda583946bd401858028631ff7959f3910b6246d4f6ef9b83bbed04",
+  "source": "manifest"
+ },
+ "done": {
+  "text": "You did it! Now read your story.",
+  "sha256": "ac01322e38fb51db4826c41dd46286a66aa4b36d2fef832a9d473155787e2d6b",
+  "source": "manifest"
+ },
+ "duck": {
+  "text": "duck",
+  "sha256": "2cd7f29cef06d6c9dacd6a6be17e6b0b7711252812d396c5061664dba9818106",
+  "source": "manifest"
+ },
+ "fast": {
+  "text": "fast",
+  "sha256": "b19c2f39a3cdd598b083366b7d5d23bd3cfa6cfe38af2b630bd158a4742e128f",
+  "source": "manifest"
+ },
+ "fish": {
+  "text": "fish",
+  "sha256": "38d63595f04f242b45b62d91851ddcffe5856b3195f387a6680954ed9e3cec5e",
+  "source": "manifest"
+ },
+ "frog": {
+  "text": "frog",
+  "sha256": "7e486760bd55d0d46eef83adf465806d91f28fda9167251fd0336f482e4f4910",
+  "source": "manifest"
+ },
+ "gladly": {
+  "text": "gladly",
+  "sha256": "25145cada4be88354813896de486e555efa2c44ce03954de3aedab45e0c61ca6",
+  "source": "manifest"
+ },
+ "hen-chick-start": {
+  "text": "Let's tell the story of Hen and Chick.",
+  "sha256": "c9ca7e3a17107d08c34e93b14a76fb77a5a6d9ff134881379ebea9afc151fb9d",
+  "source": "manifest"
+ },
+ "hen": {
+  "text": "hen",
+  "sha256": "627db5a473f3e737779f74fa459fe0ec45caa8f2ddce41920029e91facf25c08",
+  "source": "manifest"
+ },
+ "hops": {
+  "text": "hops",
+  "sha256": "6ffa3965cb1160c0cf012c2bb5a9ca3bfee164f44cb649a6ecee02e9e0679787",
+  "source": "manifest"
+ },
+ "hot-pig-start": {
+  "text": "Let's tell the story of The Hot Pig.",
+  "sha256": "c62b49d2c5afb2a835b6bf7d6596a0fbae9657795c4bcd85dbf8d01a5e8e12fc",
+  "source": "manifest"
+ },
+ "hot": {
+  "text": "hot",
+  "sha256": "2ea4fd8bacb46d90de69789e93b164199857e11ee92f64a0fa6424d0c61d32a8",
+  "source": "manifest"
+ },
+ "in-the-mud": {
+  "text": "in the mud",
+  "sha256": "5784d424852c89a0490e321aba6076ef05626d86f8bd4a9b33fb7666f2563e26",
+  "source": "manifest"
+ },
+ "in-the-pond": {
+  "text": "in the pond",
+  "sha256": "668e30adab8cfc32411c284b22614d58006cf53e4f4659ca1cd82cb1094446ee",
+  "source": "manifest"
+ },
+ "in-the-sun": {
+  "text": "in the sun",
+  "sha256": "daf85c217ca417cc20f851fae227c4d2d2cbfd26bfc420397aa58b0b3888c0b6",
+  "source": "manifest"
+ },
+ "in-the-tub": {
+  "text": "in the tub",
+  "sha256": "497f24e13a15ceaa1c4b27c5b49d16d2e00df1aae9e90cf6ef0eb802a28885d6",
+  "source": "manifest"
+ },
+ "jumps": {
+  "text": "jumps",
+  "sha256": "95bb65664418c903b330f0a3911e6c0b9d1f203b834af33b04b89ba589788815",
+  "source": "manifest"
+ },
+ "little-frog-start": {
+  "text": "Let's tell the story of The Little Frog.",
+  "sha256": "ae0e981c9424d17ad4f0816b7fff4cf6d66feb1c1d1ed1868c245b6d8eafa688",
+  "source": "manifest"
+ },
+ "little": {
+  "text": "little",
+  "sha256": "05193e892aa7c39b87ecf4d3e7e33492ca3aed22fbd2ddae31044326e7435fd0",
+  "source": "manifest"
+ },
+ "naps": {
+  "text": "naps",
+  "sha256": "d9b306334d1573ae43a9679a1045e6044ebf126de9592daea8796c9f4b5eb544",
+  "source": "manifest"
+ },
+ "on-the-bed": {
+  "text": "on the bed",
+  "sha256": "b72828863c917f39e60d1ac789ed11f1f986fbad68f81b795156a4f6bb4602e2",
+  "source": "manifest"
+ },
+ "on-the-box": {
+  "text": "on the box",
+  "sha256": "e6a903c49e18f2070c6879a8b069afcbb2ee79b99cdcd7b4f602ac0f87c70c98",
+  "source": "manifest"
+ },
+ "on-the-hen": {
+  "text": "on the hen",
+  "sha256": "7db91bc46ddb4be4ed6a4556f44d172d9d7ab2e1763f9a8252fc61ec3ee353fc",
+  "source": "manifest"
+ },
+ "on-the-log": {
+  "text": "on the log",
+  "sha256": "3aae5fb138bc8f3c44ba239c7bca21966663ddbc3075ab7543643ba20c38d14a",
+  "source": "manifest"
+ },
+ "on-the-rock": {
+  "text": "on the rock",
+  "sha256": "df580a856296974522e16d323e2b986aaa51f0feea18b14b98464a1cdfc89df5",
+  "source": "manifest"
+ },
+ "on-the-tub": {
+  "text": "on the tub",
+  "sha256": "4767963336b3440fea19efec85a8b1fda5350775ff97ff2029b9c2c419d08263",
+  "source": "manifest"
+ },
+ "pig": {
+  "text": "pig",
+  "sha256": "2dfb1774bc99fa1d73d67ec024d0648559d16c30b4f6e8de0201c1c5c36c2512",
+  "source": "manifest"
+ },
+ "read-it": {
+  "text": "Now you read it.",
+  "sha256": "2289956e11a0a6da8e3da3ba2cefa600abc8a2209aafab48eb45f3f632c6d793",
+  "source": "manifest"
+ },
+ "runs": {
+  "text": "runs",
+  "sha256": "3aa33e03aa36533380964774ae3c450c324ce00f7979c17e9824ba8f69e5e8f7",
+  "source": "manifest"
+ },
+ "sadly": {
+  "text": "sadly",
+  "sha256": "8fa8fb7767c6cdecd96821effd617108ca534e095595123545dfdcec0e5d9b0c",
+  "source": "manifest"
+ },
+ "sits": {
+  "text": "sits",
+  "sha256": "fd3f7ae2d57500980e913a4d25cfc101e9753eb72fda96a6b8a2090eb6449f2f",
+  "source": "manifest"
+ },
+ "still": {
+  "text": "still",
+  "sha256": "a24b1586b44c84accd5acbb16b30fdd1080f21f5948f6989c9ac1bfb4bf08701",
+  "source": "manifest"
+ },
+ "swims": {
+  "text": "swims",
+  "sha256": "8afb001fcdf46876c0beeb8535ba51e678eba19310728a4fd99c084d09361e0f",
+  "source": "manifest"
+ },
+ "the-big-dog-runs-fast-to-the-pond": {
+  "text": "The big dog runs fast to the pond.",
+  "sha256": "c781515a7b42bf1ae004bfeb4358293d2026b20974ad2127e3b4e992914a7d97",
+  "source": "manifest"
+ },
+ "the-big-dog-runs-fast": {
+  "text": "The big dog runs fast.",
+  "sha256": "21fd01f9ed351ad2aaca3afa500a821c787b8488f8485eff360dd50a7aedfaf7",
+  "source": "manifest"
+ },
+ "the-big-dog-runs": {
+  "text": "The big dog runs.",
+  "sha256": "dc6b980c7b5f9e39fc40f00f0288e1dec1b4c798d5ea7a175def2244c82dc7f0",
+  "source": "manifest"
+ },
+ "the-big-dog-swims-gladly-in-the-pond": {
+  "text": "The big dog swims gladly in the pond.",
+  "sha256": "76ad3c23d1341f246ea9142ebfcbcac4488814bd45c99aa07dff03f682f3a592",
+  "source": "manifest"
+ },
+ "the-big-dog-swims-gladly": {
+  "text": "The big dog swims gladly.",
+  "sha256": "be747bf246da16048d4be197ce1bbe6ed6d70b1b3adb476c16fbbe1327277019",
+  "source": "manifest"
+ },
+ "the-big-dog-swims": {
+  "text": "The big dog swims.",
+  "sha256": "c6d30378fa3e510db84ca4b1ce67d852f9bfe188921d863caa363b2abbf99aa3",
+  "source": "manifest"
+ },
+ "the-big-hen-runs-fast-to-the-log": {
+  "text": "The big hen runs fast to the log.",
+  "sha256": "586dce680c63a337b7ec4353c9164459a6a94f99007e936d8b7fb812c0218bc9",
+  "source": "manifest"
+ },
+ "the-big-hen-runs-fast": {
+  "text": "The big hen runs fast.",
+  "sha256": "d150ba6f2b6baf5c0516067698ef06320ae76f2693dabbb31dd48d404f98f826",
+  "source": "manifest"
+ },
+ "the-big-hen-runs": {
+  "text": "The big hen runs.",
+  "sha256": "6ec80da9e28acdb66674d1dfc1b838b5dfe7e431d16c7d54b4709e897f3ec722",
+  "source": "manifest"
+ },
+ "the-big-pig-sits-sadly-in-the-sun": {
+  "text": "The big pig sits sadly in the sun.",
+  "sha256": "74ad814290e741d15aee91c8b7cc9ef8dae0c946c4d829373ead59261da9fc0b",
+  "source": "manifest"
+ },
+ "the-big-pig-sits-sadly": {
+  "text": "The big pig sits sadly.",
+  "sha256": "ac08caae71f9b689fbcd83a233a36888d4d8b8a915aa67bbeadda00b758f72ac",
+  "source": "manifest"
+ },
+ "the-big-pig-sits": {
+  "text": "The big pig sits.",
+  "sha256": "4b585414633fc7185b75849bad66e99ad52f6f78fe863be8f31b9f3047a4f9d2",
+  "source": "manifest"
+ },
+ "the-chick-hops": {
+  "text": "The chick hops.",
+  "sha256": "e18923d65126a2e7874e4f978565fc31e7f470c2090f55e0066ae7da3e4a0d42",
+  "source": "manifest"
+ },
+ "the-chick-runs": {
+  "text": "The chick runs.",
+  "sha256": "5dc7e347525cccd069d0deff19f99cd7507e64783855de80b1f4982aa37a3faa",
+  "source": "manifest"
+ },
+ "the-chick-sits": {
+  "text": "The chick sits.",
+  "sha256": "0b4a68fb5ff624b175eb1f65e8640fc56c5325726d149a31c7cce5e4988ccc4b",
+  "source": "manifest"
+ },
+ "the-dog-jumps": {
+  "text": "The dog jumps.",
+  "sha256": "41bbf57d15122213afcdc48a14a34ab3831d947865c7c4bb7c48ffd5ff90a9d2",
+  "source": "manifest"
+ },
+ "the-dog-runs": {
+  "text": "The dog runs.",
+  "sha256": "2d800b740d702aae79971284f9a1996e80422fe26f418cdf4d2642f49198daa4",
+  "source": "manifest"
+ },
+ "the-dog-sits": {
+  "text": "The dog sits.",
+  "sha256": "03f71f7e2710ced2e9c88b802851973af5da603b159c96cf732ab31cb9f39206",
+  "source": "manifest"
+ },
+ "the-dog-swims": {
+  "text": "The dog swims.",
+  "sha256": "d1f053decd559cd07ab5e52d52ccdd46e7ea07d1c3fa922cea4c116edb54df36",
+  "source": "manifest"
+ },
+ "the-frog-hops": {
+  "text": "The frog hops.",
+  "sha256": "c8a6588e964ba46752ec3d7947ee721a576013da46b1722683a921e94155f554",
+  "source": "manifest"
+ },
+ "the-frog-sits": {
+  "text": "The frog sits.",
+  "sha256": "d7b89a9da68eafa32abf9f7db9d1bd6d35a016483deeef64081c4c7a74492f81",
+  "source": "manifest"
+ },
+ "the-frog-swims": {
+  "text": "The frog swims.",
+  "sha256": "d8b2297d811ab573d77ea8e90964c8f40c900e9603d9d6605b99318ff7c1f9cd",
+  "source": "manifest"
+ },
+ "the-hen-runs": {
+  "text": "The hen runs.",
+  "sha256": "afe7a85d2d623401a181e2c03f7a6061462d5819a975bd033efd7afe4c3af4ea",
+  "source": "manifest"
+ },
+ "the-hot-pig-digs-gladly-in-the-mud": {
+  "text": "The hot pig digs gladly in the mud.",
+  "sha256": "c0ee31739a39079fc72e8fe2e0b9dae920f55197c6b55c88cc7d627d32dae968",
+  "source": "manifest"
+ },
+ "the-hot-pig-digs-gladly": {
+  "text": "The hot pig digs gladly.",
+  "sha256": "6f738b6e2c036ed863019e8133dbc28dd143dcde4668a63adba6f2c7fa14ce19",
+  "source": "manifest"
+ },
+ "the-hot-pig-digs": {
+  "text": "The hot pig digs.",
+  "sha256": "12d1c13d08c08e44ee39b41d6051c3b9e2e9b568539e792f6bda78b8aaf5e42b",
+  "source": "manifest"
+ },
+ "the-hot-pig-runs-fast-to-the-mud": {
+  "text": "The hot pig runs fast to the mud.",
+  "sha256": "383e2bb8e73b4d12e6652c71f6ddfa9082cb5ac5d79e8cb84fc1708a22ec120f",
+  "source": "manifest"
+ },
+ "the-hot-pig-runs-fast": {
+  "text": "The hot pig runs fast.",
+  "sha256": "38f61ff4fb0d1f06c4b8c925eecd3fb42d350f074897cb70dc694868c5b286e8",
+  "source": "manifest"
+ },
+ "the-hot-pig-runs": {
+  "text": "The hot pig runs.",
+  "sha256": "17aeed62133117dcc62305c3967af04b5c35facd0bc680f11ddcd2c593c7a8b9",
+  "source": "manifest"
+ },
+ "the-little-chick-hops-up-on-the-hen": {
+  "text": "The little chick hops up on the hen.",
+  "sha256": "6dea584ac316f1e3079d42f962d3c2fb53e2dfa3eb9a718e46a5d832dc95aaa3",
+  "source": "manifest"
+ },
+ "the-little-chick-hops-up": {
+  "text": "The little chick hops up.",
+  "sha256": "a0e067076c922174bbf386381b60d372881cdc1f3509fb3ab866f111a8267c0c",
+  "source": "manifest"
+ },
+ "the-little-chick-hops": {
+  "text": "The little chick hops.",
+  "sha256": "127400985b5e841061b2395d39786b9442df315e83f628d53265cbbf6cd929f7",
+  "source": "manifest"
+ },
+ "the-little-chick-runs-fast-to-the-pond": {
+  "text": "The little chick runs fast to the pond.",
+  "sha256": "e8de6347c6feae0b38049582517766d52d80a8710d5c91d9f7cb07a928552fae",
+  "source": "manifest"
+ },
+ "the-little-chick-runs-fast": {
+  "text": "The little chick runs fast.",
+  "sha256": "cdb481b0dc612c234bd71300c87762533e7308312fbafa706b8ffdbd0827256a",
+  "source": "manifest"
+ },
+ "the-little-chick-runs": {
+  "text": "The little chick runs.",
+  "sha256": "ee6a8ce2d7b62efce7182de383019e38c557e7dce612862ccfab542a6575157a",
+  "source": "manifest"
+ },
+ "the-little-chick-sits-sadly-on-the-log": {
+  "text": "The little chick sits sadly on the log.",
+  "sha256": "b8558da219600eab9834f6d5c0394be7fe98c172e2a59592ae9a3bb4df2f89f0",
+  "source": "manifest"
+ },
+ "the-little-chick-sits-sadly": {
+  "text": "The little chick sits sadly.",
+  "sha256": "d5037fb81adefd85498aa64e8bd3eec4efd62cb1d40b73ead7b1f10f65d2c15a",
+  "source": "manifest"
+ },
+ "the-little-chick-sits": {
+  "text": "The little chick sits.",
+  "sha256": "6a4259b024536470cfe2973807ab1c9e0a0c777c7b40f877b546de807303df1f",
+  "source": "manifest"
+ },
+ "the-little-frog-hops-up-on-the-log": {
+  "text": "The little frog hops up on the log.",
+  "sha256": "e8df84c7089bcdb768241507b62e734fcd4fb4653354b70d484e5b5f27f54326",
+  "source": "manifest"
+ },
+ "the-little-frog-hops-up": {
+  "text": "The little frog hops up.",
+  "sha256": "3d5a3de65111f4eedbaba5fd5dabbb5373903d90d02dcf1c37f5c14a60cd99bf",
+  "source": "manifest"
+ },
+ "the-little-frog-hops": {
+  "text": "The little frog hops.",
+  "sha256": "0d83355159fe00f9311ec3b433703cab2d648795c1067e30c64aa37c474c6082",
+  "source": "manifest"
+ },
+ "the-little-frog-sits-still-on-the-rock": {
+  "text": "The little frog sits still on the rock.",
+  "sha256": "3ff4daab385d602b0cbc6df9d57b8e7f77a6418425332893635395329fc4175d",
+  "source": "manifest"
+ },
+ "the-little-frog-sits-still": {
+  "text": "The little frog sits still.",
+  "sha256": "ef01c6c1ce6a5d7c75d02a621732b567a68dd33ccdb7bd11c1b1091ea248118d",
+  "source": "manifest"
+ },
+ "the-little-frog-sits": {
+  "text": "The little frog sits.",
+  "sha256": "0c52dcdaeb37d7721f3b603e9a2c892adc524a4a15b262420556f15bb7ab1099",
+  "source": "manifest"
+ },
+ "the-little-frog-swims-fast-in-the-pond": {
+  "text": "The little frog swims fast in the pond.",
+  "sha256": "b9de5d3b506f90df1779ae6cb40afe40b05a4ca2b24d3aaa4c13b93ad0e73f39",
+  "source": "manifest"
+ },
+ "the-little-frog-swims-fast": {
+  "text": "The little frog swims fast.",
+  "sha256": "b277dd541721c9a3e0b74e045ec6b2f5ccce46b9e70f002b8bf97056f1d4abae",
+  "source": "manifest"
+ },
+ "the-little-frog-swims": {
+  "text": "The little frog swims.",
+  "sha256": "342131242f371975c811e4d24b22f11c460e4612f867c14a2a858d7e754fd98c",
+  "source": "manifest"
+ },
+ "the-pig-digs": {
+  "text": "The pig digs.",
+  "sha256": "45db0ecea5760b5af9e90e5800d57c0272c8bffc6071bd49303e547bb78563f3",
+  "source": "manifest"
+ },
+ "the-pig-runs": {
+  "text": "The pig runs.",
+  "sha256": "b9ac70fa39515f0e8cc46fac4bdc377354a4d0ff63505af7f93f1ad619e671ac",
+  "source": "manifest"
+ },
+ "the-pig-sits": {
+  "text": "The pig sits.",
+  "sha256": "2f9b54e612dadc2fc7d863e9cd3aa88a40fc5e745180f9fb07ab8ca8be35607d",
+  "source": "manifest"
+ },
+ "the-wet-dog-jumps-up-on-the-bed": {
+  "text": "The wet dog jumps up on the bed.",
+  "sha256": "2172b292013bf6385e8a18ffa31311069c71adff264a0b337e106cc9a5f308a5",
+  "source": "manifest"
+ },
+ "the-wet-dog-jumps-up": {
+  "text": "The wet dog jumps up.",
+  "sha256": "2f8bdfd1e4b167093ccf819659cc69be27d00692b009f776b7ee07ba1f051796",
+  "source": "manifest"
+ },
+ "the-wet-dog-jumps": {
+  "text": "The wet dog jumps.",
+  "sha256": "3e0cf4fc9c3765c87cf662e6ff1ce1445b7a85253cade7cf2d6e5d152e4cb589",
+  "source": "manifest"
+ },
+ "the-wet-dog-sits-sadly-in-the-tub": {
+  "text": "The wet dog sits sadly in the tub.",
+  "sha256": "21db5718fa802747a6be11a7bd4cb625e8ff5b5ce4aaa776dc2349e27f82e537",
+  "source": "manifest"
+ },
+ "the-wet-dog-sits-sadly": {
+  "text": "The wet dog sits sadly.",
+  "sha256": "47a46125a3267e52a72d699938d94abd1e9ce5722bbd009590ac18190336b33b",
+  "source": "manifest"
+ },
+ "the-wet-dog-sits": {
+  "text": "The wet dog sits.",
+  "sha256": "109582832d487369735afac145f4163db5463d384292ae2df1b3c90f6f7e7640",
+  "source": "manifest"
+ },
+ "the-wet-frog-sits-gladly-on-the-log": {
+  "text": "The wet frog sits gladly on the log.",
+  "sha256": "40b0bd2612ab48a33cbd4578edca485210f739906042a395686638b5a0d73746",
+  "source": "manifest"
+ },
+ "the-wet-frog-sits-gladly": {
+  "text": "The wet frog sits gladly.",
+  "sha256": "3329479c8f59962457ef784575abfaff7feb2afca487f623d95a9084193bb50f",
+  "source": "manifest"
+ },
+ "the-wet-frog-sits": {
+  "text": "The wet frog sits.",
+  "sha256": "2e3bbb8bebe11e1d97f9ece370b1e96ae6a0756b00fcac4881dc66fd33833ce4",
+  "source": "manifest"
+ },
+ "the-wet-pig-sits-still-in-the-mud": {
+  "text": "The wet pig sits still in the mud.",
+  "sha256": "1810c603a3c7add76c6dea39317695c6fd1c6c3506c694724617359311f16841",
+  "source": "manifest"
+ },
+ "the-wet-pig-sits-still": {
+  "text": "The wet pig sits still.",
+  "sha256": "3c9b4e6dc6bf5202ad1e64605d88b1bdd4a0b73296a8ba256ea72f3ec9c0216b",
+  "source": "manifest"
+ },
+ "the-wet-pig-sits": {
+  "text": "The wet pig sits.",
+  "sha256": "7852afb528730ddc313bdae07c7e28bb333b92d7e31a73ca4999393f6c28804c",
+  "source": "manifest"
+ },
+ "to-the-log": {
+  "text": "to the log",
+  "sha256": "64d4316d4fabc315499932f08c08dfcbf55d497ca35bf24560f6ea454d844f7f",
+  "source": "manifest"
+ },
+ "to-the-mud": {
+  "text": "to the mud",
+  "sha256": "90af8a674cf5e12c14daf4fc85417d2dd16f1fca27def5d8c69847b72fda0272",
+  "source": "manifest"
+ },
+ "to-the-pond": {
+  "text": "to the pond",
+  "sha256": "5b94d32a7f712277eb3fd1e0ea1f6081fcc692ee8a871697f6daad7d2d0cf49d",
+  "source": "manifest"
+ },
+ "to-the-rock": {
+  "text": "to the rock",
+  "sha256": "a02b4c5029687f848b11bd5a506bfdaa163c648bb6a2753fe4ab0ee0db587aea",
+  "source": "manifest"
+ },
+ "to-the-tub": {
+  "text": "to the tub",
+  "sha256": "5445c0703efb3d16b158495ae1b13ac3c899bd9f7f74577340955d61dceef4c9",
+  "source": "manifest"
+ },
+ "try-again": {
+  "text": "Look at the picture. Try again.",
+  "sha256": "bee8585db0354f88964289a18d4213ff1995c6514ce35d1a2b69447368e504e3",
+  "source": "manifest"
+ },
+ "up": {
+  "text": "up",
+  "sha256": "249ca73c7381c21193e4083f3434bb77eb4cb211c8c94c7be3f08358ac5939f4",
+  "source": "manifest"
+ },
+ "wet-dog-start": {
+  "text": "Let's tell the story of The Wet Dog.",
+  "sha256": "74c83ad68adca79f867770962e7d6fa107aa83db6cf259cf7497ab973eb41e0e",
+  "source": "manifest"
+ },
+ "wet": {
+  "text": "wet",
+  "sha256": "e67a387308fadd1fa812b29d10efe04cbd203d83ea0d5e7742e53fe4f72320c1",
+  "source": "manifest"
+ }
+}

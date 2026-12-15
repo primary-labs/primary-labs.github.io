@@ -57,7 +57,7 @@ import time
 from phrase_sources import checked_phonemes, review_source, review_target, source_label
 from phrase_phones import (REF_WORDS, align_phones, ctc_align, expected_phones, gender_of,
                            measure_number_vowels, nearest_vowel, phone_diffs, phone_problems,
-                           sentence_vowel_reviews, vocabulary_reviews, split_heard, vowel_formants,
+                           sentence_vowel_reviews, sound_diffs, vocabulary_reviews, split_heard, vowel_formants,
                            vowel_outliers, vowel_problems, word_spans)
 
 import numpy as np
@@ -84,8 +84,9 @@ def words(s):
 
 
 def same_words(text, heard):
-    h = words(heard)
-    return bool(h) and words(text) == h
+    h, t = words(heard), words(text)
+    # Whisper sometimes writes two words as one ("The ChickSits"); the same letters say the same sounds.
+    return bool(h) and (t == h or ''.join(t) == ''.join(h))
 
 
 # Words said another way, given to the dictionary instead: a respelling, or a misaki override like
@@ -484,6 +485,7 @@ def check(clip, text, ps, whisper, phones, refs, voice_f0, SR, others=None, gend
         flags.append('Whisper heard "%s"' % heard)
     sounds = phones.rec.decode(lp)
     flags += phone_problems(ps, sounds)
+    diffs = len(sound_diffs(ps, sounds))
     vowels = measure_number_vowels(clip, SR, ps, exp, spans, gender)
     review = vocabulary_reviews(ps)
     if len(ps.split()) > 1:
@@ -496,7 +498,14 @@ def check(clip, text, ps, whisper, phones, refs, voice_f0, SR, others=None, gend
         creak = creak_share(clip, SR, voice_f0)
         if creak > MAX_CREAK:
             flags.append('creaky voice for %d%% of the word' % round(100 * creak))
-    return {'heard': heard, 'sounds': sounds, 'vowels': vowels, 'hnr_db': hnr, 'hygiene': hy, 'reasons': flags, 'review': review}
+    return {'heard': heard, 'sounds': sounds, 'sound_diffs': diffs, 'vowels': vowels, 'hnr_db': hnr, 'hygiene': hy,
+            'reasons': flags, 'review': review}
+
+
+def rank_take(c):
+    """Lower is better: the fewest problems, then the fewest sounds heard differently (a two-sound
+    word with one sound off fails like one with both off), then the clearest voice."""
+    return (len(c['reasons']), c['sound_diffs'], -(c['hnr_db'] or 0))
 
 
 def listen_page(manifest):
@@ -666,7 +675,7 @@ def main():
                 c.update(speed=speed, cuts=cuts, how=how)
                 tried.append({'try': t + 1, 'how': how, 'speed': speed, 'heard': c['heard'], 'sounds': c['sounds'],
                               'cuts': cuts, 'reasons': list(c['reasons'])})
-                rank = (len(c['reasons']), -(c['hnr_db'] or 0))
+                rank = rank_take(c)
                 if best is None or rank < best[0]:
                     best = (rank, t, seed, clip, c)
                 if not c['reasons']:

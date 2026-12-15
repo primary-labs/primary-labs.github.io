@@ -17,7 +17,7 @@ function payload(source, namespace, id) {
 }
 
 for (const [lab, ns] of [['letter-chaining', 'PL'], ['monster-math', 'MM'],
-  ['story-puzzles', 'SP'], ['sound-boxes', 'SB']]) {
+  ['story-puzzles', 'SP'], ['sound-boxes', 'SB'], ['sentence-builder', 'SN']]) {
   test(lab + ': every wrapper contains its sibling MP3 bytes', () => {
     const audio = path.join(__dirname, '..', 'labs', lab, 'assets', 'audio');
     for (const group of fs.readdirSync(audio).filter((name) => fs.statSync(path.join(audio, name)).isDirectory())) {

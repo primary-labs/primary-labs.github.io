@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Primary Labs · keep the WAV masters of the clips a lab ships.
 
-    python save_masters.py letter-chains|monster-math|story-puzzles [--run DIR] [--voice af_heart]
+    python save_masters.py letter-chains|monster-math|story-puzzles|sound-boxes|sentence-builder [--run DIR] [--voice af_heart]
 
 Run it after copying a run's clips into the lab. Every shipped clip needs a WAV and a byte-matching
 run MP3; an incomplete backup stops with its gaps. It zips the matching WAV masters, with the run's manifest.json, into
 ~/Documents/Primary Labs audio/masters/<lab>-<date>.zip. Each zip holds what shipped that day.
 
 Run folders are reused, so the next run overwrites them. Letter sounds never come out the same twice,
-so these WAVs are the only way back to the exact audio. Monster Math and Story Puzzles come out the
-same each time with the same versions, but their masters are kept the same way.
+so these WAVs are the only way back to the exact audio. The phrase labs (Monster Math, Story Puzzles,
+Sound Boxes, Sentence Builder) come out the same each time with the same versions, but their masters
+are kept the same way.
 """
 import argparse
 import json
@@ -31,6 +32,7 @@ LABS = {
     'story-puzzles': ('story-puzzles', [('phrases', 'wav', 'phrases', 'phrases')]),
     # Only the directions: Sound Boxes' letter sounds and words are Letter Chains' clips.
     'sound-boxes': ('sound-boxes', [('phrases', 'wav', 'phrases', 'phrases')]),
+    'sentence-builder': ('sentence-builder', [('phrases', 'wav', 'phrases', 'phrases')]),
 }
 
 

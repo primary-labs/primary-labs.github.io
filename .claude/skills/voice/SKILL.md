@@ -1,6 +1,6 @@
 ---
 name: voice
-description: Make, remake, check and ship the Primary Labs voice clips (Kokoro "Heart" voice, tools/voice/). Use when spoken content changes (Letter Chains words, tiles, keywords or sentences; a line in Monster Math's, Story Puzzles' or Sound Boxes' js/phrases.js; a new story), when someone says a clip or letter sound sounds wrong, when a lab with audio is added, or when tools/voice/ changes. Not for playback or recording code (sound.js, recorder.js).
+description: Make, remake, check and ship the Primary Labs voice clips (Kokoro "Heart" voice, tools/voice/). Use when spoken content changes (Letter Chains words, tiles, keywords or sentences; a line in Monster Math's, Story Puzzles', Sound Boxes' or Sentence Builder's js/phrases.js; a new story), when someone says a clip or letter sound sounds wrong, when a lab with audio is added, or when tools/voice/ changes. Not for playback or recording code (sound.js, recorder.js).
 ---
 
 # Voice clips
@@ -18,16 +18,16 @@ Every lab plays clips made ahead of time by `tools/voice/` with Kokoro-82M's "He
   the checks rank takes, `spectrogram.py` shows echoes and seams, and the owner's earlier picks show what
   works (held sounds for v, z, r; some of the vowel for g, j, ng). Never ask the owner to dig through takes.
 - **Make only what changed.** Use `--only` and `--names` (Letter Chains) or `--only ID,...` (Monster
-  Math, Story Puzzles, Sound Boxes). **Ask the owner before a full Letter Chains run**: it takes hours and
-  remakes every letter sound slightly differently. Full Monster Math (about 10 minutes), Story Puzzles and
-  Sound Boxes runs are fine.
+  Math, Story Puzzles, Sound Boxes, Sentence Builder). **Ask the owner before a full Letter Chains run**:
+  it takes hours and remakes every letter sound slightly differently. Full Monster Math (about 10
+  minutes), Story Puzzles, Sound Boxes and Sentence Builder runs are fine.
 - **A remade letter sound never ships without the owner's pick** on the listen page, even when every
   check passes.
 - **When a clip sounds wrong, check the live clip first** (Letter Chains: `--review`; phrase tools:
   `--review --live`) before remaking anything.
 - Never let the dictionary guess a word, and never use macOS voices (Apple allows them for personal use only).
 - **One voice job at a time, and keep the Mac awake.** Runs use several CPU cores and heat the laptop, so
-  check `pgrep -fl 'letter_chains|monster_math|story_puzzles|sound_boxes'` before starting one. Run long
+  check `pgrep -fl 'letter_chains|monster_math|story_puzzles|sound_boxes|sentence_builder'` before starting one. Run long
   jobs in the background with a log, under `caffeinate -i` (a Mac asleep on battery once stopped a run for
   8 hours), and tell the owner about how long it will take. Wait for the task notification or the run's last line
   (`== ...`), not a `pgrep` loop: two loops once matched each other's command line and never ended.
@@ -40,7 +40,7 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
 ```
 
 - Runs go to `~/Documents/Primary Labs audio/runs/<lab>/af_heart/` (`letter-chains`, `monster-math`,
-  `story-puzzles`, `sound-boxes`). The folder is reused, so `--only` finds the last full run. `--out`
+  `story-puzzles`, `sound-boxes`, `sentence-builder`). The folder is reused, so `--only` finds the last full run. `--out`
   overrides it.
 - Runs never go online. If a model is missing, the run stops and prints the `hf download` command.
   Tell the owner before running it (the models total about 2.6 GB).
@@ -52,18 +52,21 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
   `c.a_e.k`). Their sounds come from the tiles, never from spelling: c and g are hard, short o is the
   "ah" of dot, and made-up words follow the same rules ("cit" is /kɪt/). A new tile needs a sound in
   `phonemes.SOUNDS` (or `WHOLE_VOWELS`) and a keyword in `phonemes.KEYWORDS`.
-- **Story Puzzles and Sound Boxes: short o.** Check each short-o word's `kokoro` in the manifest. The
-  dictionary gives most of them /ɑ/ (hot, box, pot), but some "aw" (dog, log, frog, on, off), which would
-  make dog and dot sound different. Add those to `FORCE` in `story_puzzles.py` with /ɑ/. `sound_boxes.py`
-  has no `FORCE` yet: if a direction needs one, add it the way `story_puzzles.py` does.
-- **Unknown words stop the build.** Add names to `FORCE` (Story Puzzles; Sound Boxes needs one first) or
-  `SAY_AS` (Monster Math). Never work around the stop.
+- **Story Puzzles, Sound Boxes and Sentence Builder: short o.** Check each short-o word's `kokoro` in the
+  manifest. The dictionary gives most of them /ɑ/ (hot, box, pot), but some "aw" (dog, log, frog, on,
+  off), which would make dog and dot sound different. Add those to `FORCE` in `story_puzzles.py` or
+  `sentence_builder.py` with /ɑ/. `sound_boxes.py` has no `FORCE` yet: if a direction needs one, add it
+  the way `story_puzzles.py` does.
+- **Unknown words stop the build.** Add names to `FORCE` (Story Puzzles, Sentence Builder; Sound Boxes
+  needs one first) or `SAY_AS` (Monster Math). Never work around the stop.
 - **Kokoro strings:** `ɡ` is U+0261 and the stress mark `ˈ` is U+02C8. A keyboard `g` is silently dropped,
   so the scripts refuse it.
 - **A k before long a can come out as t** ("cake" was heard as "take"). Add spellings with an aspirated
   `kʰ` to `phonemes.WORD_MORE` (cake has `kʰˈeɪk` and `kʰˈAːk`), so the recognizers hear /k/, and let the
   owner pick.
-- **Story Puzzles: "read".** In each "Let's read ..." line, check that the manifest's `kokoro` has `ɹˈid`.
+- **"read".** In Story Puzzles' "Let's read ..." lines and Sentence Builder's "Now you read it.", check
+  that the manifest's `kokoro` has `ɹˈid`. The dictionary reads "you read it" as the past tense, so
+  `sentence_builder.py` forces it.
 - The recognizers often hear Heart's short i as short e even on good clips, and hear a lone f, th or h as
   nothing. Treat uncertain recognizer flags as a reason to listen, not a reason to remake automatically.
   The phrase tools leave ordinary stressed short i, e and a for listening because number-word formant
@@ -111,8 +114,8 @@ cd tools/voice && source .venv/bin/activate     # then plain `python`; or call .
 6. Ship it (below): only the picked clips. "Keep the live clip" means copy nothing. A word picked
    written another way also needs its sentence remade: `--only sentences --names <word>`.
 
-Monster Math, Story Puzzles and Sound Boxes: `python monster_math.py --review --live --only ID` (or
-`story_puzzles.py`, `sound_boxes.py`) checks the shipped MP3. Omit `--live` to check the run WAV:
+Monster Math, Story Puzzles, Sound Boxes and Sentence Builder: `python monster_math.py --review --live --only ID`
+(or `story_puzzles.py`, `sound_boxes.py`, `sentence_builder.py`) checks the shipped MP3. Omit `--live` to check the run WAV:
 the output names the source and reports whether manifest hashes link it to the shipped MP3.
 A mismatch does not establish what children hear. Remake with `--only ID` and listen on that run's
 `listen.html`: after synthesis it plays candidate MP3s, and after a review it plays the reviewed source.
@@ -143,11 +146,13 @@ Several cut options at once go in `option_sets` (`~70=0`).
 - **Letter Chains:** new or changed words: `--only words --names a,b`. A new tile: `--only sounds,keywords
   --names <sound>,<keyword>` and its words. Changed sentences: `--only sentences --names <word>`.
   `--new-only` makes just the clips the lab doesn't ship yet. Letter sounds then need the owner's pick.
-- **Monster Math / Story Puzzles / Sound Boxes:** `python monster_math.py --only ID,ID` (or
-  `story_puzzles.py`, `sound_boxes.py`). The new clips are compared with the other lines in the same run
+- **Monster Math / Story Puzzles / Sound Boxes / Sentence Builder:** `python monster_math.py --only ID,ID`
+  (or `story_puzzles.py`, `sound_boxes.py`, `sentence_builder.py`). The new clips are compared with the other lines in the same run
   folder. In Story Puzzles, inserting a line in the middle renumbers every later id (`fat-cat-4` becomes
   `fat-cat-5`): remake each of them too (`cd labs/story-puzzles && node tools/list-phrases.js` lists ids
-  and text). Sound Boxes' words and letter sounds are never made for it (Shipping, step 3).
+  and text). Sound Boxes' words and letter sounds are never made for it (Shipping, step 3). Sentence
+  Builder's ids come from the text (`the-big-dog-runs`), so a changed sentence or tile gets a new id:
+  make it, and delete the old clip's MP3.
 - Read the run's last lines: anything marked `check` needs a listen or a fix (a rewritten line, a `FORCE`
   entry) before it ships.
 - Check each new clip's phonemes in the run's `manifest.json` (`kokoro`): short-o words show `ɑ` (`dˈɑɡ`,
@@ -191,6 +196,13 @@ Every lab ships MP3 only: letter sounds at 128 kbps, everything else at 96. The 
 3. Its letter sounds and words are Letter Chains' clips. After shipping new ones in Letter Chains,
    return to the repo root, then run `cd labs/sound-boxes && node tools/copy-clips.js && node tools/build-audio.js`
    (its tests fail until the copies match). Never make letter sounds for Sound Boxes.
+
+**Sentence Builder**
+1. Copy the MP3s you made (`$R/sentence-builder/af_heart/phrases/<id>.mp3`) into
+   `labs/sentence-builder/assets/audio/phrases/`, and delete MP3s whose line is gone (`build-audio.js`
+   warns about them).
+2. `cd labs/sentence-builder && node tools/build-audio.js --from "$HOME/Documents/Primary Labs audio/runs/sentence-builder/af_heart/manifest.json"`;
+   if lines changed, also `node tools/list-phrases.js --readme`.
 
 **Then, for every lab**
 - `cd tools/voice && python save_masters.py <lab>` zips the shipped WAV masters and the run record into

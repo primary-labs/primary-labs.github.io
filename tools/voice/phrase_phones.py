@@ -289,13 +289,19 @@ def vowel_outliers(found):
     return out
 
 
+def sound_diffs(ps, heard):
+    """Where the recognizer's sounds differ from the line's, leaving out short i, e and a heard as one
+    another (it can't tell them apart on this voice)."""
+    return [d for d in phone_diffs(expected_phones(ps), split_heard(heard))
+            if not (d['kind'] == 'sub' and d['expected'] in UNSURE and d['heard'] in UNSURE)]
+
+
 def phone_problems(ps, heard):
     """Reasons a line's sounds don't match, from the recognizer's output (a space-separated string)."""
     exp = expected_phones(ps)
     if not exp:
         return []
-    diffs = [d for d in phone_diffs(exp, split_heard(heard))
-             if not (d['kind'] == 'sub' and d['expected'] in UNSURE and d['heard'] in UNSURE)]
+    diffs = sound_diffs(ps, heard)
     out = []
     for d in diffs:
         if d['kind'] == 'ins' and d['where'] in ('start', 'end'):

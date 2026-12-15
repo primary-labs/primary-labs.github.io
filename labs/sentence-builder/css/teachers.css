@@ -1,0 +1,17 @@
+/* Primary Labs · Sentence Builder: the length setting and the slot key in the teacher notes. */
+/* The teacher's setting for how far sentences grow. */
+.grow-seg { justify-self: start; }
+.grow-example { font-weight: 700; }
+/* Green means saved (DESIGN.md). Green on white is 4.4:1, so the text is large (19px bold) to pass.
+   It stays in the page while empty, so screen readers hear the first pick. */
+.grow-status { font-size: 19px; font-weight: 700; color: var(--green); }
+
+/* The slot questions and the parts of speech they stand for, each in its slot's color. */
+.slot-key { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+/* The answer wraps beside its chip, or drops below it whole when the chip leaves too little room. */
+.slot-key li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.slot-key li > span:last-child { flex: 1 1 9em; }
+.key-chip {
+  flex: none; min-width: 7.5em; padding: 2px 10px; border-radius: 10px;
+  border: 2px dashed var(--job); background: var(--job-soft); color: var(--job); font-weight: 700;
+}

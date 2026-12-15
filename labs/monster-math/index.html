@@ -67,7 +67,63 @@
         <button type="button" class="btn btn--primary btn--big" id="next">Next one ➜</button>
       </div>
     </section>
+
+    <!-- Teacher notes stay closed, so children see one quiet line instead of a page of text. -->
+    <details class="teachers">
+      <summary class="teachers-toggle">
+        <svg class="teachers-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 class="teachers-title">For teachers</h2>
+        <span class="teachers-hint">How to use it, standards and tips</span>
+      </summary>
+      <div class="card teachers-body">
+        <p class="teachers-lede">Students add and subtract within 10 by counting monsters or robots. Each problem is read
+          aloud and shown on screen, with the pictures to count.</p>
+
+        <h3>How to use it</h3>
+        <ol class="teachers-steps">
+          <li><strong>Add.</strong> The student sees two groups and taps each friend to count it. Each one gets a number as it is counted. Then they pick the total from three answers.</li>
+          <li><strong>Minus.</strong> The student taps friends to cross them out. The answers unlock once the right number is crossed out. Then they count the friends left and pick the answer. Tapping a crossed-out friend undoes it.</li>
+          <li><strong>Check.</strong> A wrong answer greys out, the count starts over, and the voice asks the student to count again. A right answer earns a star, and the friends dance.</li>
+        </ol>
+
+        <h3>Standards</h3>
+        <p class="teachers-lede">NYS Next Generation Mathematics Learning Standards, Kindergarten and Grade 1.</p>
+        <div class="teachers-standards">
+          <div class="teachers-standard">
+            <p class="teachers-standard-code">NY-K.OA.2a</p>
+            <blockquote>Add and subtract within 10.</blockquote>
+            <p><strong>Where:</strong> Every problem adds or subtracts within 10. Start with numbers up to 5, then move to up to 10.</p>
+          </div>
+          <div class="teachers-standard">
+            <p class="teachers-standard-code">NY-K.CC.4</p>
+            <blockquote>Understand the relationship between numbers and quantities up to 20; connect counting to cardinality.</blockquote>
+            <p><strong>Where:</strong> Each friend gets one number as it is counted, and the last number tells how many there are.</p>
+          </div>
+          <div class="teachers-standard">
+            <p class="teachers-standard-code">NY-1.OA.5</p>
+            <blockquote>Relate counting to addition and subtraction.</blockquote>
+            <p><strong>Where:</strong> Students count both groups to find each total, and count the friends left to answer a minus problem.</p>
+          </div>
+        </div>
+
+        <h3>Tips</h3>
+        <ul class="teachers-list">
+          <li>Ask students to count out loud as they tap. In <em>Add</em>, the answers can be picked before counting, so watch that they count first.</li>
+          <li>Pick <em>Add</em> or <em>Minus</em>, <em>Monsters</em> or <em>Robots</em>, and numbers <em>up to 5</em> or <em>up to 10</em> with the buttons above the problem.</li>
+          <li>Tap the speaker next to the problem to hear the problem and the directions again.</li>
+          <li>There is no timer. Stars start over when the page reloads.</li>
+          <li>The bell at the top turns sound effects off. The voice stays on.</li>
+          <li>The voice is a computer voice. Nothing students do is sent anywhere.</li>
+        </ul>
+      </div>
+    </details>
   </main>
+
+  <footer class="site-footer">
+    <p class="footer-brand">Primary Labs</p>
+    <p>Monster Math: count, add and subtract within 10</p>
+    <p class="fine">No accounts, no tracking.</p>
+  </footer>
 
   <script src="js/phrases.js"></script>
   <script src="js/problems.js"></script>

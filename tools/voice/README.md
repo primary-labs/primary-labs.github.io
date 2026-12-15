@@ -23,6 +23,7 @@ phonemes.py            Letter Chains' exact phonemes, and the takes picked by ea
 monster_math.py        Monster Math: every spoken line
 story_puzzles.py       Story Puzzles: every spoken line, through Monster Math's pipeline
 sound_boxes.py         Sound Boxes: the spoken directions, through Monster Math's pipeline
+sentence_builder.py    Sentence Builder: every spoken line, through Monster Math's pipeline
 save_masters.py        zips the WAV masters of the clips a lab ships
 spectrogram.py         spectrograms of clips as one PNG, to look at a sound (numpy and soundfile only)
 test_*.py              tests: python -m unittest
@@ -35,9 +36,9 @@ The steps for making, checking and shipping clips are in the `voice` skill
 ## Where things go
 
 - **Runs** go to `~/Documents/Primary Labs audio/runs/<lab>/` (`letter-chains`, `monster-math`,
-  `story-puzzles`, `sound-boxes`), the same folder every time, so `--only` finds the last full run and a
-  run of a few clips adds them to its manifest. They live outside the repo, so `git clean` and worktrees
-  can't lose them. `--out` overrides the folder.
+  `story-puzzles`, `sound-boxes`, `sentence-builder`), the same folder every time, so `--only` finds
+  the last full run and a run of a few clips adds them to its manifest. They live outside the repo, so
+  `git clean` and worktrees can't lose them. `--out` overrides the folder.
 - **Masters**: after clips ship, `python save_masters.py <lab>` zips the WAV master of every shipped clip
   and the run's manifest into `~/Documents/Primary Labs audio/masters/<lab>-<date>.zip`. It first checks
   the full shipped inventory and WAV/MP3 manifest hashes, and stops with missing or mismatched masters.
@@ -69,7 +70,7 @@ hf download hexgrad/Kokoro-82M --include config.json --include kokoro-v1_0.pth -
 hf download anyspeech/zipa-small-crctc-500k --include model.onnx --include tokens.txt      # CC BY 4.0
 hf download facebook/wav2vec2-lv-60-espeak-cv-ft --include '*.json' --include pytorch_model.bin
 hf download openai/whisper-small.en --include '*.json' --include '*.txt' --include model.safetensors
-# (Whisper: Monster Math, Story Puzzles, Sound Boxes, letter_chains.py --review)
+# (Whisper: Monster Math, Story Puzzles, Sound Boxes, Sentence Builder, letter_chains.py --review)
 ```
 
 ## Letter Chains
@@ -299,8 +300,8 @@ Every clip receives automatic checks. These compare approximate recognizer outpu
 measurements; passing does not establish every phoneme. A person listens to unresolved cases:
 
 - **Words.** Whisper (`openai/whisper-small.en`, MIT, about 1 GB) writes down the words it hears,
-  and they must match the line. Digits, signs, punctuation and words that sound the same ("to"/"two",
-  "ex"/"X") don't count as differences. Whisper guesses whole words, so it can hear "two" in a clip
+  and they must match the line. Digits, signs, punctuation, words that sound the same ("to"/"two",
+  "ex"/"X") and two words written as one ("ChickSits") don't count as differences. Whisper guesses whole words, so it can hear "two" in a clip
   that sounds like "ess-yoo".
 - **Sounds.** wav2vec2-espeak (`facebook/wav2vec2-lv-60-espeak-cv-ft`, Apache-2.0, about 1.3 GB)
   writes down the sounds it hears, with no dictionary to guess from, and they are lined up with the
@@ -331,7 +332,9 @@ measurements; passing does not establish every phoneme. A person listens to unre
 Uncertain vowel distinctions are recorded separately as listening review and do not trigger
 repeated synthesis. A likely audio defect is made again, up to seven takes for a one-word line and six for a longer one (a new
 seed, with or without the carrier, a 3% or 5.5% change in speed; a new seed alone barely changes
-Kokoro's output). The best take is kept. A clip that still fails
+Kokoro's output). The best take is kept: the fewest problems, then the fewest sounds the recognizer
+heard differently, then the clearest voice (`rank_take`). The middle step matters for two-sound words:
+"up" heard as /ɑː p/ and as /b/ both fail, and only the first is close. A clip that still fails
 is marked `check` in `manifest.json`, shown first on `listen.html`, and listed when the run ends. The
 comparisons across lines (counts, vowels) run after every clip is made; remake a clip they flag with
 `--only`, and it is checked against the others.
@@ -362,7 +365,7 @@ ones, so it isn't used.
 
 ### Runs and output
 
-For Monster Math, Story Puzzles and Sound Boxes, `--review` checks run-folder WAVs. It prints the
+For Monster Math, Story Puzzles, Sound Boxes and Sentence Builder, `--review` checks run-folder WAVs. It prints the
 source and whether manifest hashes link the WAV to a byte-identical shipped MP3. A mismatch is
 visible in the output and listen page; it cannot establish what children hear. Use `--review --live`
 to check the actual shipped MP3 against the current spoken line. After a review, the listen page
@@ -416,6 +419,29 @@ Its only short o word, "box"/"boxes", already comes out with the "ah" of dot (`b
 forced; a new direction with a short o word needs the same check in `manifest.json`.
 
 The first run (2026-11-05) made all four with none left to check, each on its first take.
+
+## Sentence Builder
+
+`sentence_builder.py` runs Monster Math's pipeline and review (above) on the lines from
+`labs/sentence-builder/tools/list-phrases.js`: the five questions, the directions, "Let's tell the
+story of …" with each title, every sentence at every level, and every word tile on its own. One-word
+tiles are cut from "The word is." as the counts are; tiles of a few words ("to the pond") get a full
+stop like any line without end punctuation. Ordinary words only, so the dictionary is used, with:
+
+- `FORCE`: short o is the "ah" of dot. The dictionary gives dog, frog, log and on the "aw" vowel, so
+  they are forced to /ɑ/ as in Story Puzzles; hot, hops, rock, pond and box already come out as /ɑ/.
+  "read" is forced to `ɹˈid`: the dictionary reads "Now you read it." in the past tense ("red").
+- `SAY_LINE`: the "duck" tile is said as "duck!". As "duck." it was heard as "Doc" on every seed and
+  speed tried (14 takes); "duck!" at the lab's speed is heard as "Duck" and passes every check.
+- "the" stays the weak /ðə/ the dictionary gives before a consonant.
+
+The first full run (2026-12-01) made 114 clips. Four still fail a check, each heard by the recognizers
+the way they hear this voice everywhere, and they ship as the best take for a person to listen to:
+"chick" (Whisper "Check", but its vowel measures as the voice's own /ɪ/), "the-pig-sits" (Whisper
+"sets"), "up" (heard /ɑː p/: /ʌ/ heard as /ɑ/, which fails a two-sound word on its own) and
+"little" (its final l heard as a vowel). misaki writes every flap as `T` for this model, so "little"
+can't be given an explicit ɾ through the dictionary. As in Story Puzzles, ordinary short i, e and a
+are left for listening: 83 more lines are marked only for that, and 27 have nothing to check.
 
 ## Telling schools
 

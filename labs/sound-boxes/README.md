@@ -135,7 +135,7 @@ in the browser.
 ```
 index.html             page shell and the teacher notes
 css/styles.css         styles for the activity (shared look: ../../assets/primary-labs.css, see DESIGN.md)
-css/teachers.css       styles for the teacher notes
+css/teachers.css       the picture-word guide in the teacher notes
 js/words.js            the words, their wrong pictures and extra letters, and the levels
 js/rounds.js           what a round shows: picture order, letter tray, clip ids
 js/phrases.js          the spoken directions: id and text

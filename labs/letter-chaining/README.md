@@ -25,10 +25,11 @@ It is aligned to NYS Next Generation ELA standards:
 
 | Area | What kids and teachers do |
 | --- | --- |
+| **For teachers** | Closed notes on the home screen, under the activities: a 5-minute chaining routine, where each standard is practiced, and tips. They link to Teacher Corner. |
 | **Meet the Sounds** | Picture cards for each of the class's tiles (a as in apple, sh as in ship, ai as in rain). Tap a card to hear the sound (the teacher's recording if there is one), then its picture word ("/ă/ … apple"). |
 | **Letter Chains** | With the start set, five built-in chains (for example cat → cot → dot → dog → dig → did → dad). With other tiles, up to five chains built from them (for example chip → ship → shop). Kids hear the new word, tap the tile that changes (beginning, middle, or end), then tap the new tile. "Blend it" lights and says each sound, then sweeps so kids say the word fast on their own. |
 | **Sound Spy** | Nine quick rounds: "Where do you hear /t/?" Kids tap beginning, middle, or end. Words and tiles come from the class's tiles. With no eligible picture words, the page asks the teacher to enable more tiles. |
-| **Teacher Corner** | Press and hold, or activate the button and confirm, to open. Pick the class's tiles, turn made-up words on or off, make new chains, record your voice for every sound and word, choose how long recordings are kept, make custom chains, and read the standards notes and a 5-minute routine. |
+| **Teacher Corner** | Press and hold, or activate the button and confirm, to open. Pick the class's tiles, turn made-up words on or off, make new chains, record your voice for every sound and word, choose how long recordings are kept, and make custom chains. |
 
 ### Tiles
 

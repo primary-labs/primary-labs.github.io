@@ -1,0 +1,180 @@
+/* Primary Labs · Sentence Builder
+   The picture, the sentence frame under it, and the tray of word tiles, with the story so far
+   beside the picture. Yellow marks what changed or what is being read; each slot's job has its
+   own color (below). Loads after ../../assets/primary-labs.css, which has the fonts, colors,
+   header, buttons and the panel. css/story.css styles the story rows, css/teachers.css the notes. */
+
+:root {
+  /* Job colors for the slots and their tiles. They stay clear of the shared meanings: yellow (look
+     here), green (correct), and red and blue (vowel and consonant). Each dark shade is at least
+     4.5:1 on white and on its soft shade, for the bold question labels. */
+  --job-who: #5B3DB3;   --job-who-soft: #ECE7FA;    /* violet */
+  --job-does: #A8285A;  --job-does-soft: #FBE4EC;   /* rose */
+  --job-kind: #0B6E79;  --job-kind-soft: #DCF0F1;   /* teal */
+  --job-how: #85501F;   --job-how-soft: #F4E8DB;    /* brown */
+  --job-where: #8A2D8A; --job-where-soft: #F6E3F5;  /* orchid */
+
+  /* Phones: sizes come from the width, and the page scrolls. */
+  --word: clamp(20px, 5.6vw, 30px);
+  --label: 14px;
+  --scene-w: min(100%, 520px);
+  /* The screen's height without the browser's bars, for fitting the activity on tablets and
+     boards. svh doesn't change as a toolbar slides away, so nothing resizes while scrolling. */
+  --screen: 100vh;
+}
+@supports (height: 100svh) { :root { --screen: 100svh; } }
+
+.slot--who, .tile--who, .key-chip--who { --job: var(--job-who); --job-soft: var(--job-who-soft); }
+.slot--does, .tile--does, .key-chip--does { --job: var(--job-does); --job-soft: var(--job-does-soft); }
+.slot--kind, .tile--kind, .key-chip--kind { --job: var(--job-kind); --job-soft: var(--job-kind-soft); }
+.slot--how, .tile--how, .key-chip--how { --job: var(--job-how); --job-soft: var(--job-how-soft); }
+.slot--where, .tile--where, .key-chip--where { --job: var(--job-where); --job-soft: var(--job-where-soft); }
+
+button { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- header and the story list (as in Story Puzzles) ---------- */
+.header-tools { display: flex; gap: 8px; align-items: center; margin-left: auto; position: relative; }
+.stories-btn { padding-inline: 14px 18px; }
+@media (max-width: 480px) {
+  /* Small phones: the book alone, so the header stays on one row. The word is still read out. */
+  .stories-btn { padding-inline: 12px; }
+  .stories-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.stories-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 30; width: min(420px, calc(100vw - 32px));
+  display: grid; gap: 10px; padding: 18px 20px 20px;
+  background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.stories-title { font-size: 20px; }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker .pill { padding-left: 14px; }
+.pill-check { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: -2px; color: var(--green); }
+.pill-check svg { width: 100%; height: 100%; }
+.picker .pill[aria-pressed="true"] .pill-check { color: #FFFFFF; }
+
+/* ---------- page ---------- */
+.wrap {
+  width: 100%; max-width: var(--page); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px));
+}
+
+/* ---------- the activity ---------- */
+/* Phones: one column in reading order, and the story rows last. */
+.builder {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;
+  grid-template-areas: "top" "scene" "frame" "tray" "feedback" "story";
+  scroll-margin-top: 80px; /* clear of the sticky header */
+}
+.builder:focus { outline: none; }
+.builder-top { grid-area: top; display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.prompt { font-size: clamp(19px, 2.2vw, 23px); font-weight: 700; text-wrap: balance; }
+
+/* Tablets and boards: the whole activity fits on one screen. The word size comes from the width,
+   so the longest sentence fits on one line (about 24 times the word size), and from the height.
+   The picture gets the height that is left once everything else is counted. */
+@media (min-width: 721px) {
+  :root {
+    --word: clamp(24px, min(calc((min(100vw, 1120px) - 110px) / 24), calc((var(--screen) - 500px) / 6)), 40px);
+    --label: clamp(14px, calc(var(--word) * 0.45), 17px);
+    --scene-w: calc(var(--scene-h) * 4 / 3);
+  }
+  .builder { padding-block: 20px; gap: 12px 24px; }
+  .builder-top { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  .prompt-row { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+  .builder-top > .btn { flex: none; }
+}
+/* Upright tablets: one column, with the story rows two across under the tray. About 520px plus
+   three word sizes goes to the header, the directions, the frame, the tray, the status line and
+   the story rows. */
+@media (min-width: 721px) and (max-width: 959px) {
+  :root { --scene-h: clamp(200px, calc(var(--screen) - 520px - 3 * var(--word)), 480px); }
+}
+/* Wide screens: the story rows sit beside the picture. About 330px plus three word sizes goes to
+   the header, the directions, the frame, the tray and the status line. */
+@media (min-width: 960px) {
+  :root {
+    --scene-h: clamp(190px, min(calc(var(--screen) - 330px - 3 * var(--word)), calc((min(100vw, 1120px) - 110px) * 0.43)), 480px);
+  }
+  .builder {
+    grid-template-columns: var(--scene-w) minmax(0, 1fr);
+    grid-template-areas: "top top" "scene story" "frame frame" "tray tray" "feedback feedback";
+  }
+}
+
+/* ---------- the picture ---------- */
+.scene {
+  grid-area: scene; justify-self: center; width: min(var(--scene-w), 100%); aspect-ratio: 4 / 3; overflow: hidden;
+  background: var(--surface); border: 3px solid var(--line); border-radius: var(--radius); cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.scene svg { width: 100%; height: 100%; }
+/* What changed: a yellow ring until the next right tile. It is still, so it stays with less motion too. */
+.scene.is-new { border-color: var(--yellow); box-shadow: 0 0 0 5px var(--yellow-soft); }
+.scene.is-changing svg { animation: scene-in .45s ease-out; }
+@keyframes scene-in { from { opacity: .15; } to { opacity: 1; } }
+
+/* ---------- the sentence frame ---------- */
+.frame {
+  grid-area: frame; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end;
+  gap: 8px clamp(4px, 0.9vw, 10px); margin: 0 auto; padding: 6px 12px 8px; border-radius: var(--radius);
+  font-size: var(--word); font-weight: 700; transition: background .15s;
+}
+.frame.is-lit { background: var(--yellow-soft); }
+.frame-cell { display: inline-flex; align-items: flex-end; }
+.frame-the, .slot-word { display: block; line-height: 1.2; padding: .1em .28em; border: 3px solid transparent; border-radius: 12px; }
+.frame-end { line-height: 1.2; padding-bottom: calc(.1em + 3px); }
+.slot {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+  margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; border-radius: 12px;
+}
+.slot-label { font-size: var(--label); line-height: 1.2; color: var(--job); white-space: nowrap; }
+.slot-word {
+  min-width: 3em; min-height: calc(1.4em + 6px); text-align: center; white-space: nowrap;
+  background: var(--job-soft); border-color: var(--job);
+}
+.slot.is-filled .slot-word { border-width: 0 0 4px; border-radius: 12px 12px 4px 4px; padding-bottom: calc(.1em + 2px); }
+.slot.is-open .slot-word { border-style: dashed; }
+.slot.is-waiting .slot-word { border-style: dashed; border-color: var(--line); background: var(--bg); }
+.slot.is-new { animation: rise .35s ease-out backwards; }
+button.slot { cursor: pointer; }
+@media (hover: hover) { button.slot:hover .slot-word { border-color: var(--ink); } }
+span.slot { cursor: pointer; }
+
+/* ---------- the tray, the Next button and the end, all in one place ---------- */
+.tray, .next-row, .done { grid-area: tray; }
+.tray { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px clamp(12px, 3vw, 32px); padding-bottom: 4px; }
+.tray:focus { outline: none; }
+.tile {
+  min-height: 56px; min-width: 3.2em; padding: .18em .7em; white-space: nowrap;
+  font-size: var(--word); font-weight: 700; line-height: 1.2; color: var(--ink);
+  background: var(--surface); border: 3px solid var(--job); border-radius: 16px; box-shadow: 0 4px 0 var(--job);
+  transition: transform .08s ease, box-shadow .08s ease, opacity .2s ease;
+}
+@media (hover: hover) { .tile:hover:not(.is-wrong):not(.tile-gap) { background: var(--job-soft); } }
+.tile:active:not(.is-wrong):not(.tile-gap) { transform: translateY(2px); box-shadow: 0 2px 0 var(--job); }
+.tile.is-wrong { opacity: .3; filter: grayscale(1); cursor: default; }
+.tile.shake { animation: shake .4s; }
+.tile-gap { display: inline-block; border: 3px dashed var(--line); background: none; box-shadow: none; }
+.tile-gap-text { visibility: hidden; }
+/* New tiles rise in. The fill is backwards only, so once in, a tile can still press down, fade and
+   shake; a faded tile drops the rise so its shake runs. */
+.tray.is-fresh .tile:not(.is-wrong) { animation: rise .3s ease-out backwards; }
+
+.next-row { display: flex; justify-content: center; align-items: center; }
+.next-row:focus { outline: none; }
+/* The button waits until taps count again (js/app.js), then rises into view. */
+.next-row.is-waiting .btn { visibility: hidden; }
+.next-row:not(.is-waiting) .btn { animation: rise .3s ease-out; }
+
+.done { display: grid; justify-items: center; gap: 12px; text-align: center; }
+/* Tablets and boards: the title beside the buttons, so the end takes the tray's height. */
+@media (min-width: 721px) { .done { grid-auto-flow: column; justify-content: center; align-items: center; gap: 24px; } }
+.done:focus { outline: none; }
+.done-title { font-size: clamp(24px, 3vw, 32px); font-weight: 700; color: var(--green); text-wrap: balance; }
+.done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; } /* room for an imprecise tap */
+.done.is-waiting .done-actions { visibility: hidden; }
+.done:not(.is-waiting) .done-actions { animation: rise .3s ease-out; }
+
+.feedback { grid-area: feedback; min-height: 1.5em; text-align: center; font-size: 20px; font-weight: 700; }
+.feedback--oops { color: var(--ink); }

@@ -18,6 +18,8 @@ It is aligned to NYS Next Generation Mathematics standards:
 
 A wrong answer is greyed out and the count resets, with a prompt to count again. A right answer earns a star and the friends dance. The speaker button repeats the problem and the instruction. The bell button turns the sound effects on and off (speech stays on).
 
+The page's "For teachers" notes, closed under the activity, say how to use it and where each standard is practiced.
+
 Reading is left to Letter Chains.
 
 ## Running it
@@ -54,7 +56,7 @@ Interaction fixtures cover changing friends, repeated settings, subtraction undo
 ## Files
 
 ```
-index.html             page shell
+index.html             page shell and the teacher notes
 css/styles.css         styles for this lab (shared look: ../../assets/primary-labs.css, see DESIGN.md)
 js/phrases.js          every spoken line: id, spoken text, on-screen text
 js/problems.js         problems and answer choices

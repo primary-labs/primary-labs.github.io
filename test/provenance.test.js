@@ -6,8 +6,10 @@ const os = require('os');
 const path = require('path');
 const { digest } = require('../tools/audio-provenance');
 
-for (const [lab, id, text] of [['story-puzzles', 'fat-cat-1', 'Pam has a cat.'],
-  ['sound-boxes', 'which', 'Which picture?']]) {
+// later: a second phrase of the same lab, for a batch that fails part way.
+for (const [lab, id, text, later] of [['story-puzzles', 'fat-cat-1', 'Pam has a cat.', 'fat-cat-2'],
+  ['sound-boxes', 'which', 'Which picture?', 'again'],
+  ['sentence-builder', 'the-dog-runs', 'The dog runs.', 'the-dog-swims']]) {
   const build = require('../labs/' + lab + '/tools/build-audio');
   test(lab + ': provenance validates bytes before any output changes', (t) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'provenance-'));
@@ -31,8 +33,7 @@ for (const [lab, id, text] of [['story-puzzles', 'fat-cat-1', 'Pam has a cat.'],
       assert.deepEqual([wrapper, metadata, path.join(dir, 'index.js')].map((f) => fs.readFileSync(f, 'utf8')), before);
       fs.writeFileSync(mp3, 'reviewed take');
     }
-    supply([valid, { ...valid, id: lab === 'story-puzzles' ? 'fat-cat-2' : 'again' }]);
-    const later = lab === 'story-puzzles' ? 'fat-cat-2' : 'again';
+    supply([valid, { ...valid, id: later }]);
     fs.writeFileSync(path.join(dir, 'phrases', later + '.mp3'), 'different later take');
     assert.throws(() => build(dir, manifest), /digest/);
     assert.equal(fs.readFileSync(metadata, 'utf8'), before[1], 'later failure does not partially update metadata');
