@@ -1,0 +1,11 @@
+{
+  "name": "primary-labs-browser-checks",
+  "private": true,
+  "description": "Dev-only browser checks for Primary Labs. Never loaded by the site or the node --test suite.",
+  "scripts": {
+    "check": "node check-pages.js"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

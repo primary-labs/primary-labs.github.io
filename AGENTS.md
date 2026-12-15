@@ -20,6 +20,8 @@ labs/story-puzzles/        Story Puzzles: grade 1 decodable stories with picture
 labs/sound-boxes/          Sound Boxes: K–1 blending and segmenting with sound boxes (window.SB)
 labs/sentence-builder/     Sentence Builder: grade 1 picture stories, building and growing sentences (window.SN)
 tools/audio-provenance.js  verifies phrase text and audio digests before wrapping
+tools/serve.js             preview server with caching off
+tools/browser/             headless Chromium and Firefox checks of every page (Playwright, dev only)
 tools/voice/               makes every lab's default voice clips with Kokoro (Python, build time only)
 test/                      site-wide checks for every page, and the home page's lab list
 DESIGN.md                  the design language
@@ -53,7 +55,9 @@ These protect student and teacher privacy. Don't loosen them.
 - Plain browser JavaScript: one IIFE per file with `'use strict'`, attached to the lab's global
   namespace (`window.PL`, `window.MM`, `window.SP`, `window.SB`, `window.SN`). Scripts load in order through
   `<script src>` tags. No ES modules, bundlers, or dependencies.
-- Node is used only for tools and tests (`node:test`, no npm packages).
+- Node is used only for tools and tests (`node:test`, no npm packages). The one exception is
+  Playwright in `tools/browser/`, installed in that folder and ignored by git; the site and the
+  `node --test` suite never load it.
 - Match the existing file's style. Keep comments short and plain.
 
 ## Content and copy
@@ -89,11 +93,17 @@ names (`pip install ...`, `uv pip install ...`), not `.venv/bin/pip`.
 ## Running and testing
 
 ```sh
-python3 -m http.server 8000        # from the repo root, then open http://localhost:8000
+node tools/serve.js                # preview with caching off, then open http://localhost:8000
 node --test test/ labs/monster-math/test/ labs/story-puzzles/test/ labs/letter-chaining/test/ labs/sound-boxes/test/ labs/sentence-builder/test/
 cd tools/voice && .venv/bin/python -m unittest   # voice tool tests (needs its venv)
 node .claude/skills/repo-docs/scripts/check_all.js   # doc checks (repo-docs skill)
+node tools/browser/check-pages.js  # every page in Chromium and Firefox at 390px and desktop
 ```
+
+`check-pages.js` needs Playwright once: `cd tools/browser && npm install && npx playwright install
+chromium firefox`. It lists script errors, console errors and warnings, and blocked or failed loads,
+and saves full-page screenshots (where, it prints). Name pages to check only those
+(`node tools/browser/check-pages.js home sentence-builder`).
 
 - Microphone recording needs https or localhost.
 - Check changes in Safari on iPhone/iPad when touching audio: audio must start during a tap
@@ -106,7 +116,7 @@ node .claude/skills/repo-docs/scripts/check_all.js   # doc checks (repo-docs ski
   no tools (Kokoro, AI, open-source, MP3...). Static checks do not trace arbitrary resource data flow or check motion, actual tap
   targets, colors or layout. Each lab's README says what its own tests cover; test the activities
   by hand in the browser.
-- After a visual change, look at each page at 390px and desktop widths and Tab through it.
+- After a visual change, run `check-pages.js`, look at its screenshots, and Tab through each page.
 
 ## Adding a lab
 

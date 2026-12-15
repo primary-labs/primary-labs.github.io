@@ -24,7 +24,7 @@ Reading is left to Letter Chains.
 
 ## Running it
 
-No build step and no dependencies. Serve the site root (`python3 -m http.server 8000`) and visit http://localhost:8000/labs/monster-math/, or open `index.html` directly.
+No build step and no dependencies. Serve the site root (`node tools/serve.js`) and visit http://localhost:8000/labs/monster-math/, or open `index.html` directly.
 
 ## Editing content
 

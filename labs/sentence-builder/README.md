@@ -104,7 +104,7 @@ can link to one. The teacher notes stay closed behind one small grey "For teache
 
 ## Running it
 
-No build step and no dependencies. Serve the site root (`python3 -m http.server 8000`) and visit
+No build step and no dependencies. Serve the site root (`node tools/serve.js`) and visit
 <http://localhost:8000/labs/sentence-builder/>.
 
 ## Editing stories

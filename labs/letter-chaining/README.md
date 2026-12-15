@@ -57,7 +57,7 @@ set from 1024×768 up, and all 53 tiles on a 1920×1080 board. Tiles get smaller
 
 ## Running it
 
-No build step and no dependencies. Serve the site root (`python3 -m http.server 8000`) and visit
+No build step and no dependencies. Serve the site root (`node tools/serve.js`) and visit
 http://localhost:8000/labs/letter-chaining/, or open `index.html` directly.
 
 Recording needs a secure page: **https://** or **localhost**. The page loads shared files from the site's

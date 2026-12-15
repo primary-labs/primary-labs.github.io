@@ -57,7 +57,7 @@ card does. The bell turns sound effects off; speech stays on.
 
 ## Running it
 
-No build step and no dependencies. Serve the site root (`python3 -m http.server 8000`) and visit
+No build step and no dependencies. Serve the site root (`node tools/serve.js`) and visit
 http://localhost:8000/labs/sound-boxes/.
 
 ## Editing words

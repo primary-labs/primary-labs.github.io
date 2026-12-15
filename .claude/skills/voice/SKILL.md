@@ -210,7 +210,7 @@ Every lab ships MP3 only: letter sounds at 128 kbps, everything else at 96. The 
   a matching run MP3 or a WAV with its recorded manifest hash. Keep existing archives; do not regenerate or overwrite masters to hide gaps.
   Sound Boxes archives directions only; Letter Chains holds its copied word and sound masters.
 - Run the tests: `node --test test/ labs/<lab folder>/test/` from the repo root, and play the new clips in the lab
-  (`python3 -m http.server 8000` from the repo root, unless the owner's is already running).
+  (`node tools/serve.js`, unless the owner's is already running).
 - Swapping clips for new MP3s at the same bitrate doesn't need the iPhone check in AGENTS.md; changing
   how audio is stored, loaded or played does.
 - When committing (only when asked), stage just this change's clips and code. If other work is

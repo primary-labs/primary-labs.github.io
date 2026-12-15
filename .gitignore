@@ -8,3 +8,4 @@ notes/
 .agent/
 .agents/
 .impeccable/
+node_modules/
