@@ -13,7 +13,8 @@ Read `DESIGN.md` before changing how any page looks.
 
 ```
 index.html                 home page
-assets/                    shared: primary-labs.css (design system), fonts, favicon; home's site.css, home.js, lab-filter.js
+assets/                    shared: primary-labs.css (design system), fonts, favicon; home's site.css, home.js, lab-filter.js;
+                           sound/, the clip player every lab loads (window.LabSound)
 labs/letter-chaining/      Letter Chains: grade 1 phonics (window.PL)
 labs/monster-math/         Monster Math: K–1 add/subtract within 10 (window.MM)
 labs/story-puzzles/        Story Puzzles: grade 1 decodable stories with picture pieces (window.SP)
@@ -23,7 +24,7 @@ tools/audio-provenance.js  verifies phrase text and audio digests before wrappin
 tools/serve.js             preview server with caching off
 tools/browser/             headless Chromium and Firefox checks of every page (Playwright, dev only)
 tools/voice/               makes every lab's default voice clips with Kokoro (Python, build time only)
-test/                      site-wide checks for every page, and the home page's lab list
+test/                      site-wide checks for every page, the home page's lab list, and the shared clip player
 DESIGN.md                  the design language
 ```
 
@@ -53,8 +54,12 @@ These protect student and teacher privacy. Don't loosen them.
 ## Code style
 
 - Plain browser JavaScript: one IIFE per file with `'use strict'`, attached to the lab's global
-  namespace (`window.PL`, `window.MM`, `window.SP`, `window.SB`, `window.SN`). Scripts load in order through
-  `<script src>` tags. No ES modules, bundlers, or dependencies.
+  namespace (`window.PL`, `window.MM`, `window.SP`, `window.SB`, `window.SN`), or `window.LabSound` for
+  the shared clip player in `assets/sound/`. Scripts load in order through `<script src>` tags. No ES
+  modules, bundlers, or dependencies.
+- Each lab's `js/sound.js` is a thin layer over `assets/sound/` that keeps only what is the lab's own
+  (where its clips are, the pause between lines, its sound effects). A fix to loading or playing clips
+  goes in `assets/sound/`, so every lab gets it.
 - Node is used only for tools and tests (`node:test`, no npm packages). The one exception is
   Playwright in `tools/browser/`, installed in that folder and ignored by git; the site and the
   `node --test` suite never load it.
@@ -130,7 +135,10 @@ and saves full-page screenshots (where, it prints). Name pages to check only tho
    skill shows.
 5. In this file, add the lab's line to the Layout list, its `window.<NS>` under Code style, and its
    `labs/<slug>/test/` folder to the `node --test` command.
-6. If it has audio, follow "A new lab with audio" in the `voice` skill.
+6. If it has audio, follow "A new lab with audio" in the `voice` skill. Its `index.html` loads
+   `../../assets/sound/output.js`, `device-voice.js`, `playback.js`, `clips.js` and `lines.js`, then
+   `js/sound.js`, then `assets/audio/index.js`; copy Story Puzzles' `js/sound.js` and its
+   `test/sound.test.js`.
 7. Add it to every other list of the labs, mostly in the voice docs. Search the docs and skills for
    an existing lab's name, folder and voice script (Story Puzzles, `story-puzzles`, `story_puzzles`).
 8. Run `node --test test/ labs/<slug>/test/` (the site-wide checks find the new page on their own)

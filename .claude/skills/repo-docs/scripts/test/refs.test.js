@@ -16,6 +16,7 @@ const repo = repoFromMap({
   'labs/demo/index.html': '',
   'labs/demo/js/data.js': "var DM = (root.DM = root.DM || {}); DM.CHAINS = []; var FORCE = 1;",
   'labs/demo/js/app.js': "var DM = window.DM; el.classList.add('hidden'); show('panel');",
+  'assets/sound/clips.js': "var LS = (root.LabSound = root.LabSound || {}); LS.clips = function () {};",
   'labs/demo/tools/build.js': "if (process.argv.includes('--readme')) {} arg('prons');",
   'labs/demo/assets/audio/README.md': '',
   'labs/demo/assets/audio/a.mp3': '',
@@ -124,6 +125,8 @@ test('code names must still be in the code', () => {
   assert.deepEqual(checkName(idx, 'PICKED'), ['`PICKED` is not in the code']);
   assert.deepEqual(checkName(idx, 'DM.TILES'), ['`DM.TILES`: TILES not found in DM']);
   assert.deepEqual(checkName(idx, 'window.XX'), ['`window.XX`: no lab sets window.XX']);
+  assert.deepEqual(checkName(idx, 'window.LabSound'), [], 'the shared namespace set in assets/');
+  assert.deepEqual(checkName(idx, 'LabSound.tracks'), ['`LabSound.tracks`: tracks not found in LabSound']);
   assert.deepEqual(checkName(idx, 'engine.KBPS_SOUNDS'), ['`engine.KBPS_SOUNDS`: KBPS_SOUNDS not found in engine']);
   assert.deepEqual(checkName(idx, '.card'), ['`.card` is not a class in any stylesheet']);
 });

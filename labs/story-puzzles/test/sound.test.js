@@ -1,7 +1,8 @@
 'use strict';
 // The clip player with a fake page: clip scripts "download" from assets/audio/phrases/ unless the
 // test takes the connection away, and the device voice records what it would say. The computer voice
-// must only ever be a last resort (AGENTS.md: teacher recording, then bundled clip, then device voice).
+// must only ever be a last resort (AGENTS.md: the bundled clip, then the device voice; this lab has no
+// teacher recordings).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -52,7 +53,8 @@ function page() {
   };
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
-  for (const f of ['js/stories.js', 'js/phrases.js', 'js/sound.js', 'assets/audio/index.js']) {
+  const shared = ['output', 'device-voice', 'playback', 'clips', 'lines'].map((n) => `../../assets/sound/${n}.js`);
+  for (const f of ['js/stories.js', 'js/phrases.js', ...shared, 'js/sound.js', 'assets/audio/index.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   (listeners.pointerdown || []).forEach((fn) => fn()); // the first tap opens the audio output

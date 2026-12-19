@@ -103,7 +103,11 @@ be downloaded.
 The current story's clips load first. Then, 1.5 seconds after the page opens, every other clip
 downloads in the background, one at a time, so a connection that drops after the clips have
 downloaded (school Wi-Fi) doesn't switch to the device voice. A clip that can't be downloaded before
-then plays in the device voice that time, and is tried again the next time it's needed.
+then is requested once more straight away; if that fails too, the line plays in the device voice that
+time and the clip is tried again the next time it's needed.
+
+The clip player is shared with the other labs (`../../assets/sound/`). This lab's `js/sound.js` keeps
+only its clip folder, the 350 ms pause between lines, and its sound effects.
 
 **The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, the same open-source voice
 model (Apache-2.0) as the other labs, made ahead of time by `../../tools/voice/story_puzzles.py`. It runs
@@ -143,7 +147,7 @@ index.html             page shell and the teacher notes
 css/styles.css         styles for this lab (shared look: ../../assets/primary-labs.css, see DESIGN.md)
 js/stories.js          the stories, their pieces, and the sight words
 js/phrases.js          every spoken line: id and text
-js/sound.js            clip player, device-voice fallback, sound effects
+js/sound.js            the lab's clip folder, pause between lines, and sound effects, over the shared player
 js/art.js              pictures, the puzzle piece, control icons
 js/picker.js           the story list and its focus handling
 js/app.js              the activity

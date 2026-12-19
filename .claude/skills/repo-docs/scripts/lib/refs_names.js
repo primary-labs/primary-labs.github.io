@@ -15,9 +15,9 @@ const words = (src) => src.match(/[A-Za-z_]\w*/g) || [];
 
 const skillOf = (f) => (f.match(/^\.claude\/skills\/[^/]+\//) || [])[0];
 
-// The lab namespaces a script sets: window.PL = ..., or root.MM = ... where root is the window.
+// The namespaces a script sets: window.PL = ..., or root.LabSound = ... where root is the window.
 // Only assignments count, so a browser name like window.URL isn't taken for a lab.
-const namespaces = (src) => [...src.matchAll(/\b(?:window|root)\.([A-Z][A-Z0-9]*)\s*=(?!=)/g)].map((m) => m[1]);
+const namespaces = (src) => [...src.matchAll(/\b(?:window|root)\.([A-Z][A-Za-z0-9]*)\s*=(?!=)/g)].map((m) => m[1]);
 
 // Code the names can point to. Audio .js files are wrapped clips. A skill's scripts count only for
 // that skill's own docs, since this skill's scripts list names in their comments and rules.
@@ -36,9 +36,10 @@ function index(repo) {
     for (const w of words(repo.read(file))) spaces.get(ns).add(w);
   };
   for (const f of files) for (const w of words(repo.read(f))) all.add(w);
-  // A lab's namespace covers the lab's scripts; a Python module covers its file.
+  // A lab's namespace covers the lab's scripts, the shared namespace (LabSound) the root assets/
+  // scripts; a Python module covers its file.
   for (const f of files) {
-    const lab = f.match(/^labs\/[^/]+\//);
+    const lab = f.match(/^labs\/[^/]+\/|^assets\//);
     if (!lab || !f.endsWith('.js')) continue;
     for (const ns of namespaces(repo.read(f))) {
       if (spaces.has(ns)) continue;

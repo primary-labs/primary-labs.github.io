@@ -107,13 +107,18 @@ Playback goes bundled clip, then the device's built-in voice as a last resort if
 downloaded. The device voice says words and directions but not a letter sound on its own, so a missing
 letter-sound clip stops that sound sequence and shows a message to retry by tapping a box or saying the sounds together. It never substitutes a letter name. There is no teacher recording in this lab. 1.5 seconds after the
 page opens, every clip downloads in the background, one at a time, so a connection that drops after
-the clips have downloaded doesn't switch to the device voice. A clip that can't be downloaded before
-then is tried again the next time it's needed.
+the clips have downloaded doesn't switch to the device voice. A clip that fails to download is tried
+once more straight away, and if that fails too, again the next time it's needed.
 
 - `node tools/build-audio.js` wraps each clip in a `.js` file (the security policy, `connect-src 'none'`,
   stops scripts from downloading files) and updates `assets/audio/index.js`.
 - `node tools/list-phrases.js` prints the directions as JSON (the voice tool reads this);
   `--readme` rewrites `assets/audio/README.md`.
+
+The clip player, the audio output and the device voice are shared with the other labs, in
+`../../assets/sound/`. `js/sound.js` keeps what is particular to this lab: the text the device voice
+may say for each clip id (none for a letter sound), the missing-letter-sound message through
+`setAvailabilityHandler`, the 450 ms pause between sounds, and the sound effects.
 
 ## Tests
 
@@ -139,7 +144,8 @@ css/teachers.css       the picture-word guide in the teacher notes
 js/words.js            the words, their wrong pictures and extra letters, and the levels
 js/rounds.js           what a round shows: picture order, letter tray, clip ids
 js/phrases.js          the spoken directions: id and text
-js/sound.js            clip player, device-voice fallback, sound effects
+js/sound.js            this lab's sound over the shared player: device-voice text, letter-sound
+                       availability, sound effects
 js/art-living.js       drawings: animals and people
 js/art-things.js       drawings: things
 js/art.js              pictures from the drawings, control icons

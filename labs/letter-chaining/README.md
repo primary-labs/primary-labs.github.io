@@ -88,8 +88,7 @@ js/voice-store.js     page-only memory and IndexedDB storage with expiry
 js/recording-attempt.js owns recording cancellation and pending saves
 js/teacher-gate.js    pointer hold and ordinary activation for Teacher Corner
 js/recorder.js        microphone recording, trimming, and WAV encoding
-js/bundled-clips.js   loads and decodes bundled clips, retrying failures
-js/sound.js           playback: teacher voice first, then the bundled clips (a failed download is retried)
+js/sound.js           playback: mute, teacher voice first, then the bundled clips, and the chimes
 js/ui.js              shared DOM and display helpers
 js/lesson.js          saved tile choices and custom chains
 js/chain-view.js      chain board, word bank, and progress rendering
@@ -103,6 +102,12 @@ tools/content.js      prints the tiles, words and sentences as JSON for the voic
 tools/made-up-words.js lists made-up word candidates for js/words.js
 test/                 content, storage, recording, activity, and clip tests: node --test test/
 ```
+
+The clip player is shared with the other labs from `../../assets/sound/`: the audio output, loading and
+decoding clips (a failed download is tried once more straight away), the play token, and the device
+voice. `js/sound.js` adds what is only Letter Chains': mute, teacher recordings before bundled clips,
+which clips exist (from the tiles and the word list), the Samantha-first device voice order, and the
+chimes.
 
 The clips are made by the site's voice tool in `../../tools/voice/` (see its README).
 

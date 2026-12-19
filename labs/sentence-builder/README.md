@@ -136,10 +136,12 @@ every tile on its own (`to-the-pond` → "to the pond"). A sentence or tile used
 has one id. Playback is the bundled clip, then the device's built-in voice as a last resort; there are
 no teacher recordings in this lab.
 
-The clip player is Story Puzzles' `js/sound.js`. The open story's clips load first, then every other
-clip downloads in the background, one at a time, so a connection that drops later (school Wi-Fi)
-doesn't switch to the device voice. A clip that can't be downloaded plays in the device voice that
-time and is tried again the next time.
+The clip player is shared with the other labs (`../../assets/sound/`). This lab's `js/sound.js` keeps
+only its clip folder, the 350 ms pause between lines, and its sound effects. The open story's clips
+load first, then every other clip downloads in the background, one at a time, so a connection that
+drops later (school Wi-Fi) doesn't switch to the device voice. A clip that can't be downloaded is
+requested once more straight away; if that fails too, the line plays in the device voice that time and
+the clip is tried again the next time.
 
 All 114 lines have a clip, made with the "Heart" voice of Kokoro-82M by the site's
 `../../tools/voice/sentence_builder.py` and shipped as MP3 at 96 kbps (`../../tools/voice/README.md`
@@ -190,7 +192,7 @@ js/art-scenes.js       pictures: one scene per picture
 js/art.js              pictures: draws a scene as SVG
 js/build.js            building a story's sentences step by step (no page code)
 js/phrases.js          every spoken line: id and text
-js/sound.js            clip player, device-voice fallback, sound effects
+js/sound.js            the lab's clip folder, pause between lines, and sound effects, over the shared player
 js/icons.js            control icons
 js/ui.js               small page helpers
 js/speech.js           what is being said, and stopping it

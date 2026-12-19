@@ -38,6 +38,8 @@ No build step and no dependencies. Serve the site root (`node tools/serve.js`) a
 
 Every spoken line has an id in `js/phrases.js` (for example `problem-add-3-2` → "three plus two"), and every line plays from a clip in `assets/audio/phrases/`. The page doesn't rely on the device's built-in voice, so it sounds the same on every computer. That voice is used only if a clip fails to load, or for a new line that has no clip yet.
 
+The clip player is shared by every lab (`../../assets/sound/`): it loads and plays the clips, retries a failed download once straight away, and falls back to the device voice. `js/sound.js` keeps what is Monster Math's own: where the clips are, the 150 ms pause between lines, going on to the next line when one can't play, the sound effects and their on/off setting. It does not download every clip in the background, as some labs do: about 9 MB is too much for school Wi-Fi, so each problem's lines are loaded when it comes up.
+
 **The clips are computer-generated**, with the "Heart" voice of Kokoro-82M, the same open-source voice model (Apache-2.0) as Letter Chains. They were made ahead of time and checked with word recognition, approximate phoneme comparisons and checks for pauses or clipped endings. The phoneme comparison tolerates some recognizer variation; passing does not guarantee exact pronunciation. Unresolved short i/e/a distinctions need listening rather than an automatic remake. `../../tools/voice/README.md` explains how. Don't use macOS voices: Apple allows them for personal use only.
 
 - After adding or changing a line in `js/phrases.js`, make its clip with `../../tools/voice/monster_math.py --only <id>` (see its README, or the `voice` skill), copy the MP3 into `assets/audio/phrases/`, and run `node tools/build-audio.js`. The tests fail until every line has a clip, and every clip is a 96 kbps MP3.
@@ -60,7 +62,7 @@ index.html             page shell and the teacher notes
 css/styles.css         styles for this lab (shared look: ../../assets/primary-labs.css, see DESIGN.md)
 js/phrases.js          every spoken line: id, spoken text, on-screen text
 js/problems.js         problems and answer choices
-js/sound.js            clip player (a failed download is retried), device-voice fallback, sound effects
+js/sound.js            the lab's lines and sound effects, over the shared clip player (../../assets/sound/)
 js/art.js              monster and robot drawings, the red X, control icons
 js/app.js              the activity
 assets/audio/          clips (MP3, Heart voice), index.js, and the clip list

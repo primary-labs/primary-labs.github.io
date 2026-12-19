@@ -99,5 +99,5 @@ when any script in `tools/` or a lab's `tools/` contains its quoted name, or whe
 defines it as a custom property or a class modifier;
 argument parsing and which script it belongs to aren't established. Command checks use the same
 quoted-name heuristic within the named script and its local imports. A dotted name is checked only
-when it starts with a lab namespace or a voice tool module (`SB.Blend`, `engine.KBPS`); one with any other prefix, such as
+when it starts with a lab namespace, the shared `LabSound` set in `assets/`, or a voice tool module (`SB.Blend`, `engine.KBPS`); one with any other prefix, such as
 `Art.piece()`, isn't.

@@ -52,7 +52,8 @@ function page() {
   };
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
-  for (const f of ['js/words.js', 'js/rounds.js', 'js/phrases.js', 'js/sound.js', 'assets/audio/index.js']) {
+  const shared = ['output', 'device-voice', 'playback', 'clips', 'lines'].map((n) => path.join('../../assets/sound', n + '.js'));
+  for (const f of ['js/words.js', 'js/rounds.js', 'js/phrases.js', ...shared, 'js/sound.js', 'assets/audio/index.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   (listeners.pointerdown || []).forEach((fn) => fn()); // the first tap opens the audio output
