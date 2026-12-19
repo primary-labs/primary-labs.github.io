@@ -6,10 +6,10 @@
 :root {
   /* Content colors: each group of friends has its own color, and the red X crosses one out. */
   --cross: #E0313F;
-  --monA: #27AE63;
+  --monA: #1D8A4E;
   --monB: #8B66F2;
   --robA: #2D93DD;
-  --robB: #EE8A1E;
+  --robB: #C46208;
   --cs: clamp(46px, 13vw, 76px);
 }
 
@@ -18,11 +18,15 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- header ---------- */
 .tools { display: flex; gap: 8px; align-items: center; margin-left: auto; }
 .stars {
+  display: inline-flex; align-items: center; gap: 6px;
   font-weight: 700; font-size: 22px; background: var(--surface); border: 2px solid var(--line);
   border-radius: 999px; padding: 6px 16px; font-variant-numeric: tabular-nums;
 }
+.star-icon { width: 20px; height: 20px; flex-shrink: 0; }
+.ctrl-icon { display: inline-block; width: 20px; height: 20px; vertical-align: -0.22em; margin-right: 4px; }
 @media (max-width: 560px) {
   .stars { font-size: 18px; padding: 4px 12px; }
+  .star-icon { width: 18px; height: 18px; }
 }
 
 /* ---------- activity ---------- */
@@ -106,3 +110,11 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* + and − in the Do buttons: text, so they follow the button's color when selected. */
 .sym { font-size: 1.25em; line-height: 1; margin-right: 2px; }
+
+@media (max-width: 520px) {
+  /* Narrow phones: stack each setting label above its control, and center + between the two groups. */
+  .settings { gap: 10px 16px; }
+  .settings .row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .stage { flex-direction: column; gap: 6px; }
+  .bigop { font-size: 48px; }
+}

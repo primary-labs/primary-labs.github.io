@@ -183,7 +183,9 @@
     if (n === M.p.ans) {
       M.solved = true;
       stars++;
-      $('#stars').textContent = '⭐ ' + stars;
+      var count = $('#starCount');
+      if (count) count.textContent = String(stars);
+      else $('#stars').textContent = String(stars);
       $('#stars').setAttribute('aria-label', stars + (stars === 1 ? ' star' : ' stars'));
       Sound.sfx.yay();
       render(false);

@@ -5,6 +5,7 @@
 :root {
   --rec: #FF6B57;
   --star-line: #9A8F74;
+  --green-ink: #166A2C;
 
   /* Position marker: a tiny sideways traffic light */
   --go: #2BA84A;
@@ -147,7 +148,7 @@ main { flex: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: 24
 .badge {
   position: absolute; top: 10px; right: 10px;
   display: inline-flex; align-items: center; gap: 4px;
-  font-size: 13px; font-weight: 700; color: var(--green);
+  font-size: 13px; font-weight: 700; color: var(--green-ink);
   background: var(--green-soft); padding: 2px 8px 2px 6px; border-radius: 999px;
 }
 .badge-icon { width: 14px; height: 14px; }
@@ -468,7 +469,7 @@ main { flex: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: 24
 .rec-row--compact .rec-title { font-size: 24px; letter-spacing: 0.03em; }
 .rec-tip { font-size: 15px; color: var(--ink-soft); }
 .rec-status { font-size: 14px; color: var(--ink-soft); }
-.rec-row.has-rec .rec-status { color: var(--green); font-weight: 700; }
+.rec-row.has-rec .rec-status { color: var(--green-ink); font-weight: 700; }
 .rec-row.is-recording .rec-status { color: var(--ink); font-weight: 700; }
 .rec-controls { display: flex; align-items: center; gap: 8px; }
 .meter { width: 8px; height: 40px; border-radius: 4px; background: var(--line); overflow: hidden; display: flex; align-items: flex-end; visibility: hidden; }
@@ -486,7 +487,7 @@ main { flex: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: 24
 .field input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--yellow-soft); }
 .form-msg { margin-top: 10px; font-weight: 700; min-height: 1.5em; }
 .form-msg--error { color: var(--danger); }
-.form-msg--ok { color: var(--green); }
+.form-msg--ok { color: var(--green-ink); }
 .custom-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
 .custom-item {
   display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px;
@@ -520,7 +521,7 @@ main { flex: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: 24
 @media (prefers-reduced-motion: reduce) {
   .bank-tile.is-glow { outline: 5px solid var(--yellow); outline-offset: 3px; }
   /* The hint keyframes fade in and out, so a shortened run shows nothing; hold the ring at its peak. */
-  .box.is-hint .box-face { box-shadow: 0 0 0 10px var(--yellow); }
+  .slot.is-hint, .box.is-hint .box-face { box-shadow: 0 0 0 10px var(--yellow); }
   /* Show the finished chain right away */
   .swap-old { display: none; }
   .swap-new, .hero-tile.is-changed { animation: none !important; }

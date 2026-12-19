@@ -134,6 +134,10 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 720px) {
   .game { scroll-margin-top: 0; }
   .game-top { flex-direction: column; align-items: stretch; }
-  .mode-switch { justify-content: center; }
+  .mode-switch { align-self: center; }
   .prompt-row { justify-content: space-between; }
+}
+
+@media (max-width: 420px) {
+  .listen-row .btn--listen { font-size: 18px; padding-inline: 16px; white-space: nowrap; }
 }
