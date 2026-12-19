@@ -13,7 +13,7 @@ Read `DESIGN.md` before changing how any page looks.
 
 ```
 index.html                 home page
-assets/                    shared: primary-labs.css (design system), fonts, favicon; home's site.css, home.js, lab-filter.js;
+assets/                    shared: primary-labs.css (design system), fonts, favicon; home's site.css and home.js;
                            sound/, the clip player every lab loads (window.LabSound)
 labs/letter-chaining/      Letter Chains: grade 1 phonics (window.PL)
 labs/monster-math/         Monster Math: K–1 add/subtract within 10 (window.MM)
@@ -129,8 +129,7 @@ and saves full-page screenshots (where, it prints). Name pages to check only tho
    `test/` and `README.md`. The `repo-docs` skill says what the README covers and how to write it.
 2. Style it with the "Styling a new lab" checklist in `DESIGN.md`.
 3. Add it to the `lab-list` in the root `index.html` (grade · subject · standards, one-line
-   description), with `data-grade` (`k`, `1`, `2`) and `data-subject` (`reading`, `math`) for the
-   home page filter. A new subject also needs a button in the filter.
+   description).
 4. Name its standards in the four places under "Content and copy", written the way the `repo-docs`
    skill shows.
 5. In this file, add the lab's line to the Layout list, its `window.<NS>` under Code style, and its

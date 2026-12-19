@@ -31,10 +31,9 @@ section[id] { scroll-margin-top: 88px; }
 .text-link { font-weight: 700; color: var(--ink); text-underline-offset: 4px; }
 
 /* ---------- Intro ---------- */
-.intro { padding: 72px 0 48px; }
-.intro h1 { font-size: var(--t-h1); line-height: 1.1; letter-spacing: -0.015em; max-width: 14em; }
-.lede { margin-top: 20px; font-size: var(--t-lede); color: var(--ink-soft); max-width: 32em; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 32px; }
+.intro { padding: 40px 0 24px; }
+.intro h1 { font-size: var(--t-h1); line-height: 1.1; letter-spacing: -0.015em; max-width: 15em; }
+.lede { margin-top: 14px; font-size: var(--t-lede); color: var(--ink-soft); max-width: 34em; }
 
 /* ---------- Letter Chains sample ---------- */
 .sample {
@@ -89,39 +88,22 @@ section[id] { scroll-margin-top: 88px; }
 .key--v { margin-right: 12px; }
 
 /* ---------- Sections ---------- */
-.section { padding: 88px 0; }
+.section { padding: 56px 0; }
+.section--labs { padding-top: 20px; }
 .section h2 { font-size: var(--t-h2); line-height: 1.2; }
 
 /* Labs */
-/* Filters and count, shown by lab-filter.js. */
-.lab-filters { display: flex; flex-wrap: wrap; gap: 16px 40px; margin-top: 28px; }
-.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-/* Wide enough for "Subject", so the two groups line up when they stack on phones. */
-.filter-label { min-width: 4em; font-weight: 700; }
-/* Keep the one-character grade buttons as wide as they are tall. */
-.lab-filters .segmented > button { min-width: 48px; }
-.lab-status {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
-  min-height: 48px; margin-top: 20px; color: var(--ink-soft);
-}
-.lab-status:not([hidden]) + .lab-list { margin-top: 16px; }
-
-.lab-list { list-style: none; padding: 0; margin-top: 32px; border-top: 3px solid var(--ink); }
-.lab-item { position: relative; padding: 20px 0; border-bottom: 2px solid var(--line); }
+.lab-list { list-style: none; padding: 0; margin-top: 20px; border-top: 3px solid var(--ink); }
+.lab-item { position: relative; padding: 18px 0; border-bottom: 2px solid var(--line); }
 .lab-item h3 { font-size: var(--t-h3); line-height: 1.3; }
 .lab-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 /* Make the whole row clickable. */
 .lab-link::after { content: ""; position: absolute; inset: 0; }
 .lab-meta { margin-top: 4px; font-size: var(--t-small); color: var(--ink-soft); }
-.lab-desc { margin-top: 6px; max-width: 34em; }
+.lab-desc { margin-top: 6px; max-width: 36em; }
 
 /* Teachers */
-.section--teachers { background: var(--bg-deep); border-top: 2px solid var(--line); }
-.notes-intro { max-width: 65ch; }
-.notes { display: grid; gap: 32px; margin-top: 40px; }
-@media (min-width: 820px) { .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } }
-.tip h3 { font-size: var(--t-h3); line-height: 1.3; }
-.tip p { margin-top: 8px; color: var(--ink-soft); }
+.teacher-notes { display: grid; gap: 14px; margin-top: 16px; max-width: 65ch; color: var(--ink-soft); }
 
 /* ---------- Footer ---------- */
 .footer-inner { display: grid; gap: 4px; }
